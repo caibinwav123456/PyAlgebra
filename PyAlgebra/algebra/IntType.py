@@ -6,6 +6,7 @@ from .WrapperEx import EuclideanWrapper
 from .DomainLevel import DomainLevel
 from .WrapperFlags import WrapperFlags
 from .TypeFactory import TypeFactory
+from .TypeGraph import TypeGraph
 
 class IntType(EuclideanWrapper):
 	"""
@@ -69,32 +70,14 @@ class IntType(EuclideanWrapper):
 		Escalates the rational integer up the algebraic coercion tower.
 		Delegates object generation to an external factory module to bypass circular loops.
 		"""
-		if d <= DomainLevel.INT:
-			verify(cache is None, AlgebraError.BAD_PROMOTION, self, cache)
-			return self, cache
-		elif d <= DomainLevel.CPLX:
-			verify(cache is None, AlgebraError.BAD_PROMOTION, self, cache)
-			# Coerces smoothly to a baseline Rational node to delegate complex extension routing upstream
-			return TypeFactory.create(DomainLevel.RAT,self.nval,1), cache
-		else: # d >= DomainLevel.POLY:
-			# Enforces valid Euclidean Domain contracts on the base coefficient shell before polynomial injection
-			from .RingUtils import wrap_up_with_container
-			coeff=wrap_up_with_container(self,DomainLevel.INT)
-			node=TypeFactory.create(DomainLevel.POLY,DomainLevel.INT,[(coeff,[])],None)
-			if cache is not None:
-				node.flags |= WrapperFlags.RELAYED_WRAP
-			return node, cache
+		return TypeGraph.RoutePromote(DomainLevel.INT, d, self, cache)
 
 	def fallback(self, cache : special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""
 		Collapses the integer down to the trivial zero ring if its mathematical valuation nullifies.
 		Invokes the registry factory lookup to decouple compilation dependencies.
 		"""
-		if self.nval==0:
-			return TypeFactory.create(DomainLevel.NIL), cache
-		if cache is not None:
-			cache.ok=True
-		return self, cache
+		return TypeGraph.RouteFallback(DomainLevel.INT, self, cache)
 
 # Self-registration hook invoked instantly upon module loading
 TypeFactory.register(DomainLevel.INT, IntType)

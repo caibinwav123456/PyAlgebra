@@ -9,6 +9,7 @@ from .TraitFlags import TraitFlags
 from .BaseList import BaseList
 from .PolyEngine import *
 from .TypeFactory import TypeFactory
+from .TypeGraph import TypeGraph
 
 class PolyFracType(DivisionCompWrapper):
 	"""
@@ -59,69 +60,14 @@ class PolyFracType(DivisionCompWrapper):
 		Escalates the rational complex element up the algebraic coercion tower (e.g., toward polynomials).
 		Delegates class instantiation to the factory registry to maintain decoupling.
 		"""
-		verify(cache is not None, AlgebraError.BAD_PROMOTION, self, cache)
-		if cache.bases is None:
-			cache.ok=True
-			return self, cache
-		verify(cache.bases.domain==d, AlgebraError.BAD_PROMOTION, self, cache)
-		bases=cache.bases
-		domain=bases.domain
-		base_d=bases.base_d
-		if domain == DomainLevel.POLY:
-			from .RingUtils import wrap_up_with_container
-			poly=wrap_up_with_container(node=self, d=base_d, base_d=bases.next.base_d if bases.next is not None else 0, bases=bases.next)
-			newnode = TypeFactory.create(domain, base_d, [[poly,()]], bases.var_map)
-			cache.ok=True
-			return newnode, cache
-		else:
-			TRACE_LOG(WarningLevel.WARNING, \
-				"""
-				Attempting to escalate PolyFracType to PolyFracType, check upper bases,
-				ensure this is not the top-level or the bottom-level but the middle-level base promotion.
-				"""
-			)
-			# Enforces valid Division Ring contracts on the base complex shell before polynomial injection
-			verify(domain == DomainLevel.FRAC, AlgebraError.BAD_PROMOTION, self, cache)
-			verify(base_d == DomainLevel.POLY, AlgebraError.BAD_PROMOTION, self, cache)
-			verify(bases.next is not None, AlgebraError.BAD_PROMOTION, self, cache)
-			from .RingUtils import wrap_up_with_container
-			one=TypeFactory.create(DomainLevel.INT,1)
-			num=wrap_up_with_container(node=self, d=base_d, base_d=bases.next.base_d if bases.next is not None else 0, bases=bases.next)
-			full_base_chain,_=CalcFullBaseChainOnRing(num)
-			den=wrap_up_with_container(node=one, d=base_d, base_d=num.base_d, bases=full_base_chain.next)
-			newnode = TypeFactory.create(domain, base_d, num, den)
-			cache.ok = True
-			return newnode, cache
+		return TypeGraph.RoutePromote(DomainLevel.FRAC, d, self, cache)
 
 	def fallback(self, cache : special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""
 		Collapses the complex element down to a pure rational field element if the imaginary component nullifies.
 		Bypasses allocations by returning the raw underlying real node directly.
 		"""
-		self.normalize()
-		verify(cache is not None, AlgebraError.BAD_REDUCTION, self, cache)
-		if self.den.bases is not None and self.den.wrappernode.domain==DomainLevel.INT and self.den.wrappernode.nval==1:
-			verify(self.base_d==self.num.domain and self.base_d==self.den.domain, AlgebraError.BAD_REDUCTION, self, cache)
-			cur_base=BaseList(self.domain, self.base_d, self.var_map, BaseList.get_copy(self.num.bases))
-			"""
-			NOTE: Here we can modify the next attribute of BaseList to add to tail safely
-			since this list is maintained sololy by the _dispatch_fallback_ method without any sharing
-			"""
-			if cache.bases is None:
-				cache.bases=cur_base
-				cache.last=cur_base
-			else:
-				cache.last.next=cur_base
-				cache.last=cur_base
-			# Trust the inner layer to have been already completely fallen back in previous algebraic computations to save time.
-			cache.ok=True
-			if DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
-				VerifyAlgebraTree(self, cur_base)
-			return self.num.wrappernode, cache
-		cache.ok=True
-		if DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
-			VerifyAlgebraTree(self, cache.bases)
-		return self, cache
+		return TypeGraph.RouteFallback(DomainLevel.FRAC, self, cache)
 
 # Self-registration hook invoked instantly upon module loading
 TypeFactory.register(DomainLevel.FRAC, PolyFracType)

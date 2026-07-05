@@ -14,8 +14,6 @@ class WrapperFlags(FlagsEnum):
 	UNSORTED = auto()
 	# Indicates the variable mapping topology is out of sync with the underlying coefficients
 	UNALIGNED_FOR_VARMAP = auto()
-	# Indicates a proxy wrapper used to safely trampoline base types into composite promotion pipelines
-	RELAYED_WRAP = auto()
 
 # Verification logic
 if __name__ == "__main__":
@@ -25,4 +23,3 @@ if __name__ == "__main__":
 	print(f"UNFALLBACK: {WrapperFlags.UNFALLBACK.value}")
 	print(f"UNSORTED: {WrapperFlags.UNSORTED.value}")
 	print(f"UNALIGNED_FOR_VARMAP: {WrapperFlags.UNALIGNED_FOR_VARMAP.value}")
-	print(f"RELAYED_WRAP: {WrapperFlags.RELAYED_WRAP.value}")

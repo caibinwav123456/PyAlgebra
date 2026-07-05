@@ -7,6 +7,7 @@ from .DomainLevel import DomainLevel
 from .WrapperFlags import WrapperFlags
 from .RingEx import DivisionRing
 from .TypeFactory import TypeFactory
+from .TypeGraph import TypeGraph
 
 class RatCplxType(DivisionWrapper):
 	"""
@@ -86,30 +87,14 @@ class RatCplxType(DivisionWrapper):
 		Escalates the rational complex element up the algebraic coercion tower (e.g., toward polynomials).
 		Delegates class instantiation to the factory registry to maintain decoupling.
 		"""
-		if d <= DomainLevel.CPLX:
-			verify(cache is None, AlgebraError.BAD_PROMOTION, self, cache)
-			return self, cache
-		else:
-			# Enforces valid Division Ring contracts on the base complex shell before polynomial injection
-			from .RingUtils import wrap_up_with_container
-			coeff=wrap_up_with_container(self,DomainLevel.CPLX)
-			node=TypeFactory.create(DomainLevel.POLY,DomainLevel.CPLX,[(coeff,[])],None)
-			if cache is not None:
-				node.flags |= WrapperFlags.RELAYED_WRAP
-			return node, cache
+		return TypeGraph.RoutePromote(DomainLevel.CPLX, d, self, cache)
 
 	def fallback(self, cache : special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""
 		Collapses the complex element down to a pure rational field element if the imaginary component nullifies.
 		Bypasses allocations by returning the raw underlying real node directly.
 		"""
-		self.normalize()
-		if not self.im:
-			# Structural penetration: directly unpacks and returns the inner real kernel node
-			return self.re.wrappernode, cache
-		if cache is not None:
-			cache.ok=True
-		return self, cache
+		return TypeGraph.RouteFallback(DomainLevel.CPLX, self, cache)
 
 # Self-registration hook invoked instantly upon module loading
 TypeFactory.register(DomainLevel.CPLX, RatCplxType)
