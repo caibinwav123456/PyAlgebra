@@ -1,12 +1,12 @@
 from __future__ import annotations
+from .AlgebraError import AlgebraError
+from .Utility import verify
 from .AlgebraicWrapper import AlgebraicWrapper
 from .WrapperEx import DivisionWrapper
 from .DomainLevel import DomainLevel
 from .WrapperFlags import WrapperFlags
 from .MCD import mcd
 from .TypeFactory import TypeFactory
-from .Utility import verify
-from .AlgebraError import AlgebraError
 
 class RatType(DivisionWrapper):
 	"""
@@ -85,34 +85,41 @@ class RatType(DivisionWrapper):
 				self.den=-self.den
 				self.num=-self.num
 
-	def promote(self, d : DomainLevel) -> AlgebraicWrapper:
+	def promote(self, d : DomainLevel,cache : special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""
 		Escalates the rational element up the algebraic coercion tower.
 		Delegates object generation to an external factory module to bypass circular loops.
 		"""
 		if d <= DomainLevel.RAT:
-			return self
+			verify(cache is None, AlgebraError.BAD_PROMOTION, self, cache)
+			return self, cache
 		elif d==DomainLevel.CPLX:
+			verify(cache is None, AlgebraError.BAD_PROMOTION, self, cache)
 			zero=TypeFactory.create(DomainLevel.NIL)
 			from .RingUtils import wrap_up_with_container
 			im=wrap_up_with_container(zero,DomainLevel.RAT)
 			re=wrap_up_with_container(self,DomainLevel.RAT)
-			return TypeFactory.create(DomainLevel.CPLX,re,im)
+			return TypeFactory.create(DomainLevel.CPLX,re,im), cache
 		else: # d >= DomainLevel.POLY:
 			# Enforces valid Division Ring contracts on the base coefficient shell before polynomial injection
 			from .RingUtils import wrap_up_with_container
 			coeff=wrap_up_with_container(self,DomainLevel.RAT)
-			return TypeFactory.create(DomainLevel.POLY,DomainLevel.RAT,[(coeff,[])],{})
+			node=TypeFactory.create(DomainLevel.POLY,DomainLevel.RAT,[(coeff,[])],None)
+			if cache is not None:
+				node.flags |= WrapperFlags.RELAYED_WRAP
+			return node, cache
 
-	def fallback(self) -> AlgebraicWrapper:
+	def fallback(self, cache : special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""
 		Demotes the rational number down to a pure integer if the denominator reduces to unity.
 		Invokes the registry factory lookup to eliminate cross-module circular dependencies.
 		"""
 		self.normalize()
 		if self.den==1:
-			return TypeFactory.create(DomainLevel.INT,self.num)
-		return self
+			return TypeFactory.create(DomainLevel.INT,self.num), cache
+		if cache is not None:
+			cache.ok=True
+		return self, cache
 
 # Self-registration hook invoked instantly upon module loading
 TypeFactory.register(DomainLevel.RAT, RatType)

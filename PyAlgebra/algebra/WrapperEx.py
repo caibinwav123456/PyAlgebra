@@ -1,6 +1,7 @@
 from .RingType import EuclideanTrait, DivisionTrait
 from .TraitFlags import TraitFlags
 from .AlgebraicWrapper import AlgebraicWrapper
+from abc import abstractmethod
 
 class EuclideanWrapper(AlgebraicWrapper, EuclideanTrait):
 	"""
@@ -31,6 +32,10 @@ class CompWrapper(AlgebraicWrapper):
 		# Enforces root setup without passing arguments to object.__init__
 		super().__init__()
 		self.trait_flags|=TraitFlags.COMPOSITE
+
+	@abstractmethod
+	def __iter__(self):
+		pass
 
 class EuclideanCompWrapper(EuclideanWrapper,CompWrapper):
 	"""

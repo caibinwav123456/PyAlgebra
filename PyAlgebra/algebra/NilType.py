@@ -1,7 +1,8 @@
+from __future__ import annotations
+from .AlgebraError import AlgebraError
+from .Utility import verify
 from .AlgebraicWrapper import AlgebraicWrapper
 from .DomainLevel import DomainLevel
-from .Utility import verify
-from .AlgebraError import AlgebraError
 from .TypeFactory import TypeFactory
 
 class NilType(AlgebraicWrapper):
@@ -61,15 +62,17 @@ class NilType(AlgebraicWrapper):
 		"""Nil is structurally irreducible; asserts clean flag states and completes in-place."""
 		verify(self.flags==0,AlgebraError.NORMALIZE_FLAG_NOT_ALIGNED,self)
 
-	def promote(self, d : DomainLevel) -> AlgebraicWrapper:
+	def promote(self, d : DomainLevel,cache : special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""Acts as a defensive abstract signature stub; escalation rules are completely bypassed by Ring."""
 		verify(self.flags==0,AlgebraError.FALLBACK_FLAG_NOT_ALIGNED,self)
-		return self
+		return self, cache
 
-	def fallback(self) -> AlgebraicWrapper:
+	def fallback(self,cache : special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""Nil sits at the base of the tower and cannot undergo further domain demotions."""
 		verify(self.flags==0,AlgebraError.FALLBACK_FLAG_NOT_ALIGNED,self)
-		return self
+		if cache is not None:
+			cache.ok=True
+		return self, cache
 
 # Self-registration hook invoked instantly upon module loading
 TypeFactory.register(DomainLevel.NIL, NilType)

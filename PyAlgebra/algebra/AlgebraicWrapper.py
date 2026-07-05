@@ -3,6 +3,7 @@ from abc import abstractmethod
 from .RingType import RingType
 from .DomainLevel import *
 from .WrapperFlags import WrapperFlags
+from .SpecialCache import special_cache
 
 class AlgebraicWrapper(RingType):
 	"""
@@ -26,7 +27,7 @@ class AlgebraicWrapper(RingType):
 		pass
 
 	@abstractmethod
-	def promote(self, d : DomainLevel) -> AlgebraicWrapper:
+	def promote(self, d : DomainLevel,cache : special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""
 		Coerces the active payload up the coercion tower toward a specific target domain level.
 		Returns a newly wrapped, higher-level element (e.g., Integer -> Rational).
@@ -34,7 +35,7 @@ class AlgebraicWrapper(RingType):
 		pass
 
 	@abstractmethod
-	def fallback(self) -> AlgebraicWrapper:
+	def fallback(self, cache : special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""
 		Attempts to demote the active payload down to a lower, simpler mathematical domain.
 		Returns a reduced node type if structural properties allow (e.g., Rational(4,1) -> Integer(4)).
@@ -42,31 +43,42 @@ class AlgebraicWrapper(RingType):
 		pass
 
 	@staticmethod
-	def _dispatch_promotion_(r : AlgebraicWrapper,d : DomainLevel) -> AlgebraicWrapper:
+	def _dispatch_promotion_(r : AlgebraicWrapper,d : DomainLevel,promote_cache : special_cache) -> AlgebraicWrapper:
 		"""Loops the promotion pipeline upward until the object satisfies or hits the domain target."""
-		if r.domain>=d:
-			return r
-		level=r.domain
 		res=r
+		cache=promote_cache
+		if cache is not None:
+			if not cache:
+				return r
+		elif r.domain>=d:
+			return r
+		level=res.domain
 		while True:
-			res=res.promote(d)
-			if res.domain==d or res.domain==level or res.domain>=MAX_DOMAIN_LEVEL:
+			res,cache=res.promote(d,cache)
+			if cache is not None:
+				if not cache:
+					break
+			elif res.domain==d or res.domain==level or res.domain>=MAX_DOMAIN_LEVEL:
 				break
 			level=res.domain
 		res.flags |= WrapperFlags.UNFALLBACK
 		return res
 
 	@staticmethod
-	def _dispatch_fallback_(r : AlgebraicWrapper) -> AlgebraicWrapper:
+	def _dispatch_fallback_(r : AlgebraicWrapper,fallback_cache : special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""Loops the demotion pipeline downward until the node stabilizes into its simplest possible domain."""
 		if not (r.flags&WrapperFlags.UNFALLBACK):
-			return r
-		level=r.domain
+			return r, fallback_cache
 		res=r
+		cache=fallback_cache
+		level=res.domain
 		while True:
-			res=res.fallback()
-			if res.domain==level or res.domain<=MIN_DOMAIN_LEVEL:
+			res,cache=res.fallback(cache)
+			if cache is not None:
+				if not cache:
+					break
+			elif res.domain==level or res.domain<=MIN_DOMAIN_LEVEL:
 				break
 			level=res.domain
 		res.flags &= ~WrapperFlags.UNFALLBACK
-		return res
+		return res, cache

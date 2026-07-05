@@ -1,5 +1,38 @@
 import inspect
 import os
+from enum import IntEnum, auto
+
+class DebugLevel(IntEnum):
+	NODEBUG       = 0
+	DEBUG_REPORT  = auto()
+	DEBUG_VERBOSE = auto()
+	DEBUG_FULL    = auto()
+
+DEBUG_LEVEL=DebugLevel.DEBUG_REPORT
+
+class WarningLevel(IntEnum):
+	INFO    = 0
+	WARNING = auto()
+	ALERT   = auto()
+	FATAL   = auto()
+
+TRACE_STRINGS = [
+	"Info",
+	"Warning",
+	"Alert",
+	"Fatal"
+]
+
+def SetDebugLevel(level : DebugLevel):
+	global DEBUG_LEVEL
+	DEBUG_LEVEL = level
+
+def TRACE_LOG(level : WarningLevel, msg : str):
+	if DEBUG_LEVEL>=DebugLevel.DEBUG_REPORT:
+		frame_info = inspect.stack()[1]
+		file_name = frame_info.filename # __FILE__
+		line_number = frame_info.lineno # __LINE__
+		print(f"{TRACE_STRINGS[level]}: {msg} file: {file_name} line: {line_number}")
 
 class AlgebraVerifyFail(Exception):
 	"""Exception thrown when a strict algebraic axiom or structural invariant is violated."""
@@ -29,7 +62,7 @@ class AlgebraVerifyFail(Exception):
 		if self.stack_snapshot is None or not self.stack_snapshot:
 			print(f"No Calling Stack Info.")
 			return
-		print(f"\n--- Full Logic Trace for Error Code {self.code} ---")
+		print(f"\n--- Full Logic Trace for Error {self.code} ---")
 		for frame in self.stack_snapshot:
 			print(f"File: {frame.filename}, Line: {frame.lineno}, in {frame.function}")
 			if frame.code_context:
@@ -47,9 +80,14 @@ def verify(p,code=-1,obj=None,obj2=None):
 			objmsg=f", object: {obj!r}"
 			if obj2 is not None:
 				objmsg+=f", object2: {obj2!r}"
-		raise AlgebraVerifyFail(ctx[1:], f"Algebra Verify Failed! Code {code}{objmsg}", code, obj, obj2, filename, lineno)
+		raise AlgebraVerifyFail(ctx[1:], f"Algebra Verify Failed! {code}{objmsg}", code, obj, obj2, filename, lineno)
 
 if __name__ == "__main__":
+	print("Displaying DebugLevel Enums...")
+	print(f"NODEBUG: {DebugLevel.NODEBUG.value}")
+	print(f"DEBUG_REPORT: {DebugLevel.DEBUG_REPORT.value}")
+	print(f"DEBUG_VERBOSE: {DebugLevel.DEBUG_VERBOSE.value}")
+	print(f"DEBUG_FULL: {DebugLevel.DEBUG_FULL.value}")
 	print("Doing verify test...")
 	try:
 		verify(0,-3,Exception())

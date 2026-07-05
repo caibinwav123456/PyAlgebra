@@ -1,0 +1,122 @@
+from __future__ import annotations
+from .DomainLevel import get_trait_with_domain
+
+class BaseList:
+	def __init__(self, domain : DomainLevel, base_d : DomainLevel,  var_map=None, bases : BaseList=None):
+		super().__init__()
+		self.domain=domain
+		self.base_d=base_d
+		self.var_map=var_map
+		self.next=bases
+
+	@staticmethod
+	def tail(self):
+		if self is None:
+			return None
+		t=self
+		while t.next is not None:
+			t=t.next
+		return t
+
+	@staticmethod
+	def get_copy(self, base : BaseList=None) -> tuple[BaseList, BaseList]:
+		bl=None
+		tail=None
+		cur=self
+		while cur is not None:
+			cpl=BaseList(cur.domain,cur.base_d,cur.var_map,None)
+			cpl.next=None
+			if not bl:
+				bl=cpl
+				tail=cpl
+			else:
+				tail.next=cpl
+				tail=tail.next
+			if cur is base:
+				break
+			cur=cur.next
+		return bl, tail
+
+	def __eq__(self, other : BaseList) -> bool:
+		if self is other:
+			return True
+		if other is None:
+			return False
+		return self.domain==other.domain and self.base_d==other.base_d
+
+	@staticmethod
+	def equal_list(self, other : BaseList, **kwargs) -> bool:
+		this_list=self
+		other_list=other
+		end=kwargs.get("end", None)
+		only_domain=kwargs.get("only_domain", False)
+		while True:
+			if end is not None:
+				if this_list is end:
+					if only_domain:
+						return this_list.domain==other_list.domain
+					else:
+						return this_list.__eq__(other_list)
+			else:
+				if this_list is None and other_list is None:
+					return True
+				elif this_list is None or other_list is None:
+					return False
+			if only_domain:
+				if this_list.domain!=other_list.domain:
+					return False
+			else:
+				if not this_list.__eq__(other_list):
+					return False
+			this_list=this_list.next
+			other_list=other_list.next
+		# Should never reach here
+
+	@staticmethod
+	def zip(l1 : BaseList, l2 : BaseList, traits : DomainLevel=0, tail1 : BaseList=None, tail2 : BaseList=None) -> tuple[BaseList, BaseList]:
+		cur1=l1
+		cur2=l2
+		t1=tail1
+		t2=tail2
+		f1=None
+		f2=None
+		ff1=None
+		ff2=None
+		while True:
+			if cur1 is None and t1 is not None:
+				cur1=t1
+				t1=None
+			if cur2 is None and t2 is not None:
+				cur2=t2
+				t2=None
+			if cur1 is None or cur2 is None:
+				return ff1,ff2
+			if cur1.domain!=cur2.domain:
+				return ff1,ff2
+			d=cur1.domain
+			if traits != 0 and not get_trait_with_domain(d, traits):
+				return ff1,ff2
+			ff1=f1
+			ff2=f2
+			f1=cur1
+			f2=cur2
+			if tail1 is not None and t1 is None:
+				cur1=None
+			else:
+				cur1=cur1.next
+			if tail2 is not None and t2 is None:
+				cur2=None
+			else:
+				cur2=cur2.next
+		# Should never reach here
+
+	@staticmethod
+	def hinge(self, other : BaseList, tail : BaseList=None) -> BaseList:
+		if self is None:
+			return other
+		if other is None:
+			if tail is None or tail.next is None: 
+				return self
+		first,last=BaseList.get_copy(self,tail)
+		last.next=other
+		return first
