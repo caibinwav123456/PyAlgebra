@@ -1,13 +1,17 @@
+# =========================================================
+# FILE: DomainLevel.py
+# =========================================================
 from enum import IntEnum, auto
 from .TraitFlags import *
 
 class DomainLevel(IntEnum):
 	"""
-	Defines the discrete hierarchy of the algebraic coercion tower.
-	Used to evaluate algebraic dominance and drive the type promotion pipeline.
+	Defines the discrete, strictly ordered hierarchy of the algebraic coercion tower.
+	Why: Acts as the primary topological index for the TypeGraph adjacency matrix, 
+	enabling O(1) resolution of structural dominance and coercion routing.
 	"""
-	NIL = 0           # The trivial zero ring (annihilator element)
-	INT = auto()      # The ring of integers (Z)
+	NIL = 0           # The universal annihilator (Zero Ring)
+	INT = auto()      # The ring of integers (Z) - Characteristic 0
 	RAT = auto()      # The field of rational fractions (Q)
 	CPLX = auto()     # The quadratic extension field of rationals (Q(i))
 	POLY = auto()     # The polynomial ring extension over a base domain (R[x])
@@ -16,18 +20,18 @@ class DomainLevel(IntEnum):
 MAX_DOMAIN_LEVEL=DomainLevel.FRAC
 MIN_DOMAIN_LEVEL=DomainLevel.NIL
 
-# Maps specific structural tiers to their highest guaranteed algebraic capabilities
+# Static vtable mapping specific structural tiers to their highest guaranteed algebraic capabilities
 trait_dict={
 	DomainLevel.INT:TraitFlags.EUCLIDEAN,
 	DomainLevel.RAT:TraitFlags.DIVISION,
 	DomainLevel.CPLX:TraitFlags.DIVISION,
-	# Polynomial ring supports Euclidean division over its terms while exhibiting a composite topology
+	# Polynomial rings support Euclidean division while exhibiting a multi-variable composite topology
 	DomainLevel.POLY:TraitFlags.EUCLIDEAN|TraitFlags.COMPOSITE,
-	# Fraction field supports field division over its components while exhibiting a composite topology
+	# Fraction fields support exact division while exhibiting a multi-variable composite topology
 	DomainLevel.FRAC:TraitFlags.DIVISION|TraitFlags.COMPOSITE
 }
 
-# Pre-computed lookup tables storing directional coercion jumps for traits
+# Pre-computed O(1) lookup tables storing directional coercion jumps for specific traits
 euclidean_list=None
 division_list=None
 composite_list=None
@@ -38,8 +42,8 @@ composite_offset_list=None
 
 def get_trait_with_domain(d, trait) -> bool:
 	"""
-	Performs an O(1) bitmap lookup to check if a specific domain level naturally supports a given trait.
-	Supports composite verification by scanning overlapping algebraic bitmasks.
+	Executes an O(1) bitmap lookup to verify if a domain level naturally supports a given trait.
+	Why: Bypasses expensive polymorphic type-checking (isinstance) during high-frequency AST evaluations.
 	"""
 	if trait&TraitFlags.EUCLIDEAN:
 		return euclidean_list[d]
@@ -51,8 +55,8 @@ def get_trait_with_domain(d, trait) -> bool:
 
 def get_domain_with_trait(start,trait):
 	"""
-	Queries the offset lookup tables to find the closest higher domain that satisfies the required trait.
-	Returns the accelerated target domain level, or the start domain if no jump is required.
+	Queries the offset lookup tables to find the closest higher domain satisfying the required trait.
+	Why: Accelerates the promotion pipeline by calculating the exact topological jump vector in O(1) time.
 	"""
 	if trait&TraitFlags.EUCLIDEAN:
 		return euclidean_offset_list[start]
@@ -65,12 +69,13 @@ def get_domain_with_trait(start,trait):
 def setup_trait_list(trait):
 	"""
 	Generates dual optimized lookup tables: a boolean capability map and a contiguous offset coercion map.
-	Employs a backward propagation scan to populate structural dominance jump vectors using bitwise mask matching.
+	Why: Employs a backward propagation scan during module initialization to pre-compile 
+	structural dominance vectors, ensuring zero-cost abstraction during runtime.
 	"""
 	l = [False] * (MAX_DOMAIN_LEVEL.value + 1)
 	loff = [-1] * (MAX_DOMAIN_LEVEL.value + 1)
 	for key, value in trait_dict.items():
-		# Replaced equality matching with bitwise overlapping checks to accommodate composite rings
+		# Bitwise overlapping checks accommodate composite rings with multiple orthogonal traits
 		if value & trait:
 			l[key]=True
 			loff[key]=0
@@ -90,7 +95,6 @@ if euclidean_list is None or division_list is None or composite_list is None:
 # Verification logic
 if __name__ == "__main__":
 	print("Test values of Enum DomainLevel...")
-	# Formats and outputs the raw underlying enumeration integers for diagnostic verification
 	print(DomainLevel.NIL.value)
 	print(DomainLevel.INT.value)
 	print(DomainLevel.RAT.value)

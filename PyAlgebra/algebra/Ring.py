@@ -1,3 +1,6 @@
+# =========================================================
+# FILE: Ring.py
+# =========================================================
 from __future__ import annotations
 from .AlgebraError import *
 from .Utility import *
@@ -15,16 +18,17 @@ class RingCheckFlags(FlagsEnum):
 
 class Ring(RingType):
 	"""
-	The outer mathematical shell wrapping inner algebraic objects.
-	Acts as a type-safety firewall, keeping calculation domains aligned and verifying bounds.
+	The outer mathematical shell implementing the Pimpl (Pointer to Implementation) idiom.
+	Why: Acts as a strict type-safety firewall. It isolates the dynamic dispatch and 
+	topological alignment logic from the raw algebraic kernels, ensuring that all 
+	binary operations are homomorphically valid before execution.
 	"""
-	def __init__(self, node : AlgebraicWrapper=NilType(), d : DomainLevel=DomainLevel.NIL, **kargs):
-		# Initializes the container tracking structural restrictions
+	def __init__(self, node: AlgebraicWrapper = NilType(), d: DomainLevel = DomainLevel.NIL, **kargs):
 		super().__init__()
-		self.flags=0
-		self.trait_flags=0
-		self.domain=d
-		self.wrappernode=node
+		self.flags = 0
+		self.trait_flags = 0
+		self.domain = d
+		self.wrappernode = node
 
 	def __repr__(self) -> str:
 		return self.wrappernode.__repr__()
@@ -33,75 +37,87 @@ class Ring(RingType):
 
 	def __add__(self, other: Ring) -> Ring:
 		"""
-		Intercepts addition to evaluate identity shortcuts, promote operands, and bounds-check the result.
+		Executes homomorphic ring addition.
+		Why: Intercepts the operation to enforce topological alignment (promotion) between 
+		operands. Post-calculation, it triggers a maximal collapse (fallback) to reclaim 
+		memory and maintain the lowest possible structural complexity.
 		"""
-		r1_pro,r2_pro,cache=Ring._check_and_promote_(self,other)
+		r1_pro, r2_pro, cache = Ring._check_and_promote_(self, other)
 		if not r2_pro:
 			return self
 		elif not r1_pro:
 			return other
-		res=r1_pro+r2_pro
-		res,rescache=AlgebraicWrapper._dispatch_fallback_(res,self._init_cache_())
+		res = r1_pro + r2_pro
+		res, rescache = AlgebraicWrapper._dispatch_fallback_(res, self._init_cache_())
 		if cache is not None:
 			cache.link(rescache)
 		else:
-			verify(res.domain<=self.domain,AlgebraError.DOMAIN_NOT_ALIGNED,self,other)
-		return self._gen_ring_(res,self.domain,cache)
+			verify(res.domain <= self.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self, other)
+		return self._gen_ring_(res, self.domain, cache)
 
 	def __sub__(self, other: Ring) -> Ring:
 		"""
-		Intercepts subtraction to evaluate identity shortcuts, promote operands, and bounds-check the result.
+		Executes homomorphic ring subtraction.
+		Why: Mirrors the addition pipeline, ensuring strict domain boundaries and 
+		triggering O(1) identity shortcuts when interacting with Nil annihilators.
 		"""
-		r1_pro,r2_pro,cache=Ring._check_and_promote_(self,other)
+		r1_pro, r2_pro, cache = Ring._check_and_promote_(self, other)
 		if not r2_pro:
 			return self
 		elif not r1_pro:
-			res=-r2_pro
+			res = -r2_pro
 		else:
-			res=r1_pro-r2_pro
-		res,rescache=AlgebraicWrapper._dispatch_fallback_(res,self._init_cache_())
+			res = r1_pro - r2_pro
+		res, rescache = AlgebraicWrapper._dispatch_fallback_(res, self._init_cache_())
 		if cache is not None:
 			cache.link(rescache)
 		else:
-			verify(res.domain<=self.domain,AlgebraError.DOMAIN_NOT_ALIGNED,self,other)
-		return self._gen_ring_(res,self.domain,cache)
+			verify(res.domain <= self.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self, other)
+		return self._gen_ring_(res, self.domain, cache)
 
 	def __mul__(self, other: Ring) -> Ring:
 		"""
-		Intercepts multiplication to short-circuit zero annihilation and align calculation layers.
+		Executes homomorphic ring multiplication.
+		Why: Aligns calculation layers and short-circuits zero annihilation instantly, 
+		preventing deep AST traversals when multiplying by a logical zero.
 		"""
-		r1_pro,r2_pro,cache=Ring._check_and_promote_(self,other)
+		r1_pro, r2_pro, cache = Ring._check_and_promote_(self, other)
 		if not r2_pro:
 			return other
 		elif not r1_pro:
 			return self
-		res=r1_pro*r2_pro
-		res,rescache=AlgebraicWrapper._dispatch_fallback_(res,self._init_cache_())
+		res = r1_pro * r2_pro
+		res, rescache = AlgebraicWrapper._dispatch_fallback_(res, self._init_cache_())
 		if cache is not None:
 			cache.link(rescache)
 		else:
-			verify(res.domain<=self.domain,AlgebraError.DOMAIN_NOT_ALIGNED,self,other)
-		return self._gen_ring_(res,self.domain,cache)
+			verify(res.domain <= self.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self, other)
+		return self._gen_ring_(res, self.domain, cache)
 
 	def __neg__(self) -> Ring:
-		"""Delegates additive inversion to the active payload element and enforces directional trait constraints."""
-		# Intercepts unary transformations via an explicit capability verification check
-		verify(self._specified_check_(self),AlgebraError.TRAIT_NOT_ALIGNED,self)
+		"""
+		Delegates additive inversion to the active payload element.
+		Why: Enforces directional trait constraints via the polymorphic dispatch slot 
+		before allowing the unary transformation to mutate the inner kernel.
+		"""
+		verify(self._specified_check_(self), AlgebraError.TRAIT_NOT_ALIGNED, self)
 		if not self.wrappernode:
 			return self
-		cache=self._init_comcache_for_unary_op_()
-		res=-self.wrappernode
-		res,rescache=AlgebraicWrapper._dispatch_fallback_(res,self._init_cache_())
+		cache = self._init_comcache_for_unary_op_()
+		res = -self.wrappernode
+		res, rescache = AlgebraicWrapper._dispatch_fallback_(res, self._init_cache_())
 		if cache is not None:
 			cache.link(rescache)
 		else:
 			verify(res.domain <= self.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self)
-		return self._gen_ring_(res,self.domain,cache)
+		return self._gen_ring_(res, self.domain, cache)
 
 	def __eq__(self, other: Ring) -> bool:
 		"""
 		Verifies strict mathematical equality between two ring elements.
-		Reduces both operands into their canonical forms before performing a structural comparison.
+		Why: Forces both operands into their maximally collapsed, canonical forms 
+		before performing a structural comparison, preventing false negatives caused 
+		by unreduced fractions or unnormalized polynomials.
 		"""
 		if self is other:
 			return True
@@ -116,7 +132,7 @@ class Ring(RingType):
 			return not r2_pro
 		elif not r2_pro:
 			return not r1_pro
-		return r1_pro==r2_pro
+		return r1_pro == r2_pro
 
 	def __bool__(self) -> bool:
 		"""Proxies truthiness directly down to the internal wrapped mathematical element."""
@@ -125,7 +141,7 @@ class Ring(RingType):
 	# --- Transformation and Reduction ---
 
 	def _gen_ring_(self, node: AlgebraicWrapper = NilType(), d: DomainLevel = DomainLevel.NIL, cache: special_cache = None) -> Ring:
-		"""Factory method to instantiate a new Ring container wrapper with explicit domain constraints."""
+		"""Virtual factory method to instantiate a new Ring container with explicit domain constraints."""
 		return Ring(node, d)
 
 	def _init_cache_(self) -> special_cache:
@@ -135,65 +151,73 @@ class Ring(RingType):
 		return None
 
 	def _pre_check_promote_(self, other: Ring, chkflags: RingCheckFlags) -> tuple[special_cache, special_cache, special_cache, DomainLevel]:
+		"""Calculates the Lowest Common Denominator (LCD) domain for upward coercion."""
 		lcd = max(self.wrappernode.domain, other.wrappernode.domain)
 		if chkflags & RingCheckFlags.PROMOTE_WITH_TRAIT:
 			lcd = get_domain_with_trait(lcd, self.trait_flags)
 		return None, None, None, lcd
 
-	def _specified_check_(self, other : Ring) -> bool:
-		"""Defensive capability verification slot; acts as a standard passthrough hook for the base Ring container."""
+	def _specified_check_(self, other: Ring) -> bool:
+		"""Defensive capability verification slot; acts as a standard passthrough hook for the base Ring."""
 		return True
 
 	@staticmethod
 	def _check_and_promote_(r1: Ring, r2: Ring, chkflags: RingCheckFlags = 0) -> tuple[AlgebraicWrapper, AlgebraicWrapper, special_cache]:
 		"""
-		Analyzes domain levels of wrapped nodes and promotes the lower operand to match the higher level.
-		Conditionally applies algebraic trait verification to bypass expensive lookup tables for standard operations.
+		Analyzes domain levels and promotes the lower operand to match the higher topological level.
+		Why: Guarantees that binary operations only occur between structurally isomorphic 
+		kernels. Conditionally applies O(1) algebraic trait verification to bypass 
+		expensive lookup tables for standard operations.
 		"""
-		verify(r1.domain==r2.domain,AlgebraError.DOMAIN_NOT_ALIGNED,r1,r2)
-		# Enforces strict capability bitmask alignment prior to inner node extraction
-		verify(r1.trait_flags==r2.trait_flags,AlgebraError.TRAIT_NOT_ALIGNED,r1,r2)
+		verify(r1.domain == r2.domain, AlgebraError.DOMAIN_NOT_ALIGNED, r1, r2)
+		verify(r1.trait_flags == r2.trait_flags, AlgebraError.TRAIT_NOT_ALIGNED, r1, r2)
+
 		if not (r1.trait_flags & TraitFlags.COMPOSITE):
-			verify(r1.wrappernode.domain<=r1.domain,AlgebraError.DOMAIN_NOT_ALIGNED,r1,r2)
-			verify(r2.wrappernode.domain<=r2.domain,AlgebraError.DOMAIN_NOT_ALIGNED,r1,r2)
-		# Executes custom subclass polymorphism verification logic via the dispatch slot
-		verify(r1._specified_check_(r2),AlgebraError.TRAIT_NOT_ALIGNED,r1,r2)
-		nil_involved=(r1.wrappernode.domain==DomainLevel.NIL or r2.wrappernode.domain==DomainLevel.NIL)
+			verify(r1.wrappernode.domain <= r1.domain, AlgebraError.DOMAIN_NOT_ALIGNED, r1, r2)
+			verify(r2.wrappernode.domain <= r2.domain, AlgebraError.DOMAIN_NOT_ALIGNED, r1, r2)
+
+		verify(r1._specified_check_(r2), AlgebraError.TRAIT_NOT_ALIGNED, r1, r2)
+
+		nil_involved = (r1.wrappernode.domain == DomainLevel.NIL or r2.wrappernode.domain == DomainLevel.NIL)
 		if nil_involved:
 			return r1.wrappernode, r2.wrappernode, r1._init_comcache_for_unary_op_() if r1.wrappernode else r2._init_comcache_for_unary_op_()
+
 		cache1, cache2, comcache, lcd = r1._pre_check_promote_(r2, chkflags)
 		if cache1 is not None or cache2 is not None:
-			verify(cache1 is not None and cache2 is not None and comcache is not None,AlgebraError.RING_COMPUTE_CHECK_FAILED,r1,r2)
+			verify(cache1 is not None and cache2 is not None and comcache is not None, AlgebraError.RING_COMPUTE_CHECK_FAILED, r1, r2)
+
 			# Bypass promotion if the inner check function detects non-alignment on ring objects
 			if comcache.status_flags & SpecialCacheStatus.ALGEBRA_OBJ_NOT_STRICTLY_ALIGNED:
 				return r1.wrappernode, r2.wrappernode, comcache
 		else:
-			verify(lcd>=0 and lcd<=r1.domain,AlgebraError.DOMAIN_NOT_ALIGNED,r1,r2)
-		r1_pro=AlgebraicWrapper._dispatch_promotion_(r1.wrappernode,lcd,cache1)
-		r2_pro=AlgebraicWrapper._dispatch_promotion_(r2.wrappernode,lcd,cache2)
-		# Enforces strict bitmask consistency on post-promoted core payloads
-		verify(r1_pro.domain==lcd and r2_pro.domain==lcd,AlgebraError.DOMAIN_NOT_ALIGNED,r1_pro,r2_pro)
-		verify(r1_pro.trait_flags==r2_pro.trait_flags,AlgebraError.TRAIT_NOT_ALIGNED,r1,r2)
-		return r1_pro,r2_pro,comcache
+			verify(lcd >= 0 and lcd <= r1.domain, AlgebraError.DOMAIN_NOT_ALIGNED, r1, r2)
 
-	def _transfer_domain_level_(self, d : DomainLevel) -> Ring:
+		r1_pro = AlgebraicWrapper._dispatch_promotion_(r1.wrappernode, lcd, cache1)
+		r2_pro = AlgebraicWrapper._dispatch_promotion_(r2.wrappernode, lcd, cache2)
+
+		verify(r1_pro.domain == lcd and r2_pro.domain == lcd, AlgebraError.DOMAIN_NOT_ALIGNED, r1_pro, r2_pro)
+		verify(r1_pro.trait_flags == r2_pro.trait_flags, AlgebraError.TRAIT_NOT_ALIGNED, r1, r2)
+		return r1_pro, r2_pro, comcache
+
+	def _transfer_domain_level_(self, d: DomainLevel) -> Ring:
 		"""
-		Forcibly morphs the outer safety domain boundary if the inner node complies with the target level constraints.
-		Re-evaluates the resulting core node's capabilities to preserve specialized structural traits upon re-wrapping.
+		Forcibly morphs the outer safety domain boundary if the inner node complies with the target constraints.
+		Why: Re-evaluates the resulting core node's capabilities to preserve specialized 
+		structural traits (e.g., Euclidean) upon re-wrapping via the RingUtils factory.
 		"""
-		if self.domain==d:
+		if self.domain == d:
 			return self
-		res,_=AlgebraicWrapper._dispatch_fallback_(self.wrappernode,self._init_cache_())
-		verify(res.domain<=d,AlgebraError.DOMAIN_CONFLICT,self,d)
+		res, _ = AlgebraicWrapper._dispatch_fallback_(self.wrappernode, self._init_cache_())
+		verify(res.domain <= d, AlgebraError.DOMAIN_CONFLICT, self, d)
 		# Late-bind the container utility to polymorphicly regenerate the correct shell type
 		from .RingUtils import wrap_up_with_container
-		return wrap_up_with_container(res,d)
+		return wrap_up_with_container(res, d)
 
 	def _get_real_level_(self) -> DomainLevel:
 		"""Unwraps the internal expression element to evaluate its exact simplified mathematical domain."""
 		verify(not (self.wrappernode.flags & WrapperFlags.UNFALLBACK), AlgebraError.BAD_REDUCTION, self)
 		return self.wrappernode.domain
 
-	def _can_transfer_to_level_(self, d : DomainLevel) -> bool:
+	def _can_transfer_to_level_(self, d: DomainLevel) -> bool:
 		"""Queries whether the inner simplified entity can legally reside within a specified domain boundary."""
 		return self._get_real_level_() <= d

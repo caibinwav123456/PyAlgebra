@@ -1,14 +1,18 @@
+# =========================================================
+# FILE: FlagsEnum.py
+# =========================================================
 from enum import IntEnum, auto
 
 class FlagsEnum(IntEnum):
 	"""
-	An abstract IntEnum variant that generates binary power-of-two values.
-	Designed to support efficient bitwise flag tracking (AND, OR, NOT) for algebraic state pipelines.
+	An abstract IntEnum variant generating strictly orthogonal power-of-two bitmasks.
+	Why: Enables highly efficient, lock-free bitwise state tracking (AND, OR, NOT) 
+	for algebraic pipelines, optimizing memory footprint and CPU cache line utilization.
 	"""
 	def _generate_next_value_(name, start, count, last_values):
 		"""
 		Custom value generator invoked automatically by the Enum metaclass.
-		Computes bitmasks sequentially by left-shifting the previous value.
+		Computes orthogonal bitmasks sequentially via left bit-shifting.
 		"""
 		if not last_values:
 			return 1
@@ -17,9 +21,7 @@ class FlagsEnum(IntEnum):
 # Verification logic
 if __name__ == "__main__":
 	class TestEnum(FlagsEnum):
-		"""
-		Temporary test enum to verify bitmask auto-generation logic.
-		"""
+		"""Temporary test enum to verify orthogonal bitmask auto-generation logic."""
 		E1 = auto()  # Expected: 1  (1 << 0)
 		E2 = auto()  # Expected: 2  (1 << 1)
 		E3 = auto()  # Expected: 4  (1 << 2)

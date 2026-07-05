@@ -1,3 +1,6 @@
+# =========================================================
+# FILE: RatType.py
+# =========================================================
 from __future__ import annotations
 from .AlgebraError import AlgebraError
 from .Utility import verify
@@ -11,89 +14,91 @@ from .TypeGraph import TypeGraph
 
 class RatType(DivisionWrapper):
 	"""
-	Concrete representation of rational numbers (Q) at Level 2 (RAT) of the algebraic tower.
-	Manages field-wise fractions comprising immutable arbitrary-precision integer numerators and denominators.
+	Concrete representation of rational numbers (Q) at Level 2 (RAT).
+	Why: Establishes the foundational Field of Fractions. Manages exact division 
+	by maintaining immutable, coprime arbitrary-precision integer components.
 	"""
-	def __init__(self,n : int, d : int):
+	def __init__(self, n: int, d: int):
 		super().__init__()
-		# Anchors this concrete payload structurally to the Rational Domain level
-		self.domain=DomainLevel.RAT
-		verify(d!=0,AlgebraError.DIVIDE_BY_ZERO,self)
-		self.num=n
-		self.den=d
+		self.domain = DomainLevel.RAT
+		verify(d != 0, AlgebraError.DIVIDE_BY_ZERO, self)
+		self.num = n
+		self.den = d
 		self.flags |= (WrapperFlags.UNNORMALIZED | WrapperFlags.UNFALLBACK)
 		self.normalize()
 
 	def __repr__(self) -> str:
 		"""Returns the canonical fraction string format with standardized negative sign localization."""
-		if self.num<0:
-			signstr="-"
-			absolute=-self.num
+		if self.num < 0:
+			signstr = "-"
+			absolute = -self.num
 		else:
-			signstr=""
-			absolute=self.num
+			signstr = ""
+			absolute = self.num
 		return f"{signstr}({absolute}/{self.den})"
 
 	def __add__(self, other: RatType) -> RatType:
 		"""Implements exact rational addition by finding a common denominator."""
-		return RatType(self.num*other.den+other.num*self.den,self.den*other.den)
+		return RatType(self.num * other.den + other.num * self.den, self.den * other.den)
 
 	def __sub__(self, other: RatType) -> RatType:
 		"""Implements exact rational subtraction by finding a common denominator."""
-		return RatType(self.num*other.den-other.num*self.den,self.den*other.den)
+		return RatType(self.num * other.den - other.num * self.den, self.den * other.den)
 
 	def __mul__(self, other: RatType) -> RatType:
 		"""Implements exact rational multiplication via component-wise product."""
-		return RatType(self.num*other.num,self.den*other.den)
+		return RatType(self.num * other.num, self.den * other.den)
 
 	def __neg__(self) -> RatType:
 		"""Computes the exact additive inverse (-p/q) of the rational fraction."""
-		return RatType(-self.num,self.den)
+		return RatType(-self.num, self.den)
 
 	def __eq__(self, other: RatType) -> bool:
-		"""Verifies semantic value equality after enforcing canonical normalization on both rational operands."""
+		"""
+		Verifies semantic value equality.
+		Why: Enforces canonical normalization on both operands prior to comparison 
+		to prevent false negatives (e.g., 1/2 vs 2/4).
+		"""
 		if self is other:
 			return True
 		self.normalize()
 		other.normalize()
-		return self.num==other.num and self.den==other.den
+		return self.num == other.num and self.den == other.den
 
 	def __truediv__(self, other: RatType) -> RatType:
-		"""
-		Executes exact field-wise rational division by multiplying with the reciprocal of the divisor.
-		"""
+		"""Executes exact field-wise rational division via reciprocal multiplication."""
 		# Zero-denominator check is bypassed here; safely intercepted by the outer RingEx container firewall.
 		# verify(other.num!=0,AlgebraError.DIVIDE_BY_ZERO,self,other)
-		return RatType(self.num*other.den,self.den*other.num)
+		return RatType(self.num * other.den, self.den * other.num)
 
 	def __bool__(self) -> bool:
 		"""Evaluates to False if the rational element represents the core mathematical zero."""
-		return self.num!=0
+		return self.num != 0
 
 	def normalize(self) -> None:
 		"""
-		Reduces the rational fraction into its canonical form (coprime components, positive denominator).
-		Clears the unnormalized tracking flag upon successful reduction.
+		Reduces the rational fraction into its canonical form.
+		Why: Ensures coprime components and a strictly positive denominator via the 
+		generalized Euclidean algorithm (MCD), preventing integer overflow in deep DAGs.
 		"""
 		if self.flags & WrapperFlags.UNNORMALIZED:
 			self.flags &= ~WrapperFlags.UNNORMALIZED
-			# Seamlessly invokes the duck-typed polymorph mcd engine on raw integer components
-			common_div=mcd(self.num,self.den)
-			self.num,rn=divmod(self.num,common_div)
-			self.den,rd=divmod(self.den,common_div)
-			verify(rn==0 and rd==0,AlgebraError.BAD_REDUCTION,self)
+			common_div = mcd(self.num, self.den)
+			self.num, rn = divmod(self.num, common_div)
+			self.den, rd = divmod(self.den, common_div)
+			verify(rn == 0 and rd == 0, AlgebraError.BAD_REDUCTION, self)
 			if self.den < 0:
-				self.den=-self.den
-				self.num=-self.num
+				self.den = -self.den
+				self.num = -self.num
 
-	def promote(self, d : DomainLevel,cache : special_cache) -> tuple[AlgebraicWrapper, special_cache]:
+	def promote(self, d: DomainLevel, cache: special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""
 		Escalates the rational element up the algebraic coercion tower.
 		Delegates object generation to an external factory module to bypass circular loops.
 		"""
 		return TypeGraph.RoutePromote(DomainLevel.RAT, d, self, cache)
 
-	def fallback(self, cache : special_cache) -> tuple[AlgebraicWrapper, special_cache]:
+	def fallback(self, cache: special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""
 		Demotes the rational number down to a pure integer if the denominator reduces to unity.
 		Invokes the registry factory lookup to eliminate cross-module circular dependencies.

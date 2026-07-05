@@ -1,3 +1,6 @@
+# =========================================================
+# FILE: NilType.py
+# =========================================================
 from __future__ import annotations
 from .AlgebraError import AlgebraError
 from .Utility import verify
@@ -7,23 +10,24 @@ from .TypeFactory import TypeFactory
 
 class NilType(AlgebraicWrapper):
 	"""
-	The universal zero element annihilating all operational layers of the algebraic tower.
-	Acts as a globally immutable, singleton representation of Level 0 (NIL).
+	The universal zero element (annihilator) representing the Trivial Ring.
+	Why: Implements the Singleton pattern to ensure system-wide uniqueness. This allows 
+	the CAS engine to perform ultra-fast O(1) identity checks (`is` operator) instead of 
+	deep value comparisons when evaluating mathematical zeros across the DAG.
 	"""
 	_instance = None
 	_initialized = False
 
 	def __init__(self):
-		"""Guards instance initialization to preserve immutable state properties."""
+		"""Guards instance initialization to preserve strict immutable state properties."""
 		if NilType._initialized:
 			return
-		NilType._initialized=True
+		NilType._initialized = True
 		super().__init__()
-		# Forces structural anchoring to Level 0
-		self.domain=DomainLevel.NIL
+		self.domain = DomainLevel.NIL
 
 	def __new__(cls):
-		"""Enforces the singleton design pattern to ensure system-wide uniqueness for Nil."""
+		"""Enforces the Singleton memory layout to guarantee pointer-level equality."""
 		if cls._instance is None:
 			cls._instance = super().__new__(cls)
 		return cls._instance
@@ -33,7 +37,7 @@ class NilType(AlgebraicWrapper):
 		return "0"
 
 	def __add__(self, other):
-		"""Evaluates the additive identity axiom: 0 + x = x over the algebraic domain."""
+		"""Evaluates the additive identity axiom: 0 + x = x over any algebraic domain."""
 		return other
 
 	def __sub__(self, other):
@@ -49,7 +53,10 @@ class NilType(AlgebraicWrapper):
 		return self
 
 	def __eq__(self, other) -> bool:
-		"""Compares the current instance with another element by evaluating its semantic truthiness."""
+		"""
+		Evaluates semantic truthiness.
+		Why: Any element that mathematically reduces to zero is considered equal to Nil.
+		"""
 		if self is other:
 			return True
 		return not other
@@ -59,19 +66,19 @@ class NilType(AlgebraicWrapper):
 		return False
 
 	def normalize(self) -> None:
-		"""Nil is structurally irreducible; asserts clean flag states and completes in-place."""
-		verify(self.flags==0,AlgebraError.NORMALIZE_FLAG_NOT_ALIGNED,self)
+		"""Nil is structurally irreducible; asserts clean flag states in O(1) time."""
+		verify(self.flags == 0, AlgebraError.NORMALIZE_FLAG_NOT_ALIGNED, self)
 
-	def promote(self, d : DomainLevel,cache : special_cache) -> tuple[AlgebraicWrapper, special_cache]:
-		"""Acts as a defensive abstract signature stub; escalation rules are completely bypassed by Ring."""
-		verify(self.flags==0,AlgebraError.FALLBACK_FLAG_NOT_ALIGNED,self)
+	def promote(self, d: DomainLevel, cache: special_cache) -> tuple[AlgebraicWrapper, special_cache]:
+		"""Acts as a topological sink; escalation rules are completely bypassed by the outer Ring."""
+		verify(self.flags == 0, AlgebraError.FALLBACK_FLAG_NOT_ALIGNED, self)
 		return self, cache
 
-	def fallback(self,cache : special_cache) -> tuple[AlgebraicWrapper, special_cache]:
-		"""Nil sits at the base of the tower and cannot undergo further domain demotions."""
-		verify(self.flags==0,AlgebraError.FALLBACK_FLAG_NOT_ALIGNED,self)
+	def fallback(self, cache: special_cache) -> tuple[AlgebraicWrapper, special_cache]:
+		"""Nil sits at the absolute base of the coercion tower and cannot undergo further demotion."""
+		verify(self.flags == 0, AlgebraError.FALLBACK_FLAG_NOT_ALIGNED, self)
 		if cache is not None:
-			cache.ok=True
+			cache.ok = True
 		return self, cache
 
 # Self-registration hook invoked instantly upon module loading

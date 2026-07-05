@@ -1,3 +1,6 @@
+# =========================================================
+# FILE: Utility.py
+# =========================================================
 import inspect
 import os
 from enum import IntEnum, auto
@@ -8,7 +11,7 @@ class DebugLevel(IntEnum):
 	DEBUG_VERBOSE = auto()
 	DEBUG_FULL    = auto()
 
-DEBUG_LEVEL=DebugLevel.DEBUG_REPORT
+DEBUG_LEVEL = DebugLevel.DEBUG_REPORT
 
 class WarningLevel(IntEnum):
 	INFO    = 0
@@ -23,42 +26,50 @@ TRACE_STRINGS = [
 	"Fatal"
 ]
 
-def SetDebugLevel(level : DebugLevel):
+def SetDebugLevel(level: DebugLevel):
 	global DEBUG_LEVEL
 	DEBUG_LEVEL = level
 
-def TRACE_LOG(level : WarningLevel, msg : str):
-	if DEBUG_LEVEL>=DebugLevel.DEBUG_REPORT:
+def TRACE_LOG(level: WarningLevel, msg: str):
+	"""Injects diagnostic telemetry into the execution pipeline without halting the thread."""
+	if DEBUG_LEVEL >= DebugLevel.DEBUG_REPORT:
 		frame_info = inspect.stack()[1]
 		file_name = frame_info.filename # __FILE__
 		line_number = frame_info.lineno # __LINE__
 		print(f"{TRACE_STRINGS[level]}: {msg} file: {file_name} line: {line_number}")
 
 class AlgebraVerifyFail(Exception):
-	"""Exception thrown when a strict algebraic axiom or structural invariant is violated."""
-
-	def __init__(self,stack,msg,code=-1,obj=None,obj2=None,file=None,line=None):
+	"""
+	Exception thrown when a strict algebraic axiom or structural invariant is violated.
+	Why: Acts as a hard fail-safe to prevent corrupted mathematical states from propagating 
+	through the DAG. Captures the exact stack frame to pinpoint topological misalignments.
+	"""
+	def __init__(self, stack, msg, code=-1, obj=None, obj2=None, file=None, line=None):
 		super().__init__(msg)
-		self.obj=obj
-		self.obj2=obj2
-		self.code=code
-		self.file=file
-		self.line=line
+		self.obj = obj
+		self.obj2 = obj2
+		self.code = code
+		self.file = file
+		self.line = line
 		# Captures the stack frame starting from the caller of the verify utility
-		self.stack_snapshot=stack
+		self.stack_snapshot = stack
 
 	def __str__(self):
 		base_msg = super().__str__()
 		return f"{base_msg} (at {self.file}:{self.line})"
 
-	def output_err_info(self,*args):
+	def output_err_info(self, *args):
 		"""Prints a user-defined message prefix followed by the formatted exception context."""
 		for arg in args:
-			print(arg,end="")
+			print(arg, end="")
 		print(f"{self}")
 
 	def print_full_stack(self):
-		"""Unrolls the captured mathematical execution trace to pinpoint where logic broke down."""
+		"""
+		Unrolls the captured mathematical execution trace.
+		Why: Pinpoints exactly where the Deterministic Finite Automaton (DFA) logic 
+		broke down during deep recursive AST evaluations.
+		"""
 		if self.stack_snapshot is None or not self.stack_snapshot:
 			print(f"No Calling Stack Info.")
 			return
@@ -68,18 +79,22 @@ class AlgebraVerifyFail(Exception):
 			if frame.code_context:
 				print(f"  > {frame.code_context[0].strip()}")
 
-def verify(p,code=-1,obj=None,obj2=None):
-	"""Asserts algebraic conditions. Raises AlgebraVerifyFail with frame-metadata upon failure."""
+def verify(p, code=-1, obj=None, obj2=None):
+	"""
+	Asserts algebraic conditions and structural invariants.
+	Why: Enforces Design-by-Contract (DbC). Raises AlgebraVerifyFail with frame-metadata 
+	upon failure, ensuring that invalid memory states or domain conflicts crash early.
+	"""
 	if not p:
-		ctx=inspect.stack()
-		caller=ctx[1]
-		filename=os.path.basename(caller.filename)
-		lineno=caller.lineno
-		objmsg=""
+		ctx = inspect.stack()
+		caller = ctx[1]
+		filename = os.path.basename(caller.filename)
+		lineno = caller.lineno
+		objmsg = ""
 		if obj is not None:
-			objmsg=f", object: {obj!r}"
+			objmsg = f", object: {obj!r}"
 			if obj2 is not None:
-				objmsg+=f", object2: {obj2!r}"
+				objmsg += f", object2: {obj2!r}"
 		raise AlgebraVerifyFail(ctx[1:], f"Algebra Verify Failed! {code}{objmsg}", code, obj, obj2, filename, lineno)
 
 if __name__ == "__main__":
@@ -90,7 +105,7 @@ if __name__ == "__main__":
 	print(f"DEBUG_FULL: {DebugLevel.DEBUG_FULL.value}")
 	print("Doing verify test...")
 	try:
-		verify(0,-3,Exception())
+		verify(0, -3, Exception())
 	except AlgebraVerifyFail as e:
 		e.output_err_info("Full Message: ")
 		e.print_full_stack()
