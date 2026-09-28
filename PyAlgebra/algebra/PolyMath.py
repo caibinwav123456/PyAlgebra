@@ -101,31 +101,37 @@ class PolyMath:
 			return tuple([a + b for a, b in zip(repow1, repow2)])
 
 	@staticmethod
+	def _remapped_pred_key_(m: List[int], n: int):
+		_map = m
+		_n = n
+
+		def generate_predication_key(term: List) -> Tuple:
+			coeff, pow_tuple = term
+
+			none_constterm = -1 if pow_tuple else 0
+			if _map is None or not none_constterm:
+				extpow = pow_tuple
+			else:
+				extpow = PolyMath._gen_remapped_pow_tuple_(pow_tuple, _map, _n)
+
+			inverted_pow = tuple(-p for p in extpow)
+			real_domain_level = coeff._get_real_level_().value
+
+			return (none_constterm, inverted_pow, real_domain_level)
+		return generate_predication_key
+
+	@staticmethod
 	def SortPolynomialTerms(term_list: List[List], maplist: List[int] = None, remap_cnt: int = 0) -> List[List]:
 		"""
 		SPECIFICATION - Hierarchical Predication Sorter:
 		Orders polynomial terms into a rigid layout using a 3-tiered dominance key.
 		Forces constant zero terms to automatically settle at the absolute tail of the vector array.
 		"""
-		def remapped_pred_key(m: List[int], n: int):
-			_map = m
-			_n = n
+		return sorted(term_list, key=_remapped_pred_key_(maplist, remap_cnt))
 
-			def generate_predication_key(term: List) -> Tuple:
-				coeff, pow_tuple = term
-
-				none_constterm = -1 if pow_tuple else 0
-				if _map is None or not none_constterm:
-					extpow = pow_tuple
-				else:
-					extpow = PolyMath._gen_remapped_pow_tuple_(pow_tuple, _map, _n)
-
-				inverted_pow = tuple(-p for p in extpow)
-				real_domain_level = coeff._get_real_level_().value
-
-				return (none_constterm, inverted_pow, real_domain_level)
-			return generate_predication_key
-		return sorted(term_list, key=remapped_pred_key(maplist, remap_cnt))
+	@staticmethod
+	def MergeTerms(poly1: List[List], poly2: List[List]) -> None:
+	
 
 	@staticmethod
 	def CombineTerms(poly: List[List]) -> None:
