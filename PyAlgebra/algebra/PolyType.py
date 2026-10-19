@@ -24,7 +24,6 @@ class PolyType(EuclideanCompWrapper):
 		super().__init__()
 		self.domain = DomainLevel.POLY
 		self.base_d = base_d
-		verify(len(coeff_list) > 0, AlgebraError.DOMAIN_NOT_ALIGNED, coeff_list)
 		for c in coeff_list:
 			# Enforces strict topological alignment between coefficients and the base domain
 			verify(c[0].domain == base_d, AlgebraError.DOMAIN_NOT_ALIGNED, coeff_list)
@@ -32,6 +31,7 @@ class PolyType(EuclideanCompWrapper):
 		self.coeff_list = coeff_list
 		self.flags |= (WrapperFlags.UNNORMALIZED | WrapperFlags.UNFALLBACK | WrapperFlags.UNSORTED)
 		self.normalize()
+		verify(len(self.coeff_list) > 0, AlgebraError.DOMAIN_NOT_ALIGNED, self.coeff_list)
 		if DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
 			VerifyAlgebraTree(self)
 
