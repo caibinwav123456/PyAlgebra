@@ -86,7 +86,7 @@ class RatType(DivisionWrapper):
 			common_div = mcd(self.num, self.den)
 			self.num, rn = divmod(self.num, common_div)
 			self.den, rd = divmod(self.den, common_div)
-			verify(rn == 0 and rd == 0, AlgebraError.BAD_REDUCTION, self)
+			verify(rn == 0 and rd == 0, AlgebraError.BAD_DEMOTION, self)
 			if self.den < 0:
 				self.den = -self.den
 				self.num = -self.num

@@ -32,10 +32,6 @@ trait_dict={
 }
 
 # Pre-computed O(1) lookup tables storing directional coercion jumps for specific traits
-euclidean_list=None
-division_list=None
-composite_list=None
-
 euclidean_offset_list=None
 division_offset_list=None
 composite_offset_list=None
@@ -45,12 +41,8 @@ def get_trait_with_domain(d, trait) -> bool:
 	Executes an O(1) bitmap lookup to verify if a domain level naturally supports a given trait.
 	Why: Bypasses expensive polymorphic type-checking (isinstance) during high-frequency AST evaluations.
 	"""
-	if trait&TraitFlags.EUCLIDEAN:
-		return euclidean_list[d]
-	elif trait&TraitFlags.DIVISION:
-		return division_list[d]
-	elif trait&TraitFlags.COMPOSITE:
-		return composite_list[d]
+	if d in trait_dict.keys():
+		return (trait_dict[d] & trait) == trait
 	return False
 
 def get_domain_with_trait(start,trait):
@@ -72,25 +64,23 @@ def setup_trait_list(trait):
 	Why: Employs a backward propagation scan during module initialization to pre-compile 
 	structural dominance vectors, ensuring zero-cost abstraction during runtime.
 	"""
-	l = [False] * (MAX_DOMAIN_LEVEL.value + 1)
 	loff = [-1] * (MAX_DOMAIN_LEVEL.value + 1)
 	for key, value in trait_dict.items():
 		# Bitwise overlapping checks accommodate composite rings with multiple orthogonal traits
 		if value & trait:
-			l[key]=True
 			loff[key]=0
 	index=-1
 	for i in range(len(loff) - 1, -1, -1):
 		if loff[i]==0:
 			index=i
 		loff[i]=index
-	return l, loff
+	return loff
 
 # One-time static bootstrap initialization for the algebraic vtables
-if euclidean_list is None or division_list is None or composite_list is None:
-	euclidean_list, euclidean_offset_list = setup_trait_list(TraitFlags.EUCLIDEAN)
-	division_list, division_offset_list = setup_trait_list(TraitFlags.DIVISION)
-	composite_list, composite_offset_list = setup_trait_list(TraitFlags.COMPOSITE)
+if euclidean_offset_list is None or division_offset_list is None or composite_offset_list is None:
+	euclidean_offset_list = setup_trait_list(TraitFlags.EUCLIDEAN)
+	division_offset_list = setup_trait_list(TraitFlags.DIVISION)
+	composite_offset_list = setup_trait_list(TraitFlags.COMPOSITE)
 
 # Verification logic
 if __name__ == "__main__":

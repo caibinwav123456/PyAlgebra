@@ -61,6 +61,12 @@ class Ring(RingType):
 		Why: Mirrors the addition pipeline, ensuring strict domain boundaries and 
 		triggering O(1) identity shortcuts when interacting with Nil annihilators.
 		"""
+		if self is other:
+			if not (self.trait_flags & TraitFlags.COMPOSITE):
+				verify(self.wrappernode.domain <= self.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self)
+			verify(self._specified_check_(other), AlgebraError.TRAIT_NOT_ALIGNED, self)
+			return self.zero()
+
 		r1_pro, r2_pro, cache = Ring._check_and_promote_(self, other)
 		if not r2_pro:
 			return self
@@ -121,8 +127,8 @@ class Ring(RingType):
 		"""
 		if self is other:
 			return True
-		verify(not (self.wrappernode.flags & WrapperFlags.UNFALLBACK), AlgebraError.BAD_REDUCTION, self, other)
-		verify(not (other.wrappernode.flags & WrapperFlags.UNFALLBACK), AlgebraError.BAD_REDUCTION, self, other)
+		verify(not (self.wrappernode.flags & WrapperFlags.UNFALLBACK), AlgebraError.BAD_DEMOTION, self, other)
+		verify(not (other.wrappernode.flags & WrapperFlags.UNFALLBACK), AlgebraError.BAD_DEMOTION, self, other)
 		if self.wrappernode.domain != other.wrappernode.domain:
 			return False
 		r1_pro, r2_pro, cache = Ring._check_and_promote_(self, other, RingCheckFlags.STRICT_ALIGNMENT)
@@ -133,6 +139,15 @@ class Ring(RingType):
 		elif not r2_pro:
 			return not r1_pro
 		return r1_pro == r2_pro
+
+	def zero(self) -> Ring:
+		cache = self._fill_cache_with_full_chain_()
+		return self._gen_ring_(NilType(), self.domain, cache)
+
+	def one(self) -> Ring:
+		from .TypeFactory import TypeFactory
+		cache = self._fill_cache_with_full_chain_()
+		return self._gen_ring_(TypeFactory.create(DomainLevel.INT,1), self.domain, cache)
 
 	def __bool__(self) -> bool:
 		"""Proxies truthiness directly down to the internal wrapped mathematical element."""
@@ -145,6 +160,9 @@ class Ring(RingType):
 		return Ring(node, d)
 
 	def _init_cache_(self) -> special_cache:
+		return None
+
+	def _fill_cache_with_full_chain_(self) -> special_cache:
 		return None
 
 	def _init_comcache_for_unary_op_(self) -> special_cache:
@@ -215,7 +233,7 @@ class Ring(RingType):
 
 	def _get_real_level_(self) -> DomainLevel:
 		"""Unwraps the internal expression element to evaluate its exact simplified mathematical domain."""
-		verify(not (self.wrappernode.flags & WrapperFlags.UNFALLBACK), AlgebraError.BAD_REDUCTION, self)
+		verify(not (self.wrappernode.flags & WrapperFlags.UNFALLBACK), AlgebraError.BAD_DEMOTION, self)
 		return self.wrappernode.domain
 
 	def _can_transfer_to_level_(self, d: DomainLevel) -> bool:

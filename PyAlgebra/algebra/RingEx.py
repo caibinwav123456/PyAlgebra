@@ -127,6 +127,13 @@ class CompRing(Ring):
 	def _init_cache_(self) -> special_cache:
 		return special_cache()
 
+	def _fill_cache_with_full_chain_(self) -> special_cache:
+		from .PolyEngine import CalcFullBaseChain
+		full_base_chain, _ = CalcFullBaseChain(self.wrappernode, self.bases, novarmap = True)
+		cache = special_cache(full_base_chain)
+		cache.base_d = self.base_d
+		return cache
+
 	def _init_comcache_for_unary_op_(self) -> special_cache:
 		comcache = special_cache(self.bases)
 		comcache.last = None
@@ -142,18 +149,16 @@ class CompRing(Ring):
 		if self.bases is None and other.bases is None:
 			return self._init_cache_(), self._init_cache_(), self._init_comcache_for_unary_op_(), self.domain
 
-		llist, rlist = BaseList.zip(self.bases, other.bases, \
-			self.trait_flags & (TraitFlags.EUCLIDEAN | TraitFlags.DIVISION) if chkflags & RingCheckFlags.PROMOTE_WITH_TRAIT else 0, \
-			BaseList(self.wrappernode.domain, self.wrappernode.base_d if self.wrappernode.trait_flags & TraitFlags.COMPOSITE else 0), \
-			BaseList(other.wrappernode.domain, other.wrappernode.base_d if other.wrappernode.trait_flags & TraitFlags.COMPOSITE else 0))
+		head1 = BaseList(self.domain, self.base_d if self.trait_flags & TraitFlags.COMPOSITE else 0, None, self.bases)
+		head2 = BaseList(other.domain, other.base_d if other.trait_flags & TraitFlags.COMPOSITE else 0, None, other.bases)
+		llist, rlist = BaseList.zip(head1, head2, self.trait_flags & (TraitFlags.EUCLIDEAN | TraitFlags.DIVISION) if chkflags & RingCheckFlags.PROMOTE_WITH_TRAIT else 0)
+		verify(llist is not None and rlist is not None and llist == rlist, AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
 
 		if DEBUG_LEVEL >= DebugLevel.DEBUG_REPORT:
-			if llist is not None or rlist is not None:
-				verify(llist is not None and rlist is not None and llist == rlist, AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
-				if llist.next is not None and rlist.next is not None:
-					verify(llist.next == rlist.next, AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
-					if (not (chkflags & RingCheckFlags.PROMOTE_WITH_TRAIT)) or (not (self.trait_flags & (TraitFlags.EUCLIDEAN | TraitFlags.DIVISION))):
-						verify(llist.next.next is None or rlist.next.next is None, AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
+			if llist.next is not None and rlist.next is not None:
+				verify(llist.next == rlist.next, AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
+				verify((chkflags & RingCheckFlags.PROMOTE_WITH_TRAIT) and (self.trait_flags & (TraitFlags.EUCLIDEAN | TraitFlags.DIVISION)), \
+				AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
 
 		if DEBUG_LEVEL >= DebugLevel.DEBUG_VERBOSE:
 			if llist is not None:
@@ -161,26 +166,25 @@ class CompRing(Ring):
 			if rlist is not None:
 				verify(BaseList.equal_list(other.bases, self.bases, end=rlist), AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
 
-		lcache = special_cache(llist.next if llist is not None else None, True if llist is None or llist.next is None else False)
-		rcache = special_cache(rlist.next if rlist is not None else None, True if rlist is None or rlist.next is None else False)
+		lcache = special_cache(llist, llist.next is None)
+		rcache = special_cache(rlist, rlist.next is None)
 
-		if llist is None and rlist is None:
+		if llist is head1 and rlist is head2:
 			comcache = special_cache(None)
 			comcache.last = None
-		elif rlist is not None and rlist.next is None:
+		elif rlist.next is None:
 			comcache = special_cache(other.bases)
 			comcache.last = rlist
-		else:
+		else: # if llist.next is None
 			comcache = special_cache(self.bases)
 			comcache.last = llist
 		comcache.base_d = self.base_d
 
 		if (chkflags & RingCheckFlags.STRICT_ALIGNMENT) and not (chkflags & RingCheckFlags.PROMOTE_WITH_TRAIT):
-			if llist is not None and rlist is not None:
-				if llist.next is not None or rlist.next is not None:
-					comcache.status_flags |= SpecialCacheStatus.ALGEBRA_OBJ_NOT_STRICTLY_ALIGNED
+			if llist.next is not None or rlist.next is not None:
+				comcache.status_flags |= SpecialCacheStatus.ALGEBRA_OBJ_NOT_STRICTLY_ALIGNED
 
-		return lcache, rcache, comcache, self.domain if llist is None else self.wrappernode.domain if llist.next is None else llist.next.domain
+		return lcache, rcache, comcache, self.domain
 
 	def _transfer_domain_level_(self, d: DomainLevel) -> Ring:
 		"""
@@ -202,7 +206,7 @@ class CompRing(Ring):
 		while bases is not None and bases.domain != d:
 			bases = bases.next
 		verify(bases is not None, AlgebraError.DOMAIN_CONFLICT, self, d)
-		return wrap_up_with_container(res, d, base_d=bases.base_d, bases=bases)
+		return wrap_up_with_container(res, d, base_d=bases.base_d, bases=bases.next)
 
 	def _can_transfer_to_level_(self, d: DomainLevel) -> bool:
 		"""Queries whether the inner simplified entity can legally reside within a specified domain boundary."""

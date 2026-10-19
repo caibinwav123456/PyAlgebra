@@ -93,7 +93,7 @@ class BaseList:
 		# Should never reach here
 
 	@staticmethod
-	def zip(l1: BaseList, l2: BaseList, traits: DomainLevel=0, tail1: BaseList=None, tail2: BaseList=None) -> tuple[BaseList, BaseList]:
+	def zip(l1: BaseList, l2: BaseList, traits: DomainLevel=0) -> tuple[BaseList, BaseList]:
 		"""
 		Executes a topological zip operation to align two multi-variable base chains.
 		Why: Identifies the Lowest Common Ancestor (LCA) in the dimensional hierarchy, 
@@ -101,38 +101,20 @@ class BaseList:
 		"""
 		cur1 = l1
 		cur2 = l2
-		t1 = tail1
-		t2 = tail2
 		f1 = None
 		f2 = None
-		ff1 = None
-		ff2 = None
 		while True:
-			if cur1 is None and t1 is not None:
-				cur1 = t1
-				t1 = None
-			if cur2 is None and t2 is not None:
-				cur2 = t2
-				t2 = None
 			if cur1 is None or cur2 is None:
-				return ff1, ff2
+				return f1, f2
 			if cur1.domain != cur2.domain:
-				return ff1, ff2
+				return f1, f2
 			d = cur1.domain
 			if traits != 0 and not get_trait_with_domain(d, traits):
-				return ff1, ff2
-			ff1 = f1
-			ff2 = f2
+				return f1, f2
 			f1 = cur1
 			f2 = cur2
-			if tail1 is not None and t1 is None:
-				cur1 = None
-			else:
-				cur1 = cur1.next
-			if tail2 is not None and t2 is None:
-				cur2 = None
-			else:
-				cur2 = cur2.next
+			cur1 = cur1.next
+			cur2 = cur2.next
 		# Should never reach here
 
 	@staticmethod

@@ -11,7 +11,7 @@ from .RingUtils import wrap_up_with_container
 from .SpecialCache import special_cache
 from .BaseList import BaseList
 from .TraitFlags import TraitFlags
-from .PolyEngine import CalcFullBaseChainOnRing, VerifyAlgebraTree
+from .PolyEngine import VerifyAlgebraTree
 
 # ---------------------------------------------------------
 # Type Definitions for Coercion Signatures
@@ -152,7 +152,7 @@ def bootstrap_type_graph():
 	def wrap_as_comp_type_fallback(func: FallbackFunc) -> FallbackFunc:
 		"""Enforces cache presence during composite structural collapse."""
 		def wrappedfunc(node: AlgebraicWrapper, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
-			verify(cache is not None, AlgebraError.BAD_REDUCTION, node, cache)
+			verify(cache is not None, AlgebraError.BAD_DEMOTION, node, cache)
 			return func(node, cache)
 		return wrappedfunc
 
@@ -204,8 +204,8 @@ def bootstrap_type_graph():
 		domain = bases.domain
 		base_d = bases.base_d
 
-		poly = wrap_up_with_container(node=node, d=base_d, base_d=bases.next.base_d if bases.next is not None else 0, bases=bases.next)
-		newnode = TypeFactory.create(domain, base_d, [[poly, ()]], bases.var_map)
+		poly = wrap_up_with_container(node=node, d=base_d, base_d=bases.next.base_d if bases.next is not None else 0, bases=bases.next.next if bases.next is not None else None)
+		newnode = TypeFactory.create(domain, base_d, [[poly, ()]], bases.next.var_map if bases.next is not None else None)
 		cache.ok = True
 		return newnode, cache
 
@@ -226,7 +226,7 @@ def bootstrap_type_graph():
 
 	def frac_fallback_bias_phase1(node: AlgebraicWrapper, cache: special_cache):
 		item = node.den
-		verify(node.base_d == item.domain, AlgebraError.BAD_REDUCTION, node, cache)
+		verify(node.base_d == item.domain, AlgebraError.BAD_DEMOTION, node, cache)
 		return node.num
 
 	def create_to_polyfractype_promote(metadata: List[Callable]) -> PromoteFunc:
@@ -245,10 +245,14 @@ def bootstrap_type_graph():
 			domain = bases.domain
 			base_d = bases.base_d
 
+			num = wrap_up_with_container(node=node, d=base_d, base_d=bases.next.base_d if bases.next is not None else 0, bases=bases.next.next if bases.next is not None else None)
+			"""
+			# legacy codes
+			full_base_chain, _ = CalcFullBaseChain(num.wrappernode, num.bases, novarmap = True)
 			one = TypeFactory.create(DomainLevel.INT, 1)
-			num = wrap_up_with_container(node=node, d=base_d, base_d=bases.next.base_d if bases.next is not None else 0, bases=bases.next)
-			full_base_chain, _ = CalcFullBaseChainOnRing(num)
-			den = wrap_up_with_container(node=one, d=base_d, base_d=num.base_d, bases=full_base_chain.next)
+			den = wrap_up_with_container(node=one, d=base_d, base_d=num.base_d, bases=full_base_chain)
+			"""
+			den = num.one()
 			newnode = TypeFactory.create(domain, base_d, num, den)
 			cache.ok = True
 			return newnode, cache
@@ -268,16 +272,16 @@ def bootstrap_type_graph():
 			node.normalize()
 			if _meta[0](node, cache):
 				item = _meta[1](node, cache)
-				verify(node.base_d == item.domain, AlgebraError.BAD_REDUCTION, node, cache)
+				verify(node.base_d == item.domain, AlgebraError.BAD_DEMOTION, node, cache)
 
 				# Topological Unwrapping: Safely extracts the inner base list
 				"""
 				NOTE: Here we can modify the next attribute of BaseList to add to tail safely
 				since this list is maintained sololy by the _dispatch_fallback_ method without any sharing
 				"""
-				verify(not (item.wrappernode.flags & WrapperFlags.UNFALLBACK), AlgebraError.BAD_REDUCTION, node, item)
-				verify(cache.bases is None, AlgebraError.BAD_REDUCTION, node, item)
-				cur_base = BaseList(node.domain, node.base_d, node.var_map, item.bases if item.trait_flags & TraitFlags.COMPOSITE else None)
+				verify(not (item.wrappernode.flags & WrapperFlags.UNFALLBACK), AlgebraError.BAD_DEMOTION, node, item)
+				verify(cache.bases is None, AlgebraError.BAD_DEMOTION, node, item)
+				cur_base = BaseList(item.domain, item.base_d, node.var_map, item.bases if item.trait_flags & TraitFlags.COMPOSITE else None)
 				cache.bases = cur_base
 
 				cache.ok = True

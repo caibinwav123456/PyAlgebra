@@ -9,7 +9,7 @@ from .Ring import Ring
 from .DomainLevel import DomainLevel
 from .TraitFlags import TraitFlags
 
-def CalcFullBaseChain(node: AlgebraicWrapper, bases_extra: BaseList=None, nested=False) -> tuple[BaseList, BaseList]:
+def CalcFullBaseChain(node: AlgebraicWrapper, bases_extra: BaseList=None, **kwargs) -> tuple[BaseList, BaseList]:
 	"""
 	Traverses the composite DAG to extract the complete topological variable chain.
 	Why: Required to dynamically reconstruct the multi-variable dimensions (BaseList) 
@@ -21,7 +21,7 @@ def CalcFullBaseChain(node: AlgebraicWrapper, bases_extra: BaseList=None, nested
 	tail = None
 	bases = bases_extra
 
-	if DEBUG_LEVEL >= DebugLevel.DEBUG_FULL and not nested:
+	if DEBUG_LEVEL >= DebugLevel.DEBUG_FULL and not kwargs.get("nested", False):
 		VerifyAlgebraTree(node, bases_extra)
 
 	while True:
@@ -54,7 +54,7 @@ def CalcFullBaseChain(node: AlgebraicWrapper, bases_extra: BaseList=None, nested
 			cur = tail
 
 		bcom = item.trait_flags & TraitFlags.COMPOSITE
-		var_map = item.wrappernode.var_map if item.wrappernode.trait_flags & TraitFlags.COMPOSITE else None
+		var_map = r.var_map if (r.trait_flags & TraitFlags.COMPOSITE) and not kwargs.get("novarmap", False) else None
 		l = BaseList(item.domain, item.base_d if bcom else 0, var_map, None)
 
 		if not bl:
@@ -87,7 +87,8 @@ def _push_in_stack_(base: BaseList, l: list[BaseList], index: int, delim: int) -
 	if len(l) < index + 1:
 		verify((delim & 2) == 0, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED)
 		verify(index == len(l), AlgebraError.TREE_CONSISTENCY_CHECK_FAILED)
-		verify(base.domain == l[index].base_d, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED)
+		if l:
+			verify(base.domain == l[-1].base_d, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED)
 		l.append(base)
 	else:
 		verify(l[index] == base, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED)
@@ -137,20 +138,18 @@ def VerifyAlgebraTree(node: AlgebraicWrapper, bases_extra: BaseList=None):
 	delim = 0
 	i, delim = _sub_verify_tree_(l, i, delim, node, bases_extra)
 
-def CalcFullBaseChainOnRing(ring: Ring) -> tuple[BaseList, BaseList]:
+def CalcFullBaseChainOnRing(ring: Ring, **kwargs) -> tuple[BaseList, BaseList]:
 	verify(ring.trait_flags & TraitFlags.COMPOSITE, AlgebraError.TRAIT_NOT_ALIGNED)
 	if DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
 		VerifyAlgebraTreeOnRing(ring)
-	l, last = CalcFullBaseChain(ring.wrappernode, ring.bases, True)
-	var_map = ring.wrappernode.var_map if ring.wrappernode.trait_flags & TraitFlags.COMPOSITE else None
-	l = BaseList(ring.domain, ring.base_d, var_map, l)
+	l, last = CalcFullBaseChain(ring.wrappernode, ring.bases, nested = True, **kwargs)
+	l = BaseList(ring.domain, ring.base_d, None, l)
 	return l, last
 
 def VerifyAlgebraTreeOnRing(ring: Ring):
 	verify(ring.trait_flags & TraitFlags.COMPOSITE, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED)
 	if ring.bases:
-		verify(ring.bases.domain == ring.domain, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED)
-		verify(ring.bases.base_d == ring.base_d, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED)
+		verify(ring.bases.domain == ring.base_d, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED)
 	else:
 		node = ring.wrappernode
 		verify(node.trait_flags & TraitFlags.COMPOSITE, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED)

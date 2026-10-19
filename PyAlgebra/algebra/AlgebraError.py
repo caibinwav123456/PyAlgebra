@@ -98,14 +98,17 @@ class AlgebraError(Enum):
 	TRAIT_NOT_ALIGNED = auto()
 	# Triggered when a division operation intercepts an algebraic annihilator (Nil) or literal zero
 	DIVIDE_BY_ZERO = auto()
-	# Triggered when an in-place canonical reduction produces an invalid or corrupted memory state
-	BAD_REDUCTION = auto()
+	# Triggered when an in-place canonical fallback produces an invalid or corrupted memory state
+	BAD_DEMOTION = auto()
 	# Triggered when upward type coercion fails to resolve a valid topological target
 	BAD_PROMOTION = auto()
+	# Triggered when an in-place canonical algebraic reduction produces an invalid or corrupted state
+	BAD_REDUCTION = auto()
 	# Triggered when the outer Ring shell detects an internal capability mismatch during dynamic dispatch
 	RING_COMPUTE_CHECK_FAILED = auto()
 	# Triggered when an active binary or multi-variant calculation within the designated Ring domain fails
 	RING_COMPUTE_FAILED = auto()
+	PARAM_CONSISTENCY_CHECK_FAILED = auto()
 	# Triggered when the Directed Acyclic Graph (DAG) of a composite expression loses structural integrity
 	TREE_CONSISTENCY_CHECK_FAILED = auto()
 	# Triggered when the TypeGraph 2D Adjacency Matrix fails to bootstrap safely
