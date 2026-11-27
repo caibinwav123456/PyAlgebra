@@ -4,6 +4,7 @@
 from __future__ import annotations
 from .AlgebraError import AlgebraError
 from .Utility import verify
+from .RingType import div_struct, div_num_den
 from .AlgebraicWrapper import AlgebraicWrapper
 from .WrapperEx import EuclideanWrapper
 from .DomainLevel import DomainLevel
@@ -61,6 +62,33 @@ class IntType(EuclideanWrapper):
 	def __bool__(self) -> bool:
 		"""Evaluates to False if the element represents the logical integer zero additive identity."""
 		return self.nval != 0
+
+	# --- Special Ring Element ---
+
+	def is_one(self) -> bool:
+		return self.nval == 1
+
+	# --- Algebraic Reduction Support ---
+
+	def is_unit(self) -> bool:
+		return abs(self.nval) == 1
+
+	def _get_div_struct_(self) -> div_struct:
+		"""
+		Get the inner algebraic fractional structure of this ring type,
+		includes numerator and denominator
+		"""
+		def create_int_type(num, den):
+			from .RingUtils import wrap_up_with_container
+			return wrap_up_with_container(IntType(num), DomainLevel.INT, do_fallback=True)
+		return div_struct(create_int_type, None, None, 1, 1)
+
+	def _get_num_den_(self) -> div_num_den:
+		"""
+		Get the inner algebraic fractional structure of this ring type,
+		includes numerator and denominator
+		"""
+		return div_num_den(self.nval, None)
 
 	def normalize(self) -> None:
 		"""

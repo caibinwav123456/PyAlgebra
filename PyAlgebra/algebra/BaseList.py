@@ -14,7 +14,7 @@ class BaseList:
 		super().__init__()
 		self.domain = domain
 		self.base_d = base_d
-		self.var_map = var_map
+		self.var_map = var_map if var_map is not None else []
 		self.next = bases
 
 	@staticmethod

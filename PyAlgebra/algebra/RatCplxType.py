@@ -8,7 +8,10 @@ from .AlgebraicWrapper import AlgebraicWrapper
 from .WrapperEx import DivisionWrapper
 from .DomainLevel import DomainLevel
 from .WrapperFlags import WrapperFlags
+from .RingType import div_struct, div_num_den
 from .RingEx import DivisionRing
+from .GaussianInt import GaussianInt
+from .MCD import lcm
 from .TypeFactory import TypeFactory
 from .TypeGraph import TypeGraph
 
@@ -32,7 +35,7 @@ class RatCplxType(DivisionWrapper):
 		if not self.im:
 			return strre
 		strim = self.im.__repr__()
-		return f"C~({strre},{strim})"
+		return f"~C({strre},{strim})"
 
 	def __add__(self, other: RatCplxType) -> RatCplxType:
 		"""Implements component-wise addition over the rational complex extension field."""
@@ -75,6 +78,44 @@ class RatCplxType(DivisionWrapper):
 	def __bool__(self) -> bool:
 		"""Evaluates to False only if both the real and imaginary rational parts represent mathematical zeros."""
 		return bool(self.re) or bool(self.im)
+
+	# --- Special Ring Element ---
+
+	def is_one(self) -> bool:
+		return self.re.is_one() and not self.im
+
+	# --- Algebraic Reduction Support ---
+
+	def is_unit(self) -> bool:
+		return (not self.im and self.re.is_unit()) or (self.im.is_unit() and not self.re)
+
+	def _get_div_struct_(self) -> div_struct:
+		"""
+		Get the inner algebraic fractional structure of this ring type,
+		includes numerator and denominator
+		"""
+		def comb_den(den1, den2):
+			return lcm(den1, den2)
+		def create_cplx_type(num: GaussianInt, den: int):
+			from .RingUtils import wrap_up_with_container
+			Re = TypeFactory.create(DomainLevel.RAT, num.nRe, den)
+			Im = TypeFactory.create(DomainLevel.RAT, num.nIm, den)
+			rRe = wrap_up_with_container(Re, DomainLevel.RAT, do_fallback=True)
+			rIm = wrap_up_with_container(Im, DomainLevel.RAT, do_fallback=True)
+			cplx = RatCplxType(rRe, rIm)
+			return wrap_up_with_container(cplx, DomainLevel.CPLX, do_fallback=True)
+		return div_struct(create_cplx_type, None, comb_den, GaussianInt(1,0), 1)
+
+	def _get_num_den_(self) -> div_num_den:
+		"""
+		Get the inner algebraic fractional structure of this ring type,
+		includes numerator and denominator
+		"""
+		pro_re = self.re.promote_to_top_level()
+		pro_im = self.im.promote_to_top_level()
+		comm_den = lcm(pro_re.den, pro_im.den)
+		c = GaussianInt(pro_re.num * (comm_den // pro_re.den), pro_im.num * (comm_den // pro_im.den))
+		return div_num_den(c, comm_den if abs(comm_den)!=1 else None)
 
 	def normalize(self) -> None:
 		"""Cascades canonical reduction down to the nested rational sub-components."""

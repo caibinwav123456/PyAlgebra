@@ -72,7 +72,8 @@ class NilType(AlgebraicWrapper):
 	def promote(self, d: DomainLevel, cache: special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""Acts as a topological sink; escalation rules are completely bypassed by the outer Ring."""
 		verify(self.flags == 0, AlgebraError.FALLBACK_FLAG_NOT_ALIGNED, self)
-		return self, cache
+		from .TypeGraph import TypeGraph
+		return TypeGraph.RoutePromote(DomainLevel.NIL, d, self, cache)
 
 	def fallback(self, cache: special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""Nil sits at the absolute base of the coercion tower and cannot undergo further demotion."""

@@ -4,7 +4,52 @@
 from __future__ import annotations
 from abc import ABC, abstractmethod
 
-class RingType(ABC):
+class div_struct:
+	def __init__(self, cb = None, cb_num_comb = None, cb_den_comb = None, ref_one_num = None, ref_one_den = None):
+		self.cb_gen_ring = cb
+		self.cb_num_comb = cb_num_comb
+		self.cb_den_comb = cb_den_comb
+		self.ref_one_num = ref_one_num
+		self.ref_one_den = ref_one_den
+
+class div_num_den:
+	def __init__(self, num = None, den = None):
+		self.num = num
+		self.den = den
+
+# --- Special Ring Element Interface ---
+class CriticalElementIntf(ABC):
+	@abstractmethod
+	def zero(self) -> RingType:
+		pass
+
+	@abstractmethod
+	def one(self) -> RingType:
+		pass
+
+	@abstractmethod
+	def is_one(self) -> bool:
+		pass
+
+# --- Algebraic Reduction Interface ---
+class ReductionIntf(ABC):
+	@abstractmethod
+	def is_unit(self) -> bool:
+		pass
+
+	@abstractmethod
+	def _get_div_struct_(self) -> div_struct:
+		"""
+		Get the inner algebraic fractional structure of this ring type,
+		includes numerator and denominator
+		"""
+		pass
+
+	@abstractmethod
+	def _get_num_den_(self) -> div_num_den:
+		pass
+
+class RingType(CriticalElementIntf, ReductionIntf):
 	"""
 	The root mathematical interface establishing abstract ring axioms.
 	Why: Mandates the strict structural contracts required for valid algebraic operations, 
@@ -50,6 +95,28 @@ class RingType(ABC):
 		Returns False strictly if the element is a verified mathematical zero or the Nil annihilator.
 		"""
 		return True
+
+	# --- Special Ring Element ---
+
+	def zero(self) -> RingType:
+		return None
+
+	def one(self) -> RingType:
+		return None
+
+	def is_one(self) -> bool:
+		return False
+
+	# --- Algebraic Reduction Support ---
+
+	def is_unit(self) -> bool:
+		return False
+
+	def _get_div_struct_(self) -> div_struct:
+		return None
+
+	def _get_num_den_(self):
+		return None
 
 class DivisionTrait(ABC):
 	"""

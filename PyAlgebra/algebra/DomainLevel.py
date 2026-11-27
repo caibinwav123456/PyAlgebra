@@ -31,19 +31,31 @@ trait_dict={
 	DomainLevel.FRAC:TraitFlags.DIVISION|TraitFlags.COMPOSITE
 }
 
+div_struct_array=[
+	DomainLevel.INT,
+	DomainLevel.RAT,
+	DomainLevel.CPLX,
+	DomainLevel.POLY,
+	DomainLevel.FRAC
+]
+
 # Pre-computed O(1) lookup tables storing directional coercion jumps for specific traits
 euclidean_offset_list=None
 division_offset_list=None
 composite_offset_list=None
+
+trait_list = None
+div_struct_map=None
 
 def get_trait_with_domain(d, trait) -> bool:
 	"""
 	Executes an O(1) bitmap lookup to verify if a domain level naturally supports a given trait.
 	Why: Bypasses expensive polymorphic type-checking (isinstance) during high-frequency AST evaluations.
 	"""
-	if d in trait_dict.keys():
-		return (trait_dict[d] & trait) == trait
-	return False
+	return (trait_list[d] & trait) == trait
+
+def aquire_trait(d) -> TraitFlags:
+	return trait_list[d]
 
 def get_domain_with_trait(start,trait):
 	"""
@@ -57,6 +69,9 @@ def get_domain_with_trait(start,trait):
 	elif trait&TraitFlags.COMPOSITE:
 		return composite_offset_list[start]
 	return start
+
+def has_div_element(d):
+	return div_struct_map[d]
 
 def setup_trait_list(trait):
 	"""
@@ -76,11 +91,31 @@ def setup_trait_list(trait):
 		loff[i]=index
 	return loff
 
+def setup_trait_map():
+	tmap = [0] * (MAX_DOMAIN_LEVEL.value + 1)
+	for i in range(0, MAX_DOMAIN_LEVEL.value + 1):
+		if i in trait_dict.keys():
+			tmap[i] = trait_dict[i]
+	return tmap
+
+def setup_div_struct_map():
+	div_map = [False] * (MAX_DOMAIN_LEVEL.value + 1)
+	for i in range(0, MAX_DOMAIN_LEVEL.value + 1):
+		if i in div_struct_array:
+			div_map[i] = True
+	return div_map
+
 # One-time static bootstrap initialization for the algebraic vtables
 if euclidean_offset_list is None or division_offset_list is None or composite_offset_list is None:
 	euclidean_offset_list = setup_trait_list(TraitFlags.EUCLIDEAN)
 	division_offset_list = setup_trait_list(TraitFlags.DIVISION)
 	composite_offset_list = setup_trait_list(TraitFlags.COMPOSITE)
+
+if trait_list is None:
+	trait_list = setup_trait_map()
+
+if div_struct_map is None:
+	div_struct_map = setup_div_struct_map()
 
 # Verification logic
 if __name__ == "__main__":

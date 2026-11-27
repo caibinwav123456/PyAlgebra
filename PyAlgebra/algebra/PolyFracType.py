@@ -6,13 +6,26 @@ from .AlgebraError import AlgebraError
 from .Utility import verify, WarningLevel, TRACE_LOG
 from .AlgebraicWrapper import AlgebraicWrapper
 from .WrapperEx import DivisionCompWrapper
+from .RingType import div_struct, div_num_den
 from .DomainLevel import DomainLevel
 from .WrapperFlags import WrapperFlags
 from .TraitFlags import TraitFlags
 from .BaseList import BaseList
 from .PolyEngine import *
+from .PolyMath import *
+from .Reduction import *
 from .TypeFactory import TypeFactory
 from .TypeGraph import TypeGraph
+
+class PolyFracInitStructure:
+	"""
+	Usage: Polynomial factor part composing num and den of a POLY type, with an index-pair list indicating
+	between which pair of factor should carry out a reduction procedure. Used for simplifying reduction complexity
+	"""
+	def __init__(self, num_list: list[CompRing], den_list: list[CompRing], reduce_idx_pair_list: list[tuple[int, int]]):
+		self.num_list = num_list
+		self.den_list = den_list
+		self.reduce_idx_pair_list = reduce_idx_pair_list
 
 class PolyFracType(DivisionCompWrapper):
 	"""
@@ -20,22 +33,50 @@ class PolyFracType(DivisionCompWrapper):
 	Why: Manages a division ring over a composite topology. Enforces strict structural 
 	isomorphism between the numerator and denominator DAGs.
 	"""
-	def __init__(self, base_d: DomainLevel, num: CompRing, den: CompRing):
+	def __init__(self, base_d: DomainLevel, num: CompRing, den: CompRing, reduce_pairs: PolyFracInitStructure = None):
 		super().__init__()
+		verify(base_d == DomainLevel.POLY)
 		self.domain = DomainLevel.FRAC
 		self.base_d = base_d
-		# Enforces strict topological isomorphism across the rational function components
-		verify(num.domain == self.base_d and den.domain == self.base_d, AlgebraError.DOMAIN_NOT_ALIGNED, num)
-		verify(num.base_d == den.base_d, AlgebraError.DOMAIN_NOT_ALIGNED, den)
-		verify(num.trait_flags == den.trait_flags, AlgebraError.TRAIT_NOT_ALIGNED, num, den)
-		verify(num.trait_flags & (TraitFlags.EUCLIDEAN | TraitFlags.COMPOSITE), AlgebraError.TRAIT_NOT_ALIGNED, num)
-		verify(den.trait_flags & (TraitFlags.EUCLIDEAN | TraitFlags.COMPOSITE), AlgebraError.TRAIT_NOT_ALIGNED, den)
+		def _verify_div_component_(comp, base_d, trait_flags, none_zero: bool, str_info: str):
+			# Enforces strict topological isomorphism across the rational function components
+			verify(comp.domain == DomainLevel.POLY, AlgebraError.DOMAIN_NOT_ALIGNED, str_info, comp)
+			verify(comp.base_d == base_d, AlgebraError.DOMAIN_NOT_ALIGNED, str_info, comp)
+			verify(comp.trait_flags == trait_flags, AlgebraError.TRAIT_NOT_ALIGNED, str_info, comp)
+			verify(comp.trait_flags & (TraitFlags.EUCLIDEAN | TraitFlags.COMPOSITE), AlgebraError.TRAIT_NOT_ALIGNED, str_info, comp)
+			if none_zero:
+				verify(bool(comp), AlgebraError.DIVIDE_BY_ZERO, str_info, comp)
 		self.num = num
 		self.den = den
+		if reduce_pairs is None:
+			base_d = num.base_d
+			trait_flags = num.trait_flags
+			_verify_div_component_(num, base_d, trait_flags, False, "[NUM]: ")
+			_verify_div_component_(den, base_d, trait_flags, True, "[DEN]: ")
+		else:
+			verify(reduce_pairs.num_list and reduce_pairs.den_list, AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, reduce_pairs.num_list, reduce_pairs.den_list)
+			base_d = reduce_pairs.num_list[0].base_d
+			trait_flags = reduce_pairs.num_list[0].trait_flags
+			i = 0
+			for N in reduce_pairs.num_list:
+				_verify_div_component_(N, base_d, trait_flags, False, f"[NUM{i}]: ")
+				i += 1
+			i = 0
+			for D in reduce_pairs.den_list:
+				_verify_div_component_(D, base_d, trait_flags, True, f"[DEN{i}]: ")
+				i += 1
+			for pn, pd in reduce_pairs.reduce_idx_pair_list:
+				verify(pn>=0 and pn<len(reduce_pairs.num_list), AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, pn)
+				verify(pd>=0 and pd<len(reduce_pairs.den_list), AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, pd)
+		self.reduce_pairs = reduce_pairs
 		self.flags |= (WrapperFlags.UNNORMALIZED | WrapperFlags.UNFALLBACK | WrapperFlags.UNALIGNED_FOR_VARMAP)
 		self.normalize() # this creates uniformed var_map for PolyFracType
 		if DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
 			VerifyAlgebraTree(self)
+
+	def __repr__(self) -> str:
+		"""Returns the canonical string formatting of the R(x)."""
+		return f"~F({self.num.__repr__()}, {self.den.__repr__()})"
 
 	def __iter__(self):
 		"""Yields internal numerator and denominator sub-nodes for DAG traversal."""
@@ -46,27 +87,133 @@ class PolyFracType(DivisionCompWrapper):
 		yield self.num, ItemTag(None, 1)
 		yield self.den, ItemTag(None, 2)
 
-	def normalize(self) -> None:
-		if self.flags & WrapperFlags.UNNORMALIZED:
-			self.flags &= ~WrapperFlags.UNNORMALIZED
-			self.fake_create_var_map()
+	def __add__(self, other: PolyFracType) -> PolyFracType:
+		"""Implements component-wise addition over the R(x)."""
+		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num*other.den+self.den*other.num], [self.den, other.den], [[0,0], [0,1]]))
+
+	def __sub__(self, other: PolyFracType) -> PolyFracType:
+		"""Implements component-wise subtraction over the R(x)."""
+		if self is other:
+			return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num.zero()], [self.num.one()], []))
+		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num*other.den-self.den*other.num], [self.den, other.den], [[0,0], [0,1]]))
+
+	def __mul__(self, other: PolyFracType) -> PolyFracType:
+		"""Implements stream multiplication over the R(x)."""
+		if self.is_one():
+			return other
+		elif other.is_one():
+			return self
+		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num, other.num], [self.den, other.den], [[0,1], [1,0]]))
+
+	def __neg__(self) -> PolyFracType:
+		"""Computes the unique additive inverse element of R(x)."""
+		if not self:
+			return self
+		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([-self.num], [self.den], []))
+
+	def __eq__(self, other: PolyFracType) -> bool:
+		"""Verifies structural and semantic value equality across R(x)."""
+		return (self is other) or self.num*other.den == self.den*other.num
+
+	def __truediv__(self, other: PolyFracType) -> PolyFracType:
+		"""
+		Executes R(x) division as multiplying the inversed divisor.
+		Standardizing projections using the field norm.
+		"""
+		if self is other:
+			return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num.one()], [self.num.one()], []))
+		elif other.is_one():
+			return self
+		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num, other.den], [self.den, other.num], [[0,1], [1,0]]))
+
+	def __bool__(self) -> bool:
+		"""Evaluates to False only if the numerator represent mathematical zeros."""
+		return bool(self.num)
+
+	# --- Special Ring Element ---
+
+	def is_one(self) -> bool:
+		return self.num.is_one() and self.den.is_one()
+
+	# --- Algebraic Reduction Support ---
+
+	def is_unit(self) -> bool:
+		return self.num.is_unit() and self.den.is_one()
+
+	def _get_div_struct_(self) -> div_struct:
+		"""
+		Get the inner algebraic fractional structure of this ring type,
+		includes numerator and denominator
+		"""
+		def comb_part(part1, part2):
+			res = reduce_result(ReductionType.CALC_MCD)
+			Reduction.PolyReduceMultiVar(part1, part2, res)
+			return res.mcd if res.mcd.is_unit() else None
+		def create_polyfrac_type(num, den):
+			from .RingUtils import wrap_up_with_container
+			verify(num.domain == den.domain, AlgebraError.DOMAIN_NOT_ALIGNED, num, den)
+			return wrap_up_with_container(PolyFracType(num.domain, num, den), DomainLevel.FRAC, do_fallback=True)
+		part_one = self.num.one()
+		return div_struct(create_polyfrac_type, comb_part, comb_part, part_one, part_one)
+
+	def _get_num_den_(self) -> div_num_den:
+		"""
+		Get the inner algebraic fractional structure of this ring type,
+		includes numerator and denominator
+		"""
+		return div_num_den(self.num, self.den)
 
 	def fake_create_var_map(self):
 		"""Aligns the variable mapping topology between numerator and denominator."""
 		if self.flags & WrapperFlags.UNALIGNED_FOR_VARMAP:
+			self.var_map = []
 			self.flags &= ~WrapperFlags.UNALIGNED_FOR_VARMAP
-			self.var_map = None
+
+	def final_adjust_den(self):
+		if (self.den.wrappernode.trait_flags & TraitFlags.DIVISION) and not (self.den.wrappernode.trait_flags & TraitFlags.COMPOSITE):
+			q, r = self.num.__divmod__(self.den)
+			verify(not bool(r), AlgebraError.BAD_REDUCTION, r)
+			self.num = q
+			self.den = self.den.one()
+		elif self.den.wrappernode.domain == DomainLevel.INT and self.den.wrappernode.nval < 0:
+			multiplier = -self.den.one()
+			self.num *= multiplier
+			self.den *= multiplier
+
+	def normalize(self) -> None:
+		def _reduce_pair_(r1: CompRing, r2: CompRing) -> List[CompRing]:
+			if r2.is_unit() or r1.is_unit():
+				return r1, r2
+			res = reduce_result(ReductionType.CALC_L_REM | ReductionType.CALC_R_REM)
+			Reduction.PolyReduceMultiVar(r1, r2, res)
+			return res.l_remfactor_coeff, res.r_remfactor_coeff
+		if self.flags & WrapperFlags.UNNORMALIZED:
+			if self.reduce_pairs is None:
+				self.num, self.den = _reduce_pair_(self.num, self.den)
+			else:
+				for pn, pd in self.reduce_pairs.reduce_idx_pair_list:
+					self.reduce_pairs.num_list[pn], self.reduce_pairs.den_list[pd] = _reduce_pair_(self.reduce_pairs.num_list[pn], self.reduce_pairs.den_list[pd])
+				self.num, self.den = None, None
+				for _n in self.reduce_pairs.num_list:
+					self.num = _n if self.num is None else self.num * _n
+				for _d in self.reduce_pairs.den_list:
+					self.den = _d if self.den is None else self.den * _d
+			del self.reduce_pairs
+			self.final_adjust_den()
+			self.fake_create_var_map()
+			if not (self.flags & WrapperFlags.UNALIGNED_FOR_VARMAP):
+				self.flags &= ~WrapperFlags.UNNORMALIZED
 
 	def promote(self, d: DomainLevel, cache: special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""
-		Escalates the rational complex element up the algebraic coercion tower (e.g., toward polynomials).
+		Escalates the R(x) element up the algebraic coercion tower (e.g., toward polynomials).
 		Delegates class instantiation to the factory registry to maintain decoupling.
 		"""
 		return TypeGraph.RoutePromote(DomainLevel.FRAC, d, self, cache)
 
 	def fallback(self, cache: special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""
-		Collapses the complex element down to a pure rational field element if the imaginary component nullifies.
+		Collapses the R(x) element down to a pure rational field element if the imaginary component nullifies.
 		Bypasses allocations by returning the raw underlying real node directly.
 		"""
 		return TypeGraph.RouteFallback(DomainLevel.FRAC, self, cache)

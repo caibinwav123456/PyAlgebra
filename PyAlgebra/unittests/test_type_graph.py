@@ -2,9 +2,9 @@
 # FILE: test_typegraph.py
 # =========================================================
 import pytest
-from DomainLevel import DomainLevel
-from TypeGraph import TypeGraph, bootstrap_type_graph
-from AlgebraError import AlgebraVerifyFail
+from algebra.DomainLevel import DomainLevel
+from algebra.TypeGraph import TypeGraph, bootstrap_type_graph
+from algebra.AlgebraError import AlgebraVerifyFail
 
 class TestTypeGraph:
 	"""

@@ -157,6 +157,9 @@ def bootstrap_type_graph():
 		return wrappedfunc
 
 	# --- 1. Extract INT Routes ---
+	def nil_to_int(node: AlgebraicWrapper, d: DomainLevel, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
+		return TypeFactory.create(DomainLevel.INT, 0), cache
+
 	def int_to_rat(node: AlgebraicWrapper, d: DomainLevel, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
 		return TypeFactory.create(DomainLevel.RAT, node.nval, 1), cache
 
@@ -168,7 +171,7 @@ def bootstrap_type_graph():
 		return node, cache
 
 	# --- 2. Extract RAT Routes ---
-	def rat_to_cplx(node: AlgebraicWrapper, d: DomainLevel, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
+	def x_to_cplx(node: AlgebraicWrapper, d: DomainLevel, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
 		zero = TypeFactory.create(DomainLevel.NIL)
 		im = wrap_up_with_container(zero, DomainLevel.RAT)
 		re = wrap_up_with_container(node, DomainLevel.RAT)
@@ -185,14 +188,19 @@ def bootstrap_type_graph():
 	# --- 3. Extract CPLX Routes ---
 	def cplx_to_rat(node: AlgebraicWrapper, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
 		node.normalize()
+		if cache is not None:
+			cache.ok = True
 		if not node.im:
 			return node.re.wrappernode, cache
 		return node, cache
 
 	# Registering Base Edges
+	TypeGraph.register_promote_route(DomainLevel.NIL, DomainLevel.INT, wrap_as_base_type_promotion(nil_to_int))
+	TypeGraph.register_promote_route(DomainLevel.NIL, DomainLevel.RAT, wrap_as_base_type_promotion(nil_to_int))
+	TypeGraph.register_promote_route(DomainLevel.NIL, DomainLevel.CPLX, wrap_as_base_type_promotion(x_to_cplx))
 	TypeGraph.register_promote_route(DomainLevel.INT, DomainLevel.RAT, wrap_as_base_type_promotion(int_to_rat))
-	TypeGraph.register_promote_route(DomainLevel.INT, DomainLevel.CPLX, wrap_as_base_type_promotion(int_to_rat))
-	TypeGraph.register_promote_route(DomainLevel.RAT, DomainLevel.CPLX, wrap_as_base_type_promotion(rat_to_cplx))
+	TypeGraph.register_promote_route(DomainLevel.INT, DomainLevel.CPLX, wrap_as_base_type_promotion(x_to_cplx))
+	TypeGraph.register_promote_route(DomainLevel.RAT, DomainLevel.CPLX, wrap_as_base_type_promotion(x_to_cplx))
 
 	TypeGraph.register_fallback_route(DomainLevel.INT, wrap_as_base_type_fallback(int_to_nil))
 	TypeGraph.register_fallback_route(DomainLevel.RAT, wrap_as_base_type_fallback(rat_to_int))
@@ -205,7 +213,7 @@ def bootstrap_type_graph():
 		base_d = bases.base_d
 
 		poly = wrap_up_with_container(node=node, d=base_d, base_d=bases.next.base_d if bases.next is not None else 0, bases=bases.next.next if bases.next is not None else None)
-		newnode = TypeFactory.create(domain, base_d, [[poly, ()]], bases.next.var_map if bases.next is not None else None)
+		newnode = TypeFactory.create(domain, base_d, [[poly, ()]], bases.next.var_map if bases.next is not None else [])
 		cache.ok = True
 		return newnode, cache
 
@@ -222,7 +230,7 @@ def bootstrap_type_graph():
 		return node.coeff_list[0][0]
 
 	def frac_fallback_bias_phase0(node: AlgebraicWrapper, cache: special_cache):
-		return node.den.bases is not None and node.den.wrappernode.domain == DomainLevel.INT and node.den.wrappernode.nval == 1
+		return node.is_one()
 
 	def frac_fallback_bias_phase1(node: AlgebraicWrapper, cache: special_cache):
 		item = node.den
@@ -281,7 +289,8 @@ def bootstrap_type_graph():
 				"""
 				verify(not (item.wrappernode.flags & WrapperFlags.UNFALLBACK), AlgebraError.BAD_DEMOTION, node, item)
 				verify(cache.bases is None, AlgebraError.BAD_DEMOTION, node, item)
-				cur_base = BaseList(item.domain, item.base_d, node.var_map, item.bases if item.trait_flags & TraitFlags.COMPOSITE else None)
+				bcom = item.trait_flags & TraitFlags.COMPOSITE
+				cur_base = BaseList(item.domain, item.base_d if bcom else 0, node.var_map, item.bases if bcom else None)
 				cache.bases = cur_base
 
 				cache.ok = True
@@ -297,12 +306,14 @@ def bootstrap_type_graph():
 		return fallback
 
 	# Registering Composite Edges
+	TypeGraph.register_promote_route(DomainLevel.NIL, DomainLevel.POLY, wrap_as_comp_type_promotion(x_to_poly))
 	TypeGraph.register_promote_route(DomainLevel.INT, DomainLevel.POLY, wrap_as_comp_type_promotion(x_to_poly))
 	TypeGraph.register_promote_route(DomainLevel.RAT, DomainLevel.POLY, wrap_as_comp_type_promotion(x_to_poly))
 	TypeGraph.register_promote_route(DomainLevel.CPLX, DomainLevel.POLY, wrap_as_comp_type_promotion(x_to_poly))
 	TypeGraph.register_promote_route(DomainLevel.POLY, DomainLevel.POLY, wrap_as_comp_type_promotion(x_to_poly))
 	TypeGraph.register_promote_route(DomainLevel.FRAC, DomainLevel.POLY, wrap_as_comp_type_promotion(x_to_poly))
 
+	TypeGraph.register_promote_route(DomainLevel.NIL, DomainLevel.FRAC, wrap_as_comp_type_promotion(create_to_polyfractype_promote([lambda node, cache: None])))
 	TypeGraph.register_promote_route(DomainLevel.INT, DomainLevel.FRAC, wrap_as_comp_type_promotion(create_to_polyfractype_promote([lambda node, cache: None])))
 	TypeGraph.register_promote_route(DomainLevel.RAT, DomainLevel.FRAC, wrap_as_comp_type_promotion(create_to_polyfractype_promote([lambda node, cache: None])))
 	TypeGraph.register_promote_route(DomainLevel.CPLX, DomainLevel.FRAC, wrap_as_comp_type_promotion(create_to_polyfractype_promote([lambda node, cache: None])))
