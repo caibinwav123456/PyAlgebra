@@ -11,14 +11,23 @@ def mcd(r1, r2):
 	t1, t2 = r1, r2
 	w0 = None
 	w1 = None
-	while bool(t2):
+	no_criterion = not hasattr(r1, "ok")
+	while bool(t2) if no_criterion else not t2.ok:
 		# Employs standard rolling Euclidean translation steps
 		t1 = t1 % t2
 		t1, t2 = t2, t1
 		# Defensive check preventing infinite loop oscillations in higher symbolic domains
-		if w1 is not None and w0 is not None:
-			if w1 == t2 or -w1 == t2:
-				break
-		w1 = w0
-		w0 = t2
+		if no_criterion:
+			if w1 is not None and w0 is not None:
+				if w1 == t2 or -w1 == t2:
+					break
+			w1 = w0
+			w0 = t2
 	return t1
+
+def lcm(r1, r2):
+	"""
+	Computes the Least Common Multiplier (LCM) using function mcd defined above.
+	"""
+	cm = mcd(r1, r2)
+	return r1 * r2 // cm

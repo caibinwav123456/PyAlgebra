@@ -4,11 +4,12 @@
 from __future__ import annotations
 from .AlgebraError import AlgebraError
 from .Utility import verify
+from .RingType import div_struct, div_num_den
 from .AlgebraicWrapper import AlgebraicWrapper
 from .WrapperEx import DivisionWrapper
 from .DomainLevel import DomainLevel
 from .WrapperFlags import WrapperFlags
-from .MCD import mcd
+from .MCD import mcd, lcm
 from .TypeFactory import TypeFactory
 from .TypeGraph import TypeGraph
 
@@ -74,6 +75,35 @@ class RatType(DivisionWrapper):
 	def __bool__(self) -> bool:
 		"""Evaluates to False if the rational element represents the core mathematical zero."""
 		return self.num != 0
+
+	# --- Special Ring Element ---
+
+	def is_one(self) -> bool:
+		return self.num == 1 and self.den == 1
+
+	# --- Algebraic Reduction Support ---
+
+	def is_unit(self) -> bool:
+		return abs(self.num) == 1 and self.den == 1
+
+	def _get_div_struct_(self) -> div_struct:
+		"""
+		Get the inner algebraic fractional structure of this ring type,
+		includes numerator and denominator
+		"""
+		def comb_den(den1, den2):
+			return lcm(den1, den2)
+		def create_rat_type(num, den):
+			from .RingUtils import wrap_up_with_container
+			return wrap_up_with_container(RatType(num, den), DomainLevel.RAT, do_fallback=True)
+		return div_struct(create_rat_type, None, comb_den, 1, 1)
+
+	def _get_num_den_(self) -> div_num_den:
+		"""
+		Get the inner algebraic fractional structure of this ring type,
+		includes numerator and denominator
+		"""
+		return div_num_den(self.num, self.den if abs(self.den)!=1 else None)
 
 	def normalize(self) -> None:
 		"""

@@ -50,9 +50,8 @@ class VarMgr:
 		return varmap, map1, map2
 
 	@staticmethod
-	def ReduceVarMap(poly: List[List[Tuple]], varmap: List[str]) -> Tuple[int]:
-		pow_len = len(varmap)
-		return tuple(bool([term for term in poly if bool(term[1]) and term[1][i]!=0]) for i in range(0, pow_len))
+	def ReduceVarMap(poly: List[List], varmap: List[str]) -> Tuple[int]:
+		return tuple(any(term[1] and term[1][i]!=0 for term in poly) for i in range(0, len(varmap)))
 
 class PolyMath:
 	"""
@@ -111,31 +110,34 @@ class PolyMath:
 			return tuple([a + b for a, b in zip(repow1, repow2)])
 
 	@staticmethod
-	def _remapped_pred_key_(m: List[int], n: int, inverted: bool):
+	def _remapped_pred_key_(m: List[int], n: int, inverted: bool, chk_like_terms = True):
 		_map = m
 		_n = n
 		_inv = inverted
+		_chk_lvl = chk_like_terms
 
 		def generate_predication_key(term: List) -> Tuple:
 			coeff, pow_tuple = term
 
 			none_constterm = (1 if _inv else -1)*(-1 if pow_tuple else 0)
-			extpow = PolyMath._gen_remapped_pow_tuple_(pow_tuple, _map, _n)
+			extpow = PolyMath._gen_remapped_pow_tuple_(pow_tuple, _map, _n) if _map is not None else pow_tuple
 
 			inverted_pow = tuple(-p for p in extpow) if _inv else extpow
-			real_domain_level = coeff._get_real_level_().value
 
-			return (none_constterm, inverted_pow, real_domain_level)
+			if _chk_lvl:
+				real_domain_level = coeff._get_real_level_().value
+
+			return (none_constterm, inverted_pow, real_domain_level if _chk_lvl else 0)
 		return generate_predication_key
 
 	@staticmethod
-	def SortPolynomialTerms(term_list: List[List], maplist: List[int] = None, remap_cnt: int = None) -> List[List]:
+	def SortPolynomialTerms(term_list: List[List], maplist: List[int] = None, remap_cnt: int = None, chk_like_terms: bool = True) -> List[List]:
 		"""
 		SPECIFICATION - Hierarchical Predication Sorter:
 		Orders polynomial terms into a rigid layout using a 3-tiered dominance key.
 		Forces constant zero terms to automatically settle at the absolute tail of the vector array.
 		"""
-		return sorted(term_list, key=PolyMath._remapped_pred_key_(maplist, remap_cnt, True))
+		return sorted(term_list, key=PolyMath._remapped_pred_key_(maplist, remap_cnt, True, chk_like_terms))
 
 	class NilTermContainer:
 		def __init__(self):
@@ -161,7 +163,7 @@ class PolyMath:
 			return len(self.poly) > self.index+1
 
 		def __getitem__(self, i: int):
-			return self.poly[self.index+1]
+			return self.poly[self.index+1+i]
 
 		def fetch(self) -> Tuple:
 			self.index += 1
@@ -237,11 +239,11 @@ class PolyMath:
 						if bool(term2[0]):
 							res.append([term2[0] if add_sub else -term2[0],term2[1][1]])
 					else: # if term2[1] == term1[1]:
-						sum = term1[0]+term2[0] if add_sub else term1[0]-term2[0]
-						if sum:
-							res.append([sum, term1[1][1]])
+						csum = term1[0]+term2[0] if add_sub else term1[0]-term2[0]
+						if csum:
+							res.append([csum, term1[1][1]])
 						else:
-							detained_nil_term = sum
+							detained_nil_term = csum
 						term2 = poly2.fetch()
 						break
 
@@ -273,11 +275,11 @@ class PolyMath:
 						if bool(term1[0]):
 							res.append([term1[0],term1[1][1]])
 					else: # if term2[1] == term1[1]:
-						sum = term1[0]+term2[0] if add_sub else term1[0]-term2[0]
-						if sum:
-							res.append([sum, term1[1][1]])
+						csum = term1[0]+term2[0] if add_sub else term1[0]-term2[0]
+						if csum:
+							res.append([csum, term1[1][1]])
 						else:
-							detained_nil_term = sum
+							detained_nil_term = csum
 						term1 = poly1.fetch()
 						break
 
@@ -301,13 +303,14 @@ class PolyMath:
 				end = i
 				# CRITICAL_PIPELINE: Execute pure algebraic sum over the outer Ring shells (t[0])
 				# Utilizes the exact half-open interval slot [start+1 : end] and injects start=term[0]
-				poly[start : end] = [[sum([t[0] for t in poly[start + 1 : end]], start = term[0]), term[1]]]
+				if end-start > 1:
+					poly[start : end] = [[sum((poly[k][0] for k in range(start+1, end)), start = term[0]), term[1]]]
 				eliminate = False
 
 				# Check if the newly collapsed Ring shell coefficient evaluates to a mathematical zero
 				if not poly[start][0]:
 					if detained_nil_term is None:
-						detained_nil_term = poly[start]
+						detained_nil_term = poly[start][0]
 					# Atomic extraction: Delete the zero term placeholder from the contiguous memory block
 					poly[start : start + 1] = []
 					eliminate = True
@@ -325,14 +328,14 @@ class PolyMath:
 		if not poly:
 			# INVARIANT_GUARD: Inject the Eternal Constant Zero Anchor if fully nullified
 			verify(detained_nil_term is not None, AlgebraError.RING_COMPUTE_FAILED)
-			poly.append(detained_nil_term)
+			poly.append([detained_nil_term, ()])
 
 	@staticmethod
 	def PreStream(termlst1: List[List], termlst2: List[List], varmap1: List[str], varmap2: List[str], sort_list: bool = True) -> Tuple:
 		vmap, map1, map2 = VarMgr.BuildVarMap(varmap1, varmap2)
 		lv = len(vmap)
-		remapped_terms1 = PolyMath.SortPolynomialTerms(termlst1, map1, lv) if sort_list else termlst1
-		remapped_terms2 = PolyMath.SortPolynomialTerms(termlst2, map2, lv) if sort_list else termlst2
+		remapped_terms1 = PolyMath.SortPolynomialTerms(termlst1, map1, lv, False) if sort_list else termlst1
+		remapped_terms2 = PolyMath.SortPolynomialTerms(termlst2, map2, lv, False) if sort_list else termlst2
 		return vmap, map1, map2, lv, remapped_terms1, remapped_terms2
 
 	@staticmethod
@@ -350,7 +353,7 @@ class PolyMath:
 		return PolyMath.MergeTerms(iter1, iter2, False), vmap
 
 	@staticmethod
-	def StreamingMultiplication(termlst1: List[List], termlst2: List[List], varmap1: List[str], varmap2: List[str], sort_list: bool = True) -> Tuple[List[List], bool]:
+	def StreamingMultiplication(termlst1: List[List], termlst2: List[List], varmap1: List[str], varmap2: List[str], sort_list: bool = True) -> Tuple[List[List], List[str], bool]:
 		"""
 		SPECIFICATION - Chunked Batching Stream Multiplexor:
 		Executes high-density polynomial multiplication under a strict local buffer ceiling.
@@ -386,10 +389,10 @@ class PolyMath:
 		if res is not stream:
 			res += stream
 
-		return res, vmap, not combined
+		return res, vmap, combined
 
 	@staticmethod
-	def StreamingDivision(base_trait: TraitFlags, termlst1: List[List], termlst2: List[List], varmap1: List[str], varmap2: List[str], sort_list: bool = True) -> List[List]:
+	def StreamingDivision(base_trait: TraitFlags, termlst1: List[List], termlst2: List[List], varmap1: List[str], varmap2: List[str], sort_list: bool = True) -> Tuple[List[List], List[List], List[str]]:
 		vmap, map1, map2, lv, remapped_terms1, remapped_terms2 = PolyMath.PreStream(termlst1, termlst2, varmap1, varmap2, sort_list)
 
 		verify(bool(remapped_terms1), AlgebraError.RING_COMPUTE_CHECK_FAILED, remapped_terms1)
@@ -419,12 +422,10 @@ class PolyMath:
 				continue
 			brk = (lc_pow and not lc_rem_pow)
 			quotient_pow = lc_rem_pow if not lc_pow or not lc_rem_pow else [a-b for a, b in zip(lc_rem_pow, lc_pow)]
-			if brk or (quotient_pow and [a for a in quotient_pow if a<0]):
+			if brk or (quotient_pow and any(a<0 for a in quotient_pow)):
 				collector.append([lc_rem, lc_rem_pow])
 				continue
-			if not [a for a in quotient_pow if a != 0]:
-				quotient_pow = []
-			quotient_pow = tuple(quotient_pow)
+			quotient_pow = tuple(quotient_pow) if any(quotient_pow) else ()
 			if div_trait:
 				coeff_quo = lc_rem / lc_divisor
 			else: # euc_trait

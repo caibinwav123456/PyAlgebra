@@ -11,6 +11,7 @@ from .AlgebraicWrapper import AlgebraicWrapper
 from .TraitFlags import TraitFlags
 from .NilType import NilType
 from .SpecialCache import special_cache, SpecialCacheStatus
+from .BaseList import BaseList
 import copy
 
 class EuclideanRing(Ring, EuclideanTrait):
@@ -101,18 +102,14 @@ class CompRing(Ring):
 	Why: Maintains multi-variable and multi-component algebraic boundaries (BaseList) 
 	down the coercion tower, ensuring topological integrity during deep AST evaluation.
 	"""
-	def __init__(self, node: AlgebraicWrapper, d: DomainLevel, base_d: DomainLevel, bases=None, **kargs):
+	def __init__(self, node: AlgebraicWrapper, d: DomainLevel, base_d: DomainLevel = DomainLevel.NIL, bases=None, **kargs):
 		super().__init__(node=node, d=d, **kargs)
 		self.trait_flags |= TraitFlags.COMPOSITE
 		self.base_d = base_d
 		self.bases = bases
 
 	def __iter__(self):
-		if self.bases is not None:
-			pro = AlgebraicWrapper._dispatch_promotion_(self.wrappernode, self.domain, special_cache(self.bases))
-		else:
-			pro = self.wrappernode
-		return pro.__iter__()
+		return self.promote_to_top_level().__iter__()
 
 	def _specified_check_(self, other: CompRing) -> bool:
 		"""Polymorphicly overrides the base contract to enforce operational constraints on composite elements."""
@@ -126,6 +123,9 @@ class CompRing(Ring):
 
 	def _init_cache_(self) -> special_cache:
 		return special_cache()
+
+	def _init_promote_cache_(self) -> special_cache:
+		return special_cache(BaseList(self.domain, self.base_d, [], self.bases), self.bases is None)
 
 	def _fill_cache_with_full_chain_(self) -> special_cache:
 		from .PolyEngine import CalcFullBaseChain
@@ -149,8 +149,8 @@ class CompRing(Ring):
 		if self.bases is None and other.bases is None:
 			return self._init_cache_(), self._init_cache_(), self._init_comcache_for_unary_op_(), self.domain
 
-		head1 = BaseList(self.domain, self.base_d if self.trait_flags & TraitFlags.COMPOSITE else 0, None, self.bases)
-		head2 = BaseList(other.domain, other.base_d if other.trait_flags & TraitFlags.COMPOSITE else 0, None, other.bases)
+		head1 = BaseList(self.domain, self.base_d, [], self.bases)
+		head2 = BaseList(other.domain, other.base_d, [], other.bases)
 		llist, rlist = BaseList.zip(head1, head2, self.trait_flags & (TraitFlags.EUCLIDEAN | TraitFlags.DIVISION) if chkflags & RingCheckFlags.PROMOTE_WITH_TRAIT else 0)
 		verify(llist is not None and rlist is not None and llist == rlist, AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
 
@@ -158,13 +158,13 @@ class CompRing(Ring):
 			if llist.next is not None and rlist.next is not None:
 				verify(llist.next == rlist.next, AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
 				verify((chkflags & RingCheckFlags.PROMOTE_WITH_TRAIT) and (self.trait_flags & (TraitFlags.EUCLIDEAN | TraitFlags.DIVISION)), \
-				AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
+					AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
 
 		if DEBUG_LEVEL >= DebugLevel.DEBUG_VERBOSE:
-			if llist is not None:
-				verify(BaseList.equal_list(self.bases, other.bases, end=llist), AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
-			if rlist is not None:
-				verify(BaseList.equal_list(other.bases, self.bases, end=rlist), AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
+			if llist.next is not None:
+				verify(BaseList.equal_list(head1, head2, end=llist.next), AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
+			if rlist.next is not None:
+				verify(BaseList.equal_list(head2, head1, end=rlist.next), AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
 
 		lcache = special_cache(llist, llist.next is None)
 		rcache = special_cache(rlist, rlist.next is None)

@@ -108,6 +108,7 @@ class AlgebraError(Enum):
 	RING_COMPUTE_CHECK_FAILED = auto()
 	# Triggered when an active binary or multi-variant calculation within the designated Ring domain fails
 	RING_COMPUTE_FAILED = auto()
+	# Triggered when input arguments passed to an algebraic routine fail precondition or consistency checks
 	PARAM_CONSISTENCY_CHECK_FAILED = auto()
 	# Triggered when the Directed Acyclic Graph (DAG) of a composite expression loses structural integrity
 	TREE_CONSISTENCY_CHECK_FAILED = auto()
@@ -119,6 +120,8 @@ class AlgebraError(Enum):
 	TYPE_GRAPH_ROUTE_FAILED = auto()
 	# Triggered when the virtual variable allocation map fails to bind linear AST symbol registers
 	BUILD_VMAP_FAILED = auto()
+	# Triggered when a PolyType variable map violates strict ascending lexicographical ordering
+	VAR_MAP_NOT_SORTED = auto()
 
 AlgebraError._INTEGER_LOOKUP_BUS = [member for member in AlgebraError]
 
