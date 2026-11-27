@@ -15,8 +15,11 @@ from . import NilType
 from . import IntType
 from . import RatType
 from . import RatCplxType
+from . import PolyType
+from . import PolyFracType
 from . import PolyEngine
 from . import PolyMath
+from . import Reduction
 
 # Expose core exceptions and wrapper boundaries.
 # Note: Cyclic bootstrapping is cleanly prevented by TypeFactory's lazy-loading.
