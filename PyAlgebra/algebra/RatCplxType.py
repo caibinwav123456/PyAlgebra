@@ -31,11 +31,11 @@ class RatCplxType(DivisionWrapper):
 
 	def __repr__(self) -> str:
 		"""Returns the canonical string formatting of the complex number, isolating pure reals when applicable."""
-		strre = self.re.__repr__()
+		strre = f"{self.re!r}"
 		if not self.im:
 			return strre
-		strim = self.im.__repr__()
-		return f"~C({strre},{strim})"
+		strim = f"{self.im!r}"
+		return f"~C({strre}, {strim})"
 
 	def __add__(self, other: RatCplxType) -> RatCplxType:
 		"""Implements component-wise addition over the rational complex extension field."""
@@ -57,8 +57,6 @@ class RatCplxType(DivisionWrapper):
 		"""Verifies structural and semantic value equality across orthogonal rational axes after canonical normalization."""
 		if self is other:
 			return True
-		self.normalize()
-		other.normalize()
 		return self.re == other.re and self.im == other.im
 
 	def __truediv__(self, other: RatCplxType) -> RatCplxType:

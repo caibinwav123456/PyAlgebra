@@ -48,9 +48,12 @@ def wrap_up_with_container(node, d: DomainLevel, *args, **kargs) -> Ring:
 	do_fallback = kargs.pop("do_fallback", False)
 	if not do_fallback:
 		return _wrap_up_with_container_(node, d, *args, **kargs)
-	r = _wrap_up_with_container_(node, d, *args, **kargs)
-	snode, cache = AlgebraicWrapper._dispatch_fallback_(node, r._init_cache_())
+	base_d = kargs.pop("base_d", 0)
+	r = _wrap_up_with_container_(node, d, *args, base_d = base_d if base_d!=0 else (node.base_d if node.trait_flags & TraitFlags.COMPOSITE else 0), **kargs)
+	cache = r._init_comcache_for_unary_op_()
+	snode, rescache = AlgebraicWrapper._dispatch_fallback_(node, r._init_cache_())
 	if cache is not None:
-		verify(node.domain == d and (node.trait_flags & TraitFlags.COMPOSITE), AlgebraError.DOMAIN_NOT_ALIGNED, node)
-		cache.base_d = node.base_d
+		if cache.bases is None:
+			verify(node.domain == d and (node.trait_flags & TraitFlags.COMPOSITE), AlgebraError.DOMAIN_NOT_ALIGNED, node)
+		cache.link(rescache)
 	return r._gen_ring_(snode, d, cache)

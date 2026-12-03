@@ -23,6 +23,24 @@ class Ring(RingType):
 	topological alignment logic from the raw algebraic kernels, ensuring that all 
 	binary operations are homomorphically valid before execution.
 	"""
+
+	# Class-level canonical constant register (Flyweight Singleton)
+	_CANONICAL_INT_ONE: AlgebraicWrapper = None
+
+	@classmethod
+	def _get_canonical_int_one_(cls) -> AlgebraicWrapper:
+		"""
+		Returns the globally shared, immutable IntType(1) base kernel.
+		Guarantees the UNFALLBACK lifecycle flag is permanently stripped on cold start.
+		"""
+		if cls._CANONICAL_INT_ONE is None:
+			from .TypeFactory import TypeFactory
+			node = TypeFactory.create(DomainLevel.INT, 1)
+			# Permanently clear UNFALLBACK: unity is intrinsically canonical and irreducible
+			node.flags &= ~WrapperFlags.UNFALLBACK
+			cls._CANONICAL_INT_ONE = node
+		return cls._CANONICAL_INT_ONE
+
 	def __init__(self, node: AlgebraicWrapper = NilType(), d: DomainLevel = DomainLevel.NIL, **kargs):
 		super().__init__()
 		self.flags = 0
@@ -62,9 +80,13 @@ class Ring(RingType):
 		triggering O(1) identity shortcuts when interacting with Nil annihilators.
 		"""
 		if self is other:
+			verify(self.domain == other.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self, other)
+			verify(self.trait_flags == other.trait_flags, AlgebraError.TRAIT_NOT_ALIGNED, self, other)
+			verify(self._specified_check_(other), AlgebraError.TRAIT_NOT_ALIGNED, self, other)
 			if not (self.trait_flags & TraitFlags.COMPOSITE):
 				verify(self.wrappernode.domain <= self.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self)
-			verify(self._specified_check_(other), AlgebraError.TRAIT_NOT_ALIGNED, self)
+			if not (other.trait_flags & TraitFlags.COMPOSITE):
+				verify(other.wrappernode.domain <= other.domain, AlgebraError.DOMAIN_NOT_ALIGNED, other)
 			return self.zero()
 
 		r1_pro, r2_pro, cache = Ring._check_and_promote_(self, other)
@@ -91,6 +113,10 @@ class Ring(RingType):
 		if not r2_pro:
 			return other
 		elif not r1_pro:
+			return self
+		elif self.is_one():
+			return other
+		elif other.is_one():
 			return self
 		res = r1_pro * r2_pro
 		res, rescache = AlgebraicWrapper._dispatch_fallback_(res, self._init_cache_())
@@ -175,8 +201,8 @@ class Ring(RingType):
 	def one(self) -> Ring:
 		node = self.wrappernode.one()
 		if node is None:
-			from .TypeFactory import TypeFactory
-			node = TypeFactory.create(DomainLevel.INT, 1)
+			# Directly bind the sealed, zero-overhead canonical integer unity singleton
+			node = Ring._get_canonical_int_one_()
 		cache = self._fill_cache_with_full_chain_()
 		return self._gen_ring_(node, self.domain, cache)
 

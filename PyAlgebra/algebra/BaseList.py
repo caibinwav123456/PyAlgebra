@@ -17,6 +17,18 @@ class BaseList:
 		self.var_map = var_map if var_map is not None else []
 		self.next = bases
 
+	def __repr__(self) -> str:
+		debug_info = ""
+		cur = self
+		while cur is not None:
+			strinfo = f"[{cur.domain}, {cur.base_d}, {cur.var_map}]"
+			if not debug_info:
+				debug_info = strinfo
+			else:
+				debug_info += f" -> {strinfo}"
+			cur = cur.next
+		return debug_info
+
 	@staticmethod
 	def tail(self):
 		"""Traverses the topological chain to locate the terminal base node."""
@@ -43,7 +55,6 @@ class BaseList:
 		cur = self
 		while cur is not None:
 			cpl = BaseList(cur.domain, cur.base_d, cur.var_map, None)
-			cpl.next = None
 			if not bl:
 				bl = cpl
 				tail = cpl

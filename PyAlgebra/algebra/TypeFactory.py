@@ -49,13 +49,13 @@ class TypeFactory:
 		Why: Intercepts null vtable entries to dynamically link (dlopen) hidden modules 
 		on demand, acting as a software-level Page Fault handler.
 		"""
-		if cls._LUT[domain.value] is None:
+		if cls._LUT[domain] is None:
 			module_name = cls._MODULE_MAP.get(domain)
 			if module_name:
 				# Executes a runtime dynamic link operation using the active relative package context
 				importlib.import_module(module_name, __package__)
 
-		target_cls = cls._LUT[domain.value]
+		target_cls = cls._LUT[domain]
 		if target_cls is None:
 			raise KeyError(f"Failed to dynamically link domain '{domain.name}'.")
 		return target_cls(*args, **kwargs)

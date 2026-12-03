@@ -3,7 +3,7 @@
 # =========================================================
 from __future__ import annotations
 from .AlgebraError import AlgebraError
-from .Utility import verify, DebugLevel, DEBUG_LEVEL
+from .Utility import verify, DebugLevel, RuntimeConfig
 from .BaseList import BaseList
 from .Ring import Ring
 from .DomainLevel import DomainLevel
@@ -23,7 +23,7 @@ def CalcFullBaseChain(node: AlgebraicWrapper, bases_extra: BaseList=None, **kwar
 
 	if kwargs.get("fullvarmap", False):
 		return VerifyAlgebraTree(node, bases_extra, kwargs.get("verify_vmap", False), True)
-	if DEBUG_LEVEL >= DebugLevel.DEBUG_FULL and not kwargs.get("nested", False):
+	if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_FULL and not kwargs.get("nested", False):
 		VerifyAlgebraTree(node, bases_extra, kwargs.get("verify_vmap", False))
 
 	while True:
@@ -167,7 +167,7 @@ def VerifyAlgebraTree(node: AlgebraicWrapper, bases_extra: BaseList=None, verify
 
 def CalcFullBaseChainOnRing(ring: Ring, **kwargs) -> tuple[BaseList, BaseList]:
 	verify(ring.trait_flags & TraitFlags.COMPOSITE, AlgebraError.TRAIT_NOT_ALIGNED)
-	if DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
+	if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
 		VerifyAlgebraTreeOnRing(ring)
 	l, last = CalcFullBaseChain(ring.wrappernode, ring.bases, nested = True, **kwargs)
 	l = BaseList(ring.domain, ring.base_d, [], l)

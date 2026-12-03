@@ -12,6 +12,7 @@ import unittest
 from algebra.DomainLevel import DomainLevel, MAX_DOMAIN_LEVEL
 from algebra.TypeGraph import TypeGraph, bootstrap_type_graph, default_promote, default_fallback
 from algebra.TypeFactory import TypeFactory
+from algebra.AlgebraicWrapper import AlgebraicWrapper
 from algebra.RingUtils import wrap_up_with_container
 from algebra.SpecialCache import special_cache
 from algebra.BaseList import BaseList
@@ -27,7 +28,6 @@ class TestTypeGraph(unittest.TestCase):
 
 	def setUp(self):
 		"""Re-bootstraps the TypeGraph cleanly before each test."""
-		SetDebugLevel(DebugLevel.DEBUG_FULL)
 		TypeGraph._initialized = False
 		bootstrap_type_graph()
 
@@ -113,7 +113,7 @@ class TestTypeGraph(unittest.TestCase):
 		self.assertEqual(c32.domain, DomainLevel.CPLX)
 
 		fb_cache = special_cache()
-		r32_back, fb_cache = TypeGraph.RouteFallback(DomainLevel.CPLX, c32, fb_cache)
+		r32_back, fb_cache = AlgebraicWrapper._dispatch_fallback_(c32, fb_cache)
 		self.assertEqual(r32_back.domain, DomainLevel.RAT)
 		self.assertEqual(r32_back.num, 3)
 		self.assertEqual(r32_back.den, 2)
@@ -125,7 +125,9 @@ class TestTypeGraph(unittest.TestCase):
 
 	def test_composite_promotion_and_topological_rerouting(self):
 		"""Validates RoutePromote dynamic rerouting via BaseList chain."""
+		from algebra.WrapperFlags import WrapperFlags
 		i7 = TypeFactory.create(DomainLevel.INT, 7)
+		i7.flags &= ~WrapperFlags.UNFALLBACK
 		# Target is FRAC, but cache.bases points to POLY over INT['x']
 		base_chain = BaseList(DomainLevel.POLY, DomainLevel.INT, ["x"], None)
 		cache = special_cache(base_chain)

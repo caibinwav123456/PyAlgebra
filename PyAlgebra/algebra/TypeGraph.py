@@ -3,7 +3,7 @@
 # =========================================================
 from typing import Callable, Optional, List, Tuple
 from .AlgebraError import AlgebraError
-from .Utility import verify, WarningLevel, TRACE_LOG, DebugLevel, DEBUG_LEVEL
+from .Utility import verify, WarningLevel, TRACE_LOG, DebugLevel, RuntimeConfig
 from .DomainLevel import DomainLevel, MAX_DOMAIN_LEVEL
 from .AlgebraicWrapper import AlgebraicWrapper
 from .WrapperFlags import WrapperFlags
@@ -91,13 +91,13 @@ class TypeGraph:
 	def get_promote_route(cls, src: DomainLevel, dst: DomainLevel) -> Optional[PromoteFunc]:
 		"""Executes an O(1) memory fetch to retrieve the exact promotion functor."""
 		verify(cls._initialized, AlgebraError.TYPE_GRAPH_ROUTE_FAILED)
-		return cls._promote_matrix[src.value][dst.value]
+		return cls._promote_matrix[src][dst]
 
 	@classmethod
 	def get_fallback_route(cls, src: DomainLevel) -> Optional[FallbackFunc]:
 		"""Executes an O(1) memory fetch to retrieve the exact fallback functor."""
 		verify(cls._initialized, AlgebraError.TYPE_GRAPH_ROUTE_FAILED)
-		return cls._fallback_matrix[src.value]
+		return cls._fallback_matrix[src]
 
 	@classmethod
 	def RoutePromote(cls, src_d: DomainLevel, target_d: DomainLevel, node: AlgebraicWrapper, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
@@ -106,14 +106,8 @@ class TypeGraph:
 		Why: Intercepts composite topological caches to dynamically reroute the target domain 
 		based on the nested BaseList hierarchy, ensuring multi-variable alignment.
 		"""
-		if cache is None:
-			return cls.get_promote_route(src_d, target_d)(node, target_d, cache)
-		elif cache.bases is not None:
-			# Topological Rerouting: Overrides the target domain with the nested base domain
-			return cls.get_promote_route(src_d, cache.bases.domain)(node, target_d, cache)
-		else:
-			cache.ok = True
-			return node, cache
+		# Topological Rerouting: Overrides the target domain with the nested base domain
+		return cls.get_promote_route(src_d, cache.bases.domain if cache is not None and cache.bases is not None else target_d)(node, target_d, cache)
 
 	@classmethod
 	def RouteFallback(cls, src_d: DomainLevel, node: AlgebraicWrapper, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
@@ -178,7 +172,6 @@ def bootstrap_type_graph():
 		return TypeFactory.create(DomainLevel.CPLX, re, im), cache
 
 	def rat_to_int(node: AlgebraicWrapper, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
-		node.normalize()
 		if node.den == 1:
 			return TypeFactory.create(DomainLevel.INT, node.num), cache
 		if cache is not None:
@@ -187,11 +180,10 @@ def bootstrap_type_graph():
 
 	# --- 3. Extract CPLX Routes ---
 	def cplx_to_rat(node: AlgebraicWrapper, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
-		node.normalize()
-		if cache is not None:
-			cache.ok = True
 		if not node.im:
 			return node.re.wrappernode, cache
+		if cache is not None:
+			cache.ok = True
 		return node, cache
 
 	# Registering Base Edges
@@ -230,7 +222,7 @@ def bootstrap_type_graph():
 		return node.coeff_list[0][0]
 
 	def frac_fallback_bias_phase0(node: AlgebraicWrapper, cache: special_cache):
-		return node.is_one()
+		return node.den.is_one()
 
 	def frac_fallback_bias_phase1(node: AlgebraicWrapper, cache: special_cache):
 		item = node.den
@@ -277,7 +269,6 @@ def bootstrap_type_graph():
 		_meta = metadata
 
 		def fallback(node: AlgebraicWrapper, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
-			node.normalize()
 			if _meta[0](node, cache):
 				item = _meta[1](node, cache)
 				verify(node.base_d == item.domain, AlgebraError.BAD_DEMOTION, node, cache)
@@ -294,12 +285,12 @@ def bootstrap_type_graph():
 				cache.bases = cur_base
 
 				cache.ok = True
-				if DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
-					VerifyAlgebraTree(node, cur_base)
+				if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
+					VerifyAlgebraTree(item.wrappernode, cur_base)
 				return item.wrappernode, cache
 
 			cache.ok = True
-			if DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
+			if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
 				VerifyAlgebraTree(node, cache.bases)
 			return node, cache
 

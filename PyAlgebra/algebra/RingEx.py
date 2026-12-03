@@ -3,7 +3,7 @@
 # =========================================================
 from __future__ import annotations
 from .AlgebraError import AlgebraError
-from .Utility import verify, DEBUG_LEVEL, DebugLevel
+from .Utility import verify, RuntimeConfig, DebugLevel
 from .RingType import EuclideanTrait, DivisionTrait
 from .Ring import Ring, RingCheckFlags
 from .DomainLevel import DomainLevel, get_trait_with_domain
@@ -31,10 +31,21 @@ class EuclideanRing(Ring, EuclideanTrait):
 		overhead and prevent redundant AST traversals.
 		"""
 		# Explicitly requests trait promotion to align operands within a valid Euclidean domain
+		verify(bool(other), AlgebraError.DIVIDE_BY_ZERO, self, other)
+		if self is other:
+			verify(self.domain == other.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self, other)
+			verify(self.trait_flags == other.trait_flags, AlgebraError.TRAIT_NOT_ALIGNED, self, other)
+			verify(self._specified_check_(other), AlgebraError.TRAIT_NOT_ALIGNED, self, other)
+			if not (self.trait_flags & TraitFlags.COMPOSITE):
+				verify(self.wrappernode.domain <= self.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self)
+			if not (other.trait_flags & TraitFlags.COMPOSITE):
+				verify(other.wrappernode.domain <= other.domain, AlgebraError.DOMAIN_NOT_ALIGNED, other)
+			return self.one(), self.zero()
 		r1_pro, r2_pro, cache = Ring._check_and_promote_(self, other, RingCheckFlags.PROMOTE_WITH_TRAIT)
-		verify(bool(r2_pro), AlgebraError.DIVIDE_BY_ZERO, self, other)
 		if not r1_pro:
 			return self, self
+		elif other.is_one():
+			return self, self.zero()
 		quotient, reminder = r1_pro.__divmod__(r2_pro)
 		quotient, qcache = AlgebraicWrapper._dispatch_fallback_(quotient, self._init_cache_())
 		reminder, rcache = AlgebraicWrapper._dispatch_fallback_(reminder, self._init_cache_())
@@ -74,9 +85,18 @@ class DivisionRing(Ring, DivisionTrait):
 		ring or field before executing the kernel operation.
 		"""
 		# Explicitly requests trait promotion to align operands within a valid division ring or field
+		verify(bool(other), AlgebraError.DIVIDE_BY_ZERO, self, other)
+		if self is other:
+			verify(self.domain == other.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self, other)
+			verify(self.trait_flags == other.trait_flags, AlgebraError.TRAIT_NOT_ALIGNED, self, other)
+			verify(self._specified_check_(other), AlgebraError.TRAIT_NOT_ALIGNED, self, other)
+			if not (self.trait_flags & TraitFlags.COMPOSITE):
+				verify(self.wrappernode.domain <= self.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self)
+			if not (other.trait_flags & TraitFlags.COMPOSITE):
+				verify(other.wrappernode.domain <= other.domain, AlgebraError.DOMAIN_NOT_ALIGNED, other)
+			return self.one()
 		r1_pro, r2_pro, cache = Ring._check_and_promote_(self, other, RingCheckFlags.PROMOTE_WITH_TRAIT)
-		verify(bool(r2_pro), AlgebraError.DIVIDE_BY_ZERO, self, other)
-		if not r1_pro:
+		if not r1_pro or other.is_one():
 			return self
 		res = r1_pro / r2_pro
 		res, rescache = AlgebraicWrapper._dispatch_fallback_(res, self._init_cache_())
@@ -147,24 +167,24 @@ class CompRing(Ring):
 		by verifying the structural isomorphism of both operands' BaseLists.
 		"""
 		if self.bases is None and other.bases is None:
-			return self._init_cache_(), self._init_cache_(), self._init_comcache_for_unary_op_(), self.domain
+			return special_cache(None, True), special_cache(None, True), self._init_comcache_for_unary_op_(), self.domain
 
 		head1 = BaseList(self.domain, self.base_d, [], self.bases)
 		head2 = BaseList(other.domain, other.base_d, [], other.bases)
 		llist, rlist = BaseList.zip(head1, head2, self.trait_flags & (TraitFlags.EUCLIDEAN | TraitFlags.DIVISION) if chkflags & RingCheckFlags.PROMOTE_WITH_TRAIT else 0)
 		verify(llist is not None and rlist is not None and llist == rlist, AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
 
-		if DEBUG_LEVEL >= DebugLevel.DEBUG_REPORT:
+		if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_REPORT:
 			if llist.next is not None and rlist.next is not None:
 				verify(llist.next == rlist.next, AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
 				verify((chkflags & RingCheckFlags.PROMOTE_WITH_TRAIT) and (self.trait_flags & (TraitFlags.EUCLIDEAN | TraitFlags.DIVISION)), \
 					AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
 
-		if DEBUG_LEVEL >= DebugLevel.DEBUG_VERBOSE:
+		if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_VERBOSE:
 			if llist.next is not None:
-				verify(BaseList.equal_list(head1, head2, end=llist.next), AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
+				verify(BaseList.equal_list(head1, head2, end=llist), AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
 			if rlist.next is not None:
-				verify(BaseList.equal_list(head2, head1, end=rlist.next), AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
+				verify(BaseList.equal_list(head2, head1, end=rlist), AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
 
 		lcache = special_cache(llist, llist.next is None)
 		rcache = special_cache(rlist, rlist.next is None)
@@ -184,7 +204,7 @@ class CompRing(Ring):
 			if llist.next is not None or rlist.next is not None:
 				comcache.status_flags |= SpecialCacheStatus.ALGEBRA_OBJ_NOT_STRICTLY_ALIGNED
 
-		return lcache, rcache, comcache, self.domain
+		return lcache, rcache, comcache, llist.domain
 
 	def _transfer_domain_level_(self, d: DomainLevel) -> Ring:
 		"""

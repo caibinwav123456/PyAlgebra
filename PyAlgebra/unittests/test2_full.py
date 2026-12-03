@@ -17,14 +17,9 @@ from algebra.Utility import DebugLevel, SetDebugLevel
 
 class TestReductionStress(unittest.TestCase):
 	"""Stress suite validating algebraic invariants in Reduction.py."""
-	_debug_latched = False
 
 	def setUp(self):
 		"""Prepare base ring scalars for INT and RAT."""
-		if not TestReductionStress._debug_latched:
-			TestReductionStress._debug_latched = True
-			breakpoint()
-		SetDebugLevel(DebugLevel.DEBUG_FULL)
 		self.int_zero = wrap_up_with_container(TypeFactory.create(DomainLevel.INT, 0), DomainLevel.INT, do_fallback=True)
 		self.int_one = wrap_up_with_container(TypeFactory.create(DomainLevel.INT, 1), DomainLevel.INT, do_fallback=True)
 		self.int_two = wrap_up_with_container(TypeFactory.create(DomainLevel.INT, 2), DomainLevel.INT, do_fallback=True)
@@ -68,8 +63,8 @@ class TestReductionStress(unittest.TestCase):
 			[self.int_two, ()]
 		]
 		terms2 = [
-			[wrap_up_with_container(TypeFactory.create(DomainLevel.INT, 10), DomainLevel.INT), (2,)],
-			[wrap_up_with_container(TypeFactory.create(DomainLevel.INT, 11), DomainLevel.INT), (1,)],
+			[wrap_up_with_container(TypeFactory.create(DomainLevel.INT, 10), DomainLevel.INT, do_fallback=True), (2,)],
+			[wrap_up_with_container(TypeFactory.create(DomainLevel.INT, 11), DomainLevel.INT, do_fallback=True), (1,)],
 			[self.int_three, ()]
 		]
 
@@ -162,6 +157,4 @@ class TestReductionStress(unittest.TestCase):
 
 
 if __name__ == "__main__":
-	breakpoint()
-	SetDebugLevel(DebugLevel.DEBUG_FULL)
 	unittest.main()

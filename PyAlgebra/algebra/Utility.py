@@ -11,7 +11,9 @@ class DebugLevel(IntEnum):
 	DEBUG_VERBOSE = auto()
 	DEBUG_FULL    = auto()
 
-DEBUG_LEVEL = DebugLevel.DEBUG_REPORT
+class RuntimeConfig:
+	DEBUG_LEVEL = DebugLevel.DEBUG_REPORT
+	DEBUG_CRITICAL = False
 
 class WarningLevel(IntEnum):
 	INFO    = 0
@@ -26,13 +28,13 @@ TRACE_STRINGS = [
 	"Fatal"
 ]
 
-def SetDebugLevel(level: DebugLevel):
-	global DEBUG_LEVEL
-	DEBUG_LEVEL = level
+def SetDebugLevel(level: DebugLevel, critical: bool = False):
+	RuntimeConfig.DEBUG_LEVEL = level
+	RuntimeConfig.DEBUG_CRITICAL = critical
 
 def TRACE_LOG(level: WarningLevel, msg: str):
 	"""Injects diagnostic telemetry into the execution pipeline without halting the thread."""
-	if DEBUG_LEVEL >= DebugLevel.DEBUG_REPORT:
+	if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_REPORT:
 		frame_info = inspect.stack()[1]
 		file_name = frame_info.filename # __FILE__
 		line_number = frame_info.lineno # __LINE__
@@ -103,6 +105,11 @@ if __name__ == "__main__":
 	print(f"DEBUG_REPORT: {DebugLevel.DEBUG_REPORT.value}")
 	print(f"DEBUG_VERBOSE: {DebugLevel.DEBUG_VERBOSE.value}")
 	print(f"DEBUG_FULL: {DebugLevel.DEBUG_FULL.value}")
+	print("Displaying WarningLevel Enums...")
+	print(f"INFO: {WarningLevel.INFO.value}")
+	print(f"WARNING: {WarningLevel.WARNING.value}")
+	print(f"ALERT: {WarningLevel.ALERT.value}")
+	print(f"FATAL: {WarningLevel.FATAL.value}")
 	print("Doing verify test...")
 	try:
 		verify(0, -3, Exception())

@@ -30,4 +30,4 @@ def lcm(r1, r2):
 	Computes the Least Common Multiplier (LCM) using function mcd defined above.
 	"""
 	cm = mcd(r1, r2)
-	return r1 * r2 // cm
+	return r1 * r2 // cm if cm else r1
