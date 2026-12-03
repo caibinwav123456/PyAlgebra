@@ -5,12 +5,13 @@
 from __future__ import annotations
 from typing import Tuple, Callable
 from .AlgebraError import AlgebraError
-from .Utility import verify, DebugLevel, DEBUG_LEVEL
+from .Utility import verify, DebugLevel, RuntimeConfig
 from .PolyMath import PolyMath, VarMgr
 from .Ring import Ring
 from .AlgebraicWrapper import AlgebraicWrapper
 from .DomainLevel import *
 from .TraitFlags import TraitFlags
+from .WrapperFlags import WrapperFlags
 from .MCD import mcd
 from .TypeFactory import TypeFactory
 from .RingUtils import wrap_up_with_container
@@ -48,14 +49,14 @@ class Reduction:
 			base_ring = r.coeff_list[0][0]
 			self.poly = r
 			self.target = target
-			self._zero = TypeFactory.create(DomainLevel.POLY, base_ring.domain, [[base_ring.zero(),()]], []) if _zero is None else _zero
-			self._one = TypeFactory.create(DomainLevel.POLY, base_ring.domain, [[base_ring.one(),()]], []) if _one is None else _one
+			self._zero = TypeFactory.create(DomainLevel.POLY, base_ring.domain, [[base_ring.zero(),()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP) if _zero is None else _zero
+			self._one = TypeFactory.create(DomainLevel.POLY, base_ring.domain, [[base_ring.one(),()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP) if _one is None else _one
 			self.acc = self._one
 			self.cacc = self._zero
 			self.ok = ok
 			self.anchor = False
 
-		def __divmod__(self, other: Reductor) -> Tuple[Reductor, Reductor]:
+		def __divmod__(self, other: Reduction.Reductor) -> Tuple[Reduction.Reductor, Reduction.Reductor]:
 			verify(self.target == other.target, AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, self.target, other.target)
 			verify(len(self.poly.coeff_list) > 0 and len(other.poly.coeff_list) > 0, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED, self, other)
 			other.ok = (len(other.poly.coeff_list) == 1 and not other.poly.coeff_list[0][1])
@@ -86,14 +87,14 @@ class Reduction:
 				self.cacc -= other.acc*q
 				self.anchor = True
 				other.anchor = False
-			return Reductor(q, self.target, self._zero, self._one, self.ok), self
+			return Reduction.Reductor(q, self.target, self._zero, self._one, self.ok), self
 
-		def __floordiv__(self, other: Reductor) -> Reductor:
+		def __floordiv__(self, other: Reduction.Reductor) -> Reduction.Reductor:
 			"""Extracts the quotient by explicitly invoking the core __divmod__ contract."""
 			quotient, _ = self.__divmod__(other)
 			return quotient
 
-		def __mod__(self, other: Reductor) -> Reductor:
+		def __mod__(self, other: Reduction.Reductor) -> Reduction.Reductor:
 			"""Extracts the remainder by explicitly invoking the core __divmod__ contract."""
 			_, remainder = self.__divmod__(other)
 			return remainder
@@ -109,7 +110,7 @@ class Reduction:
 			self.ok = ok
 			self.anchor = False
 
-		def __divmod__(self, other: IntReductor) -> Tuple[IntReductor, IntReductor]:
+		def __divmod__(self, other: Reduction.IntReductor) -> Tuple[Reduction.IntReductor, Reduction.IntReductor]:
 			verify(self.target == other.target, AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, self.target, other.target)
 			other.ok = (other.n == 0 or abs(other.n) == 1)
 			self.ok = other.ok
@@ -131,14 +132,14 @@ class Reduction:
 				self.cacc -= other.acc*q
 				self.anchor = True
 				other.anchor = False
-			return IntReductor(q, self.target, self.ok), self
+			return Reduction.IntReductor(q, self.target, self.ok), self
 
-		def __floordiv__(self, other: IntReductor) -> IntReductor:
+		def __floordiv__(self, other: Reduction.IntReductor) -> Reduction.IntReductor:
 			"""Extracts the quotient by explicitly invoking the core __divmod__ contract."""
 			quotient, _ = self.__divmod__(other)
 			return quotient
 
-		def __mod__(self, other: IntReductor) -> IntReductor:
+		def __mod__(self, other: Reduction.IntReductor) -> Reduction.IntReductor:
 			"""Extracts the remainder by explicitly invoking the core __divmod__ contract."""
 			_, remainder = self.__divmod__(other)
 			return remainder
@@ -163,6 +164,30 @@ class Reduction:
 				result.lcm = q
 
 	@staticmethod
+	def _handle_zero_mcd_result_(r1, r2, result: reduce_result) -> bool:
+		if result.flags & ReductionType.CALC_BEZUR_COEFF:
+			return False
+		if r1 and r2:
+			return False
+		is_int = type(r1) is int
+		verify((not is_int or type(r2) is int) and (is_int or type(r2) is not int), AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, r1, r2)
+		r1_is_zero, r2_is_zero = not bool(r1), not bool(r2)
+		result.mcd = r1 if r2_is_zero else r2
+		if result.flags & ReductionType.CALC_LCM:
+			result.lcm = r1 if r1_is_zero else r2 # = 0
+		if ((result.flags & ReductionType.CALC_L_REM) and not r1_is_zero) or ((result.flags & ReductionType.CALC_R_REM) and not r2_is_zero):
+			if is_int:
+				_one = 1
+			else:
+				base_ring = r1.coeff_list[0][0]
+				_one = TypeFactory.create(DomainLevel.POLY, base_ring.domain, [[base_ring.one(),()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP)
+		if result.flags & ReductionType.CALC_L_REM:
+			result.l_remfactor_coeff = r1 if r1_is_zero else _one
+		if result.flags & ReductionType.CALC_R_REM:
+			result.r_remfactor_coeff = r2 if r2_is_zero else _one
+		return True
+
+	@staticmethod
 	def _handle_post_reduction_(target: ReductionTarget, b1, b2, r1, r2, m, result: reduce_result, gen_bezur_coeff: Callable):
 		if target == ReductionTarget.UNIT_REMAINDER:
 			verify((b1.anchor or b2.anchor) and not (b1.anchor and b2.anchor), AlgebraError.BAD_REDUCTION, b1, b2)
@@ -175,10 +200,12 @@ class Reduction:
 
 	@staticmethod
 	def ExecutePolyReduction(r1: AlgebraicWrapper, r2: AlgebraicWrapper, result: reduce_result):
+		if Reduction._handle_zero_mcd_result_(r1, r2, result):
+			return
 		verify(r1.domain == DomainLevel.POLY and r2.domain == DomainLevel.POLY, AlgebraError.DOMAIN_NOT_ALIGNED, r1, r2)
 		target = ReductionTarget.UNIT_REMAINDER if result.flags & ReductionType.CALC_BEZUR_COEFF else ReductionTarget.ZERO_REMAINDER
-		b1 = Reductor(r1, target)
-		b2 = Reductor(r2, target, b1._zero, b1._one)
+		b1 = Reduction.Reductor(r1, target)
+		b2 = Reduction.Reductor(r2, target, b1._zero, b1._one)
 		m = mcd(b1, b2).poly
 		def gen_bezur_coeff(anchor, acc1, acc2):
 			anchor_constant = (len(anchor.poly.coeff_list) == 1 and not anchor.poly.coeff_list[0][1])
@@ -191,10 +218,12 @@ class Reduction:
 
 	@staticmethod
 	def ExecuteIntReduction(n1: int, n2: int, result: reduce_result):
+		if Reduction._handle_zero_mcd_result_(n1, n2, result):
+			return
 		verify(type(n1) is int and type(n2) is int, AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, n1, n2)
 		target = ReductionTarget.UNIT_REMAINDER if result.flags & ReductionType.CALC_BEZUR_COEFF else ReductionTarget.ZERO_REMAINDER
-		b1 = IntReductor(n1, target)
-		b2 = IntReductor(n2, target)
+		b1 = Reduction.IntReductor(n1, target)
+		b2 = Reduction.IntReductor(n2, target)
 		m = mcd(b1, b2).n
 		def gen_bezur_coeff(anchor, acc1, acc2):
 			verify(abs(anchor.n) == 1, AlgebraError.BAD_REDUCTION, anchor.n)
@@ -220,6 +249,8 @@ class Reduction:
 					interface.cb_den_comb = default_merge_den_func
 
 			num_den = item._get_num_den_()
+			if num_den is None:
+				continue
 
 			if not num_stopped:
 				if merge_num is None:
@@ -255,6 +286,7 @@ class Reduction:
 
 	@staticmethod
 	def PolyReduceSingleVar(r1: AlgebraicWrapper, r2:AlgebraicWrapper, result: reduce_result, is_down_multi_var: bool = False):
+		verify(not (result.flags & ReductionType.CALC_BEZUR_COEFF), AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, r1, r2)
 		verify(r1.domain == DomainLevel.POLY and r2.domain == DomainLevel.POLY, AlgebraError.DOMAIN_NOT_ALIGNED, r1, r2)
 		verify(r1.base_d == r2.base_d, AlgebraError.DOMAIN_NOT_ALIGNED, r1, r2)
 		verify(r1.trait_flags == r2.trait_flags and (r1.trait_flags & TraitFlags.COMPOSITE), AlgebraError.TRAIT_NOT_ALIGNED, r1, r2)
@@ -262,6 +294,9 @@ class Reduction:
 
 		base_d = r1.base_d
 		verify(get_trait_with_domain(base_d, TraitFlags.DIVISION), AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, base_d)
+
+		if Reduction._handle_zero_mcd_result_(r1, r2, result):
+			return
 
 		def _default_merge_coeff_(a, b):
 			m = mcd(a, b)
@@ -280,7 +315,7 @@ class Reduction:
 			return res.lcm
 
 		comm_factor, [rr1, rr2] = Reduction._reduce_poly_coeffs_([r1, r2], _default_merge_coeff_, _default_merge_coeff_)
-		comm_factor = TypeFactory.create(DomainLevel.POLY, base_d, [[comm_factor, ()]], []) if comm_factor is not None else None
+		comm_factor = TypeFactory.create(DomainLevel.POLY, base_d, [[comm_factor, ()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP) if comm_factor is not None else None
 
 		res = reduce_result(ReductionType.CALC_MCD)
 		Reduction.ExecutePolyReduction(rr1, rr2, res)
@@ -296,17 +331,21 @@ class Reduction:
 		else:
 			comm_final = comm_factor
 		if comm_final is None:
-			comm_final = TypeFactory.create(DomainLevel.POLY, base_d, [[prime_factor.coeff_list[0][0].one(),()]], [])
+			comm_final = TypeFactory.create(DomainLevel.POLY, base_d, [[prime_factor.coeff_list[0][0].one(),()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP)
 		del comm_factor, prime_factor
 
 		Reduction._handle_mcd_result_(r1, r2, comm_final, result)
 
 	@staticmethod
 	def PolyReduceMultiVar(r1: AlgebraicWrapper, r2:AlgebraicWrapper, result: reduce_result):
+		verify(not (result.flags & ReductionType.CALC_BEZUR_COEFF), AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, r1, r2)
 		verify(r1.domain == DomainLevel.POLY and r2.domain == DomainLevel.POLY, AlgebraError.DOMAIN_NOT_ALIGNED, r1, r2)
 		verify(r1.base_d == r2.base_d, AlgebraError.DOMAIN_NOT_ALIGNED, r1, r2)
 		verify(r1.trait_flags == r2.trait_flags and (r1.trait_flags & TraitFlags.COMPOSITE), AlgebraError.TRAIT_NOT_ALIGNED, r1, r2)
 		base_d = r1.base_d
+
+		if Reduction._handle_zero_mcd_result_(r1, r2, result):
+			return
 
 		if len(r1.var_map) <= 1 and len(r2.var_map) <= 1:
 			if not r1.var_map or not r2.var_map or r1.var_map[0] == r2.var_map[0]:
@@ -323,8 +362,7 @@ class Reduction:
 					Reduction.PolyReduceSingleVar(poly1, poly2, res)
 					m = res.mcd
 
-					denlist = [c.wrappernode for c, _ in m.coeff_list if c.wrappernode.domain!=DomainLevel.INT]
-					verify(not bool(denlist), AlgebraError.BAD_REDUCTION, denlist)
+					verify(not any(c.wrappernode.domain>DomainLevel.INT for c, _ in m.coeff_list), AlgebraError.BAD_REDUCTION, m)
 					comlist = [[wrap_up_with_container(c.wrappernode, DomainLevel.INT), p] for c, p in m.coeff_list]
 					com_r = TypeFactory.create(DomainLevel.POLY, base_d, comlist, m.var_map)
 					Reduction._handle_mcd_result_(r1, r2, com_r, result)
@@ -339,17 +377,17 @@ class Reduction:
 
 			comm_factor, [rr1, rr2] = Reduction._reduce_poly_coeffs_([r1, r2], _default_merge_coeff_, _default_merge_coeff_)
 			if comm_factor is None:
-				comm_final = TypeFactory.create(DomainLevel.POLY, base_d, [[r1.coeff_list[0][0].one(),()]], [])
+				comm_final = TypeFactory.create(DomainLevel.POLY, base_d, [[r1.coeff_list[0][0].one(), ()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP)
 			else:
-				comm_final = TypeFactory.create(DomainLevel.POLY, base_d, [[comm_factor, ()]], [])
+				comm_final = TypeFactory.create(DomainLevel.POLY, base_d, [[comm_factor, ()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP)
 
 			Reduction._handle_mcd_result_(r1, r2, comm_final, result)
 			return
 
 		def _insert_item_(imap, r, p, index):
 			if p:
-				new_pow = tuple(p[0:index] + p[index+1:])
-				item = [p[index], [r, new_pow if any(i>0 for i in new_pow) else ()]]
+				new_pow = tuple(p[0:index] + p[index+1:]) if p else ()
+				item = [p[index], [r, new_pow if any(new_pow) else ()]]
 			else:
 				item = [0, [r, ()]]
 			if item[0] not in imap.keys():
@@ -375,17 +413,17 @@ class Reduction:
 			coeff1.append([p, PolyMath.SortPolynomialTerms(co_map1[p], None, 0, False)])
 		for p in power2:
 			coeff2.append([p, PolyMath.SortPolynomialTerms(co_map2[p], None, 0, False)])
-		del power1, power2
+		del power1, power2, co_map1, co_map2
 
 		main_c1, main_c2 = [], []
 		for pp, coeffs in coeff1:
 			poly_node = TypeFactory.create(DomainLevel.POLY, base_d, coeffs, varmap1_left)
-			poly_r = wrap_up_with_container(poly_node, DomainLevel.FRAC, base_d=DomainLevel.POLY, bases=BaseList(DomainLevel.POLY, base_d))
+			poly_r = wrap_up_with_container(poly_node, DomainLevel.FRAC, base_d=DomainLevel.POLY, bases=BaseList(DomainLevel.POLY, base_d), do_fallback=True)
 			main_c1.append([poly_r, (pp,) if pp>0 else ()])
 		poly_r1 = TypeFactory.create(DomainLevel.POLY, DomainLevel.FRAC, main_c1, [comm_var])
 		for pp, coeffs in coeff2:
 			poly_node = TypeFactory.create(DomainLevel.POLY, base_d, coeffs, varmap2_left)
-			poly_r = wrap_up_with_container(poly_node, DomainLevel.FRAC, base_d=DomainLevel.POLY, bases=BaseList(DomainLevel.POLY, base_d))
+			poly_r = wrap_up_with_container(poly_node, DomainLevel.FRAC, base_d=DomainLevel.POLY, bases=BaseList(DomainLevel.POLY, base_d), do_fallback=True)
 			main_c2.append([poly_r, (pp,) if pp>0 else ()])
 		poly_r2 = TypeFactory.create(DomainLevel.POLY, DomainLevel.FRAC, main_c2, [comm_var])
 		del main_c1, main_c2, coeff1, coeff2
@@ -396,7 +434,7 @@ class Reduction:
 		del poly_r1, poly_r2
 
 		verify(not bool(m.var_map) or (len(m.var_map) == 1 and m.var_map[0] == comm_var), AlgebraError.BAD_REDUCTION, m.var_map)
-		if DEBUG_LEVEL >= DebugLevel.DEBUG_REPORT:
+		if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_REPORT:
 			for c, _ in m.coeff_list:
 				bases = c.bases
 				verify(bases is not None and bases.domain == DomainLevel.POLY and bases.base_d == base_d, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED, c)

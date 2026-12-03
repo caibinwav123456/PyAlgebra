@@ -17,14 +17,9 @@ from algebra.Utility import DebugLevel, SetDebugLevel
 
 class TestReductionVerified(unittest.TestCase):
 	"""Rigorous tests confirming mathematical stability of Reduction.py."""
-	_debug_latched = False
 
 	def setUp(self):
 		"""Prepare base ring scalars."""
-		if not TestReductionVerified._debug_latched:
-			TestReductionVerified._debug_latched = True
-			breakpoint()
-		SetDebugLevel(DebugLevel.DEBUG_FULL)
 		self.int_zero = wrap_up_with_container(TypeFactory.create(DomainLevel.INT, 0), DomainLevel.INT, do_fallback=True)
 		self.int_one = wrap_up_with_container(TypeFactory.create(DomainLevel.INT, 1), DomainLevel.INT, do_fallback=True)
 		self.int_two = wrap_up_with_container(TypeFactory.create(DomainLevel.INT, 2), DomainLevel.INT, do_fallback=True)
@@ -74,8 +69,8 @@ class TestReductionVerified(unittest.TestCase):
 		Reduction.PolyReduceMultiVar(p_zero1.promote_to_top_level(), p_zero2.promote_to_top_level(), res)
 
 		gcd = res.mcd
-		# Must resolve to a unit constant (1) to safeguard fraction normalization
-		self.assertTrue(gcd.is_unit(), "gcd(0, 0) must resolve to unit to protect fractions.")
+		# Strictly assert algebraic axiom: gcd(0, 0) == 0
+		self.assertTrue(not bool(gcd), "gcd(0, 0) must resolve to zero according to math axioms.")
 
 	# =========================================================================
 	# 2. VARIABLE ELIMINATION & TUPLE TENSOR REGRESSION
@@ -181,6 +176,4 @@ class TestReductionVerified(unittest.TestCase):
 
 
 if __name__ == "__main__":
-	breakpoint()
-	SetDebugLevel(DebugLevel.DEBUG_FULL)
 	unittest.main()

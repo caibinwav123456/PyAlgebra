@@ -3,7 +3,7 @@
 # =========================================================
 from __future__ import annotations
 from .AlgebraError import AlgebraError
-from .Utility import verify, WarningLevel, TRACE_LOG
+from .Utility import verify, WarningLevel, TRACE_LOG, RuntimeConfig, DebugLevel
 from .AlgebraicWrapper import AlgebraicWrapper
 from .WrapperEx import DivisionCompWrapper
 from .RingType import div_struct, div_num_den
@@ -71,12 +71,12 @@ class PolyFracType(DivisionCompWrapper):
 		self.reduce_pairs = reduce_pairs
 		self.flags |= (WrapperFlags.UNNORMALIZED | WrapperFlags.UNFALLBACK | WrapperFlags.UNALIGNED_FOR_VARMAP)
 		self.normalize() # this creates uniformed var_map for PolyFracType
-		if DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
+		if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
 			VerifyAlgebraTree(self)
 
 	def __repr__(self) -> str:
 		"""Returns the canonical string formatting of the R(x)."""
-		return f"~F({self.num.__repr__()}, {self.den.__repr__()})"
+		return f"~F({self.num!r}, {self.den!r})"
 
 	def __iter__(self):
 		"""Yields internal numerator and denominator sub-nodes for DAG traversal."""
@@ -89,17 +89,29 @@ class PolyFracType(DivisionCompWrapper):
 
 	def __add__(self, other: PolyFracType) -> PolyFracType:
 		"""Implements component-wise addition over the R(x)."""
+		if not self:
+			return other
+		elif not other:
+			return self
 		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num*other.den+self.den*other.num], [self.den, other.den], [[0,0], [0,1]]))
 
 	def __sub__(self, other: PolyFracType) -> PolyFracType:
 		"""Implements component-wise subtraction over the R(x)."""
-		if self is other:
-			return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num.zero()], [self.num.one()], []))
+		if not other:
+			return self
+		elif not self:
+			return -other
+		elif self is other:
+			return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num.zero()], [self.den.one()], []))
 		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num*other.den-self.den*other.num], [self.den, other.den], [[0,0], [0,1]]))
 
 	def __mul__(self, other: PolyFracType) -> PolyFracType:
 		"""Implements stream multiplication over the R(x)."""
-		if self.is_one():
+		if not self:
+			return self
+		elif not other:
+			return other
+		elif self.is_one():
 			return other
 		elif other.is_one():
 			return self
@@ -120,8 +132,10 @@ class PolyFracType(DivisionCompWrapper):
 		Executes R(x) division as multiplying the inversed divisor.
 		Standardizing projections using the field norm.
 		"""
-		if self is other:
-			return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num.one()], [self.num.one()], []))
+		if not self:
+			return self
+		elif self is other:
+			return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num.one()], [self.den.one()], []))
 		elif other.is_one():
 			return self
 		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num, other.den], [self.den, other.num], [[0,1], [1,0]]))
@@ -148,12 +162,14 @@ class PolyFracType(DivisionCompWrapper):
 		def comb_part(part1, part2):
 			res = reduce_result(ReductionType.CALC_MCD)
 			Reduction.PolyReduceMultiVar(part1, part2, res)
-			return res.mcd if res.mcd.is_unit() else None
+			return res.mcd if not res.mcd.is_unit() else None
 		def create_polyfrac_type(num, den):
 			from .RingUtils import wrap_up_with_container
-			verify(num.domain == den.domain, AlgebraError.DOMAIN_NOT_ALIGNED, num, den)
+			verify(num.domain == DomainLevel.POLY and den.domain == DomainLevel.POLY and num.base_d == den.base_d, AlgebraError.DOMAIN_NOT_ALIGNED, num, den)
+			num = wrap_up_with_container(num, DomainLevel.POLY, do_fallback=True)
+			den = wrap_up_with_container(den, DomainLevel.POLY, do_fallback=True)
 			return wrap_up_with_container(PolyFracType(num.domain, num, den), DomainLevel.FRAC, do_fallback=True)
-		part_one = self.num.one()
+		part_one = TypeFactory.create(DomainLevel.POLY, self.num.base_d, [[self.num.promote_to_top_level().coeff_list[0][0].one(), ()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP)
 		return div_struct(create_polyfrac_type, comb_part, comb_part, part_one, part_one)
 
 	def _get_num_den_(self) -> div_num_den:
@@ -161,7 +177,7 @@ class PolyFracType(DivisionCompWrapper):
 		Get the inner algebraic fractional structure of this ring type,
 		includes numerator and denominator
 		"""
-		return div_num_den(self.num, self.den)
+		return div_num_den(self.num.promote_to_top_level(), self.den.promote_to_top_level())
 
 	def fake_create_var_map(self):
 		"""Aligns the variable mapping topology between numerator and denominator."""
@@ -181,25 +197,39 @@ class PolyFracType(DivisionCompWrapper):
 			self.den *= multiplier
 
 	def normalize(self) -> None:
+		from .RingUtils import wrap_up_with_container
 		def _reduce_pair_(r1: CompRing, r2: CompRing) -> List[CompRing]:
-			if r2.is_unit() or r1.is_unit():
+			if r1 is r2:
+				return r1.one(), r2.one()
+			elif r2.is_unit() or r1.is_unit():
 				return r1, r2
 			res = reduce_result(ReductionType.CALC_L_REM | ReductionType.CALC_R_REM)
-			Reduction.PolyReduceMultiVar(r1, r2, res)
-			return res.l_remfactor_coeff, res.r_remfactor_coeff
+			Reduction.PolyReduceMultiVar(r1.promote_to_top_level(), r2.promote_to_top_level(), res)
+			return wrap_up_with_container(res.l_remfactor_coeff, DomainLevel.POLY, do_fallback=True), wrap_up_with_container(res.r_remfactor_coeff, DomainLevel.POLY, do_fallback=True)
 		if self.flags & WrapperFlags.UNNORMALIZED:
+			num_is_zero = False
 			if self.reduce_pairs is None:
-				self.num, self.den = _reduce_pair_(self.num, self.den)
+				if not self.num:
+					num_is_zero = True
+					self.den = self.den.one()
+				else:
+					self.num, self.den = _reduce_pair_(self.num, self.den)
 			else:
-				for pn, pd in self.reduce_pairs.reduce_idx_pair_list:
-					self.reduce_pairs.num_list[pn], self.reduce_pairs.den_list[pd] = _reduce_pair_(self.reduce_pairs.num_list[pn], self.reduce_pairs.den_list[pd])
-				self.num, self.den = None, None
-				for _n in self.reduce_pairs.num_list:
-					self.num = _n if self.num is None else self.num * _n
-				for _d in self.reduce_pairs.den_list:
-					self.den = _d if self.den is None else self.den * _d
+				if not all(self.reduce_pairs.num_list):
+					num_is_zero = True
+					self.num = self.reduce_pairs.num_list[0].zero()
+					self.den = self.reduce_pairs.den_list[0].one()
+				else:
+					for pn, pd in self.reduce_pairs.reduce_idx_pair_list:
+						self.reduce_pairs.num_list[pn], self.reduce_pairs.den_list[pd] = _reduce_pair_(self.reduce_pairs.num_list[pn], self.reduce_pairs.den_list[pd])
+					self.num, self.den = None, None
+					for _n in self.reduce_pairs.num_list:
+						self.num = _n if self.num is None else self.num * _n
+					for _d in self.reduce_pairs.den_list:
+						self.den = _d if self.den is None else self.den * _d
 			del self.reduce_pairs
-			self.final_adjust_den()
+			if not num_is_zero:
+				self.final_adjust_den()
 			self.fake_create_var_map()
 			if not (self.flags & WrapperFlags.UNALIGNED_FOR_VARMAP):
 				self.flags &= ~WrapperFlags.UNNORMALIZED

@@ -3,7 +3,7 @@
 # =========================================================
 from __future__ import annotations
 from .AlgebraError import AlgebraError
-from .Utility import verify, DebugLevel, DEBUG_LEVEL
+from .Utility import verify, DebugLevel, RuntimeConfig
 from .AlgebraicWrapper import AlgebraicWrapper
 from .WrapperEx import EuclideanCompWrapper
 from .RingType import div_struct, div_num_den
@@ -34,8 +34,8 @@ class PolyType(EuclideanCompWrapper):
 		self.var_map = var_map
 		self.flags |= (WrapperFlags.UNNORMALIZED | WrapperFlags.UNFALLBACK | ((WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP) & ~skip_norm))
 		self.normalize()
-		verify(len(self.coeff_list) > 0, AlgebraError.DOMAIN_NOT_ALIGNED, self.coeff_list)
-		if DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
+		verify(self.coeff_list, AlgebraError.DOMAIN_NOT_ALIGNED, self.coeff_list)
+		if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
 			if len(self.var_map) > 1:
 				verify(all(self.var_map[i]<self.var_map[i+1] for i in range(0, len(self.var_map)-1)), AlgebraError.VAR_MAP_NOT_SORTED, self.var_map)
 			VerifyAlgebraTree(self)
@@ -44,7 +44,7 @@ class PolyType(EuclideanCompWrapper):
 		"""Returns the canonical string representation of the R[x]."""
 		repr_str = ""
 		for c, p in self.coeff_list:
-			item_str = f"[{c.__repr__()},{p.__repr__()}]"
+			item_str = f"[{c!r},{p!r}]"
 			if not repr_str:
 				repr_str = item_str
 			else:
@@ -73,20 +73,32 @@ class PolyType(EuclideanCompWrapper):
 	def __add__(self, other: PolyType) -> PolyType:
 		"""Implements standard merge addition over R[x]."""
 		# MergeTerms returns UNIFORMED additive result assuming the input pair is UNIFORMED
+		if not self:
+			return other
+		elif not other:
+			return self
 		coeffs, vmap = PolyMath.MergingAddition(self.coeff_list, other.coeff_list, self.var_map, other.var_map, False)
 		return PolyType(self.base_d, coeffs, vmap, WrapperFlags.UNSORTED)
 
 	def __sub__(self, other: PolyType) -> PolyType:
 		"""Implements standard merge subtraction over R[x]."""
 		# MergeTerms returns UNIFORMED subtractive result assuming the input pair is UNIFORMED
-		if self is other:
+		if not other:
+			return self
+		elif not self:
+			return -other
+		elif self is other:
 			return self._gen_zero_node_()
 		coeffs, vmap = PolyMath.MergingSubtraction(self.coeff_list, other.coeff_list, self.var_map, other.var_map, False)
 		return PolyType(self.base_d, coeffs, vmap, WrapperFlags.UNSORTED)
 
 	def __mul__(self, other: PolyType) -> PolyType:
 		"""Implements stream multiplication over R[x]."""
-		if self.is_one():
+		if not self:
+			return self
+		elif not other:
+			return other
+		elif self.is_one():
 			return other
 		elif other.is_one():
 			return self
@@ -110,17 +122,23 @@ class PolyType(EuclideanCompWrapper):
 		Why: Evaluates both targets in a single CPU instruction loop to minimize algebraic 
 		allocation overhead and prevent redundant AST traversals.
 		"""
-		if self is other:
+		if not self:
+			return self, self
+		elif self is other:
 			return self._gen_one_node_(), self._gen_zero_node_()
 		elif other.is_one():
 			return self, self._gen_zero_node_()
 		verify(self.base_d == other.base_d, AlgebraError.DOMAIN_CONFLICT, self, other)
 		q, r, vmap = PolyMath.StreamingDivision(aquire_trait(self.base_d), self.coeff_list, other.coeff_list, self.var_map, other.var_map, False)
-		return PolyType(self.base_d, q, vmap, WrapperFlags.UNSORTED), PolyType(self.base_d, r, vmap, WrapperFlags.UNSORTED)
+		res_q, res_r = PolyType(self.base_d, q, vmap, WrapperFlags.UNSORTED), PolyType(self.base_d, r, vmap, WrapperFlags.UNSORTED)
+		if RuntimeConfig.DEBUG_CRITICAL:
+			# Verify the arithmetic division axiom
+			verify(res_q * other + res_r == self, AlgebraError.RING_COMPUTE_FAILED, q, r)
+		return res_q, res_r
 
 	def __bool__(self) -> bool:
 		"""Evaluates to False if the element represents the logical R[x] zero additive identity."""
-		return len(self.coeff_list) > 1 or self.coeff_list[0][1] or self.coeff_list[0][0]
+		return len(self.coeff_list) > 1 or bool(self.coeff_list[0][1]) or bool(self.coeff_list[0][0])
 
 	# --- Special Ring Element ---
 
@@ -140,7 +158,7 @@ class PolyType(EuclideanCompWrapper):
 		def comb_num(num1, num2):
 			res = reduce_result(ReductionType.CALC_MCD)
 			Reduction.PolyReduceMultiVar(num1, num2, res)
-			return res.mcd if res.mcd.is_unit() else None
+			return res.mcd if not res.mcd.is_unit() else None
 		def create_poly_type(num, den):
 			from .RingUtils import wrap_up_with_container
 			return wrap_up_with_container(num, DomainLevel.POLY, do_fallback=True)

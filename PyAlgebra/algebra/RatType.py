@@ -62,8 +62,6 @@ class RatType(DivisionWrapper):
 		"""
 		if self is other:
 			return True
-		self.normalize()
-		other.normalize()
 		return self.num == other.num and self.den == other.den
 
 	def __truediv__(self, other: RatType) -> RatType:

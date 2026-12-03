@@ -125,7 +125,7 @@ class PolyMath:
 			inverted_pow = tuple(-p for p in extpow) if _inv else extpow
 
 			if _chk_lvl:
-				real_domain_level = coeff._get_real_level_().value
+				real_domain_level = coeff._get_real_level_()
 
 			return (none_constterm, inverted_pow, real_domain_level if _chk_lvl else 0)
 		return generate_predication_key
