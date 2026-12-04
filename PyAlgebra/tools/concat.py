@@ -9,6 +9,7 @@ SRC_FILES=[
 "DomainLevel.py",
 "BaseList.py",
 "SpecialCache.py",
+"CommStruct.py",
 "RingType.py",
 "AlgebraicWrapper.py",
 "WrapperEx.py",
@@ -18,12 +19,14 @@ SRC_FILES=[
 "MCD.py",
 "NilType.py",
 "IntType.py",
+"GaussianInt.py",
 "RatType.py",
 "RatCplxType.py",
 "PolyEngine.py",
 "PolyType.py",
 "PolyFracType.py",
 "PolyMath.py",
+"Reduction.py",
 "TypeFactory.py",
 "TypeGraph.py"]
 normal=False

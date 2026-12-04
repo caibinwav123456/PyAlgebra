@@ -10,6 +10,7 @@ from .WrapperFlags import WrapperFlags
 from .DomainLevel import *
 from .NilType import NilType
 from .SpecialCache import special_cache, SpecialCacheStatus
+from .CommStruct import IdentityLRUCache
 from .FlagsEnum import FlagsEnum
 
 class RingCheckFlags(FlagsEnum):
@@ -23,6 +24,9 @@ class Ring(RingType):
 	topological alignment logic from the raw algebraic kernels, ensuring that all 
 	binary operations are homomorphically valid before execution.
 	"""
+
+	# Directly instantiate the generic template cache (zero circular imports!)
+	_TOP_LEVEL_PROMOTE_CACHE = IdentityLRUCache(capacity=10)
 
 	# Class-level canonical constant register (Flyweight Singleton)
 	_CANONICAL_INT_ONE: AlgebraicWrapper = None
@@ -228,7 +232,7 @@ class Ring(RingType):
 		return None
 
 	def _pre_check_promote_(self, other: Ring, chkflags: RingCheckFlags) -> tuple[special_cache, special_cache, special_cache, DomainLevel]:
-		"""Calculates the Lowest Common Denominator (LCD) domain for upward coercion."""
+		"""Calculates the Least Upper Bound (LUB / join) domain in the coercion lattice for upward promotion."""
 		lcd = max(self.wrappernode.domain, other.wrappernode.domain)
 		if chkflags & RingCheckFlags.PROMOTE_WITH_TRAIT:
 			lcd = get_domain_with_trait(lcd, self.trait_flags)
@@ -239,7 +243,16 @@ class Ring(RingType):
 		return True
 
 	def promote_to_top_level(self) -> AlgebraicWrapper:
-		return AlgebraicWrapper._dispatch_promotion_(self.wrappernode, self.domain, self._init_promote_cache_())
+		"""
+		Escalates the inner wrapper to its maximum domain level with identity-cached acceleration.
+		"""
+		cached_node = Ring._TOP_LEVEL_PROMOTE_CACHE.get(self)
+		if cached_node is not None:
+			return cached_node
+		# Cache miss: compute and anchor into the LRU pool
+		pro_node = AlgebraicWrapper._dispatch_promotion_(self.wrappernode, self.domain, self._init_promote_cache_())
+		Ring._TOP_LEVEL_PROMOTE_CACHE.put(self, pro_node)
+		return pro_node
 
 	@staticmethod
 	def _check_and_promote_(r1: Ring, r2: Ring, chkflags: RingCheckFlags = 0) -> tuple[AlgebraicWrapper, AlgebraicWrapper, special_cache]:

@@ -128,6 +128,9 @@ class CompRing(Ring):
 		self.base_d = base_d
 		self.bases = bases
 
+	def __repr__(self) -> str:
+		return f"({self.wrappernode!r}, bases = {self.bases!r})"
+
 	def __iter__(self):
 		return self.promote_to_top_level().__iter__()
 

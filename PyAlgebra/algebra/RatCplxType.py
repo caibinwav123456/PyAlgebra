@@ -50,7 +50,7 @@ class RatCplxType(DivisionWrapper):
 		return RatCplxType(self.re * other.re - self.im * other.im, self.re * other.im + self.im * other.re)
 
 	def __neg__(self) -> RatCplxType:
-		"""Computes the unique additive inverse element by magnifying both real and imaginary parts."""
+		"""Computes the unique additive inverse element by negating both real and imaginary parts."""
 		return RatCplxType(-self.re, -self.im)
 
 	def __eq__(self, other: RatCplxType) -> bool:
