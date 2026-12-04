@@ -27,7 +27,8 @@ def mcd(r1, r2):
 
 def lcm(r1, r2):
 	"""
-	Computes the Least Common Multiplier (LCM) using function mcd defined above.
+	Computes the Least Common Multiple (LCM) using the mcd function defined above.
+	Safely guards against division by zero when gcd(0, 0) == 0.
 	"""
 	cm = mcd(r1, r2)
 	return r1 * r2 // cm if cm else r1

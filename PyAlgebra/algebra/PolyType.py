@@ -65,9 +65,11 @@ class PolyType(EuclideanCompWrapper):
 			yield coeff, ItemTag(exponent, 0)
 
 	def _gen_zero_node_(self):
+		"""Generates a canonical zero polynomial node sharing the same base domain."""
 		return PolyType(self.base_d, [[self.coeff_list[0][0].zero(), ()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP)
 
 	def _gen_one_node_(self):
+		"""Generates a canonical unity polynomial node sharing the same base domain."""
 		return PolyType(self.base_d, [[self.coeff_list[0][0].one(), ()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP)
 
 	def __add__(self, other: PolyType) -> PolyType:
@@ -143,11 +145,13 @@ class PolyType(EuclideanCompWrapper):
 	# --- Special Ring Element ---
 
 	def is_one(self) -> bool:
+		"""Returns True iff the polynomial is the constant multiplicative identity 1."""
 		return len(self.coeff_list) == 1 and not self.coeff_list[0][1] and self.coeff_list[0][0].is_one()
 
 	# --- Algebraic Reduction Support ---
 
 	def is_unit(self) -> bool:
+		"""Returns True iff the polynomial is a constant term whose coefficient is a unit in the base ring."""
 		return len(self.coeff_list) == 1 and not self.coeff_list[0][1] and self.coeff_list[0][0].is_unit()
 
 	def _get_div_struct_(self) -> div_struct:
@@ -172,12 +176,14 @@ class PolyType(EuclideanCompWrapper):
 		return div_num_den(self, None)
 
 	def sort_and_combine_terms(self) -> None:
+		"""Sorts polynomial terms into canonical descending order and merges like-exponent terms."""
 		if self.flags & WrapperFlags.UNSORTED:
 			self.coeff_list = PolyMath.SortPolynomialTerms(self.coeff_list)
 			PolyMath.CombineTerms(self.coeff_list)
 			self.flags &= ~WrapperFlags.UNSORTED
 
 	def align_var_map(self) -> None:
+		"""Prunes unused variables with zero exponents across all terms and compacts exponent tuples."""
 		if self.flags & WrapperFlags.UNALIGNED_FOR_VARMAP:
 			erase_map = VarMgr.ReduceVarMap(self.coeff_list, self.var_map)
 			map_len = len(erase_map)

@@ -21,12 +21,12 @@ class VarMgr:
 	"""
 	@staticmethod
 	def UnionMap(vmap1: List[str], vmap2: List[str]) -> List[str]:
-		"""Executes O(1) hash multiplexing to harvest unique variable symbols."""
+		"""Computes the sorted union of unique variable symbols in O(N log N) time."""
 		return sorted(set(vmap1) | set(vmap2))
 
 	@staticmethod
 	def IntersectMap(vmap1: List[str], vmap2: List[str]) -> List[str]:
-		"""Executes O(1) hash bitwise-like intercept for overlapping symbols."""
+		"""Computes the sorted intersection of overlapping variable symbols in O(N log N) time."""
 		return sorted(set(vmap1) & set(vmap2))
 
 	@staticmethod
@@ -51,6 +51,7 @@ class VarMgr:
 
 	@staticmethod
 	def ReduceVarMap(poly: List[List], varmap: List[str]) -> Tuple[int]:
+		"""Returns a boolean mask indicating which variables in varmap have non-zero exponents."""
 		return tuple(any(term[1] and term[1][i]!=0 for term in poly) for i in range(0, len(varmap)))
 
 class PolyMath:
@@ -124,10 +125,9 @@ class PolyMath:
 
 			inverted_pow = tuple(-p for p in extpow) if _inv else extpow
 
-			if _chk_lvl:
-				real_domain_level = coeff._get_real_level_()
+			real_domain_level = coeff._get_real_level_() if _chk_lvl else 0
 
-			return (none_constterm, inverted_pow, real_domain_level if _chk_lvl else 0)
+			return (none_constterm, inverted_pow, real_domain_level)
 		return generate_predication_key
 
 	@staticmethod
@@ -332,6 +332,7 @@ class PolyMath:
 
 	@staticmethod
 	def PreStream(termlst1: List[List], termlst2: List[List], varmap1: List[str], varmap2: List[str], sort_list: bool = True) -> Tuple:
+		"""Aligns variable maps for two polynomials and optionally re-sorts terms under the unified bus."""
 		vmap, map1, map2 = VarMgr.BuildVarMap(varmap1, varmap2)
 		lv = len(vmap)
 		remapped_terms1 = PolyMath.SortPolynomialTerms(termlst1, map1, lv, False) if sort_list else termlst1
@@ -340,6 +341,7 @@ class PolyMath:
 
 	@staticmethod
 	def MergingAddition(termlst1: List[List], termlst2: List[List], varmap1: List[str], varmap2: List[str], sort_list: bool = True) -> Tuple[List[List]]:
+		"""Executes O(N + M) two-way merge addition over aligned polynomial term streams."""
 		vmap, map1, map2, lv, remapped_terms1, remapped_terms2= PolyMath.PreStream(termlst1, termlst2, varmap1, varmap2, sort_list)
 		iter1 = PolyMath.IterList(remapped_terms1, map1, lv, None, None)
 		iter2 = PolyMath.IterList(remapped_terms2, map2, lv, None, None)
@@ -347,6 +349,7 @@ class PolyMath:
 
 	@staticmethod
 	def MergingSubtraction(termlst1: List[List], termlst2: List[List], varmap1: List[str], varmap2: List[str], sort_list: bool = True) -> Tuple[List[List]]:
+		"""Executes O(N + M) two-way merge subtraction over aligned polynomial term streams."""
 		vmap, map1, map2, lv, remapped_terms1, remapped_terms2= PolyMath.PreStream(termlst1, termlst2, varmap1, varmap2, sort_list)
 		iter1 = PolyMath.IterList(remapped_terms1, map1, lv, None, None)
 		iter2 = PolyMath.IterList(remapped_terms2, map2, lv, None, None)
@@ -356,9 +359,9 @@ class PolyMath:
 	def StreamingMultiplication(termlst1: List[List], termlst2: List[List], varmap1: List[str], varmap2: List[str], sort_list: bool = True) -> Tuple[List[List], List[str], bool]:
 		"""
 		SPECIFICATION - Chunked Batching Stream Multiplexor:
-		Executes high-density polynomial multiplication under a strict local buffer ceiling.
-		Flushes intermediate half-products into L1 cache blocks to maintain absolute O(1) space footprint.
-		Decouples the final normalization pass back to PolyType constructor via the not_combined flag.
+		Executes high-density polynomial multiplication under a bounded intermediate buffer ceiling.
+		Flushes sorted/combined half-products periodically to bound intermediate memory overhead.
+		Decouples the final normalization pass back to PolyType constructor via the `combined` flag.
 		"""
 		vmap, map1, map2, lv, remapped_terms1, remapped_terms2 = PolyMath.PreStream(termlst1, termlst2, varmap1, varmap2, sort_list)
 
@@ -393,6 +396,10 @@ class PolyMath:
 
 	@staticmethod
 	def StreamingDivision(base_trait: TraitFlags, termlst1: List[List], termlst2: List[List], varmap1: List[str], varmap2: List[str], sort_list: bool = True) -> Tuple[List[List], List[List], List[str]]:
+		"""
+		Executes multivariate polynomial division with remainder over either a Field (DIVISION)
+		or a Euclidean Domain (EUCLIDEAN) base ring, returning (quotient, remainder, unified_var_map).
+		"""
 		vmap, map1, map2, lv, remapped_terms1, remapped_terms2 = PolyMath.PreStream(termlst1, termlst2, varmap1, varmap2, sort_list)
 
 		verify(bool(remapped_terms1), AlgebraError.RING_COMPUTE_CHECK_FAILED, remapped_terms1)

@@ -39,6 +39,10 @@ class reduce_result:
 		self.lcm = None
 
 class Reduction:
+	"""
+	Algebraic GCD, LCM, and Bezout coefficient reduction engine for integers,
+	univariate polynomials, and multivariate polynomials over Euclidean/Division base rings.
+	"""
 	class Reductor:
 		def __init__(self, r: AlgebraicWrapper, target: ReductionTarget, _zero = None, _one = None, ok: bool = False):
 			verify(target == ReductionTarget.ZERO_REMAINDER or target == ReductionTarget.UNIT_REMAINDER, AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, target)
@@ -146,6 +150,11 @@ class Reduction:
 
 	@staticmethod
 	def _handle_mcd_result_(r1, r2, m, result: reduce_result):
+		if RuntimeConfig.DEBUG_CRITICAL:
+			rem1 = r1 % m
+			rem2 = r2 % m
+			verify(not bool(rem1), AlgebraError.BAD_REDUCTION, rem1)
+			verify(not bool(rem2), AlgebraError.BAD_REDUCTION, rem2)
 		result.mcd = m
 		if result.flags & ReductionType.CALC_L_REM:
 			result.l_remfactor_coeff, l = r1.__divmod__(m)
@@ -165,6 +174,10 @@ class Reduction:
 
 	@staticmethod
 	def _handle_zero_mcd_result_(r1, r2, result: reduce_result) -> bool:
+		"""
+		Short-circuits GCD/LCM reduction when at least one operand is zero,
+		strictly enforcing gcd(0, 0) == 0 and gcd(0, P) == P.
+		"""
 		if result.flags & ReductionType.CALC_BEZUR_COEFF:
 			return False
 		if r1 and r2:
@@ -286,6 +299,10 @@ class Reduction:
 
 	@staticmethod
 	def PolyReduceSingleVar(r1: AlgebraicWrapper, r2:AlgebraicWrapper, result: reduce_result, is_down_multi_var: bool = False):
+		"""
+		Computes GCD/LCM and cofactor quotients for univariate polynomials over a division base ring
+		by extracting content factors and running Euclidean reduction on primitive parts.
+		"""
 		verify(not (result.flags & ReductionType.CALC_BEZUR_COEFF), AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, r1, r2)
 		verify(r1.domain == DomainLevel.POLY and r2.domain == DomainLevel.POLY, AlgebraError.DOMAIN_NOT_ALIGNED, r1, r2)
 		verify(r1.base_d == r2.base_d, AlgebraError.DOMAIN_NOT_ALIGNED, r1, r2)
@@ -337,53 +354,34 @@ class Reduction:
 		Reduction._handle_mcd_result_(r1, r2, comm_final, result)
 
 	@staticmethod
-	def PolyReduceMultiVar(r1: AlgebraicWrapper, r2:AlgebraicWrapper, result: reduce_result):
-		verify(not (result.flags & ReductionType.CALC_BEZUR_COEFF), AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, r1, r2)
-		verify(r1.domain == DomainLevel.POLY and r2.domain == DomainLevel.POLY, AlgebraError.DOMAIN_NOT_ALIGNED, r1, r2)
-		verify(r1.base_d == r2.base_d, AlgebraError.DOMAIN_NOT_ALIGNED, r1, r2)
-		verify(r1.trait_flags == r2.trait_flags and (r1.trait_flags & TraitFlags.COMPOSITE), AlgebraError.TRAIT_NOT_ALIGNED, r1, r2)
-		base_d = r1.base_d
+	def PolyReduceSingleVarBaseInt(r1: AlgebraicWrapper, r2:AlgebraicWrapper) -> AlgebraicWrapper:
+		"""
+		Computes the GCD of two univariate polynomials over the integer ring Z[x]
+		by temporarily embedding them into Q[x], invoking PolyReduceSingleVar,
+		verifying integral closure, and demoting the result back to Z[x].
+		"""
+		verify(r1.base_d == DomainLevel.INT and r2.base_d == DomainLevel.INT, AlgebraError.DOMAIN_CONFLICT, r1, r2)
+		clist1 = [[wrap_up_with_container(c.wrappernode, DomainLevel.RAT), p] for c, p in r1.coeff_list]
+		clist2 = [[wrap_up_with_container(c.wrappernode, DomainLevel.RAT), p] for c, p in r2.coeff_list]
+		poly1 = TypeFactory.create(DomainLevel.POLY, DomainLevel.RAT, clist1, r1.var_map)
+		poly2 = TypeFactory.create(DomainLevel.POLY, DomainLevel.RAT, clist2, r2.var_map)
 
-		if Reduction._handle_zero_mcd_result_(r1, r2, result):
-			return
+		res = reduce_result(ReductionType.CALC_MCD)
+		Reduction.PolyReduceSingleVar(poly1, poly2, res)
+		m = res.mcd
 
-		if len(r1.var_map) <= 1 and len(r2.var_map) <= 1:
-			if not r1.var_map or not r2.var_map or r1.var_map[0] == r2.var_map[0]:
-				if get_trait_with_domain(base_d, TraitFlags.DIVISION):
-					Reduction.PolyReduceSingleVar(r1, r2, result)
-					return
-				elif base_d == DomainLevel.INT:
-					clist1 = [[wrap_up_with_container(c.wrappernode, DomainLevel.RAT), p] for c, p in r1.coeff_list]
-					clist2 = [[wrap_up_with_container(c.wrappernode, DomainLevel.RAT), p] for c, p in r2.coeff_list]
-					poly1 = TypeFactory.create(DomainLevel.POLY, DomainLevel.RAT, clist1, r1.var_map)
-					poly2 = TypeFactory.create(DomainLevel.POLY, DomainLevel.RAT, clist2, r2.var_map)
+		verify(not any(c.wrappernode.domain>DomainLevel.INT for c, _ in m.coeff_list), AlgebraError.BAD_REDUCTION, m)
+		comlist = [[wrap_up_with_container(c.wrappernode, DomainLevel.INT), p] for c, p in m.coeff_list]
+		com_r = TypeFactory.create(DomainLevel.POLY, DomainLevel.INT, comlist, m.var_map)
+		return com_r
 
-					res = reduce_result(ReductionType.CALC_MCD)
-					Reduction.PolyReduceSingleVar(poly1, poly2, res)
-					m = res.mcd
-
-					verify(not any(c.wrappernode.domain>DomainLevel.INT for c, _ in m.coeff_list), AlgebraError.BAD_REDUCTION, m)
-					comlist = [[wrap_up_with_container(c.wrappernode, DomainLevel.INT), p] for c, p in m.coeff_list]
-					com_r = TypeFactory.create(DomainLevel.POLY, base_d, comlist, m.var_map)
-					Reduction._handle_mcd_result_(r1, r2, com_r, result)
-					return
-
-		comm_vars = VarMgr.IntersectMap(r1.var_map, r2.var_map)
-		if not comm_vars:
-			def _default_merge_coeff_(a, b):
-				m = mcd(a, b)
-				bunit = (abs(m) == 1 if type(m) is int else m.is_unit())
-				return None if bunit else m
-
-			comm_factor, [rr1, rr2] = Reduction._reduce_poly_coeffs_([r1, r2], _default_merge_coeff_, _default_merge_coeff_)
-			if comm_factor is None:
-				comm_final = TypeFactory.create(DomainLevel.POLY, base_d, [[r1.coeff_list[0][0].one(), ()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP)
-			else:
-				comm_final = TypeFactory.create(DomainLevel.POLY, base_d, [[comm_factor, ()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP)
-
-			Reduction._handle_mcd_result_(r1, r2, comm_final, result)
-			return
-
+	@staticmethod
+	def PolyDemoteNonMainVars(r1: AlgebraicWrapper, r2:AlgebraicWrapper, base_d: DomainLevel, comm_var: str) -> Tuple[AlgebraicWrapper, AlgebraicWrapper]:
+		"""
+		Projects two multivariate polynomials onto the common main variable `comm_var`,
+		demoting all remaining non-main variables into coefficient polynomials wrapped
+		in the rational function field (FRAC) to enable univariate Euclidean reduction.
+		"""
 		def _insert_item_(imap, r, p, index):
 			if p:
 				new_pow = tuple(p[0:index] + p[index+1:]) if p else ()
@@ -395,7 +393,6 @@ class Reduction:
 			else:
 				imap[item[0]].append(item[1])
 
-		comm_var = comm_vars[0]
 		r1_index = r1.var_map.index(comm_var)
 		r2_index = r2.var_map.index(comm_var)
 		varmap1_left = r1.var_map[0:r1_index]+r1.var_map[r1_index+1:]
@@ -407,44 +404,32 @@ class Reduction:
 		for r, p in r2.coeff_list:
 			_insert_item_(co_map2, r, p, r2_index)
 
-		power1, power2 = sorted(co_map1.keys(), reverse=True), sorted(co_map2.keys(), reverse=True)
-		coeff1, coeff2 = [], []
-		for p in power1:
-			coeff1.append([p, PolyMath.SortPolynomialTerms(co_map1[p], None, 0, False)])
-		for p in power2:
-			coeff2.append([p, PolyMath.SortPolynomialTerms(co_map2[p], None, 0, False)])
-		del power1, power2, co_map1, co_map2
-
 		main_c1, main_c2 = [], []
-		for pp, coeffs in coeff1:
-			poly_node = TypeFactory.create(DomainLevel.POLY, base_d, coeffs, varmap1_left)
+		for pp in sorted(co_map1.keys(), reverse=True):
+			coeffs = co_map1[pp]
+			poly_node = TypeFactory.create(DomainLevel.POLY, base_d, coeffs, varmap1_left, WrapperFlags.UNSORTED)
 			poly_r = wrap_up_with_container(poly_node, DomainLevel.FRAC, base_d=DomainLevel.POLY, bases=BaseList(DomainLevel.POLY, base_d), do_fallback=True)
 			main_c1.append([poly_r, (pp,) if pp>0 else ()])
-		poly_r1 = TypeFactory.create(DomainLevel.POLY, DomainLevel.FRAC, main_c1, [comm_var])
-		for pp, coeffs in coeff2:
-			poly_node = TypeFactory.create(DomainLevel.POLY, base_d, coeffs, varmap2_left)
+		poly_r1 = TypeFactory.create(DomainLevel.POLY, DomainLevel.FRAC, main_c1, [comm_var], WrapperFlags.UNSORTED)
+		for pp in sorted(co_map2.keys(), reverse=True):
+			coeffs = co_map2[pp]
+			poly_node = TypeFactory.create(DomainLevel.POLY, base_d, coeffs, varmap2_left, WrapperFlags.UNSORTED)
 			poly_r = wrap_up_with_container(poly_node, DomainLevel.FRAC, base_d=DomainLevel.POLY, bases=BaseList(DomainLevel.POLY, base_d), do_fallback=True)
 			main_c2.append([poly_r, (pp,) if pp>0 else ()])
-		poly_r2 = TypeFactory.create(DomainLevel.POLY, DomainLevel.FRAC, main_c2, [comm_var])
-		del main_c1, main_c2, coeff1, coeff2
+		poly_r2 = TypeFactory.create(DomainLevel.POLY, DomainLevel.FRAC, main_c2, [comm_var], WrapperFlags.UNSORTED)
+		# del main_c1, main_c2, co_map1, co_map2
 
-		res = reduce_result(ReductionType.CALC_MCD)
-		Reduction.PolyReduceSingleVar(poly_r1, poly_r2, res, True)
-		m = res.mcd
-		del poly_r1, poly_r2
+		return poly_r1, poly_r2
 
+	@staticmethod
+	def PolyLiftLowerVars(m: AlgebraicWrapper, base_d: DomainLevel, comm_var: str) -> AlgebraicWrapper:
+		"""
+		Lifts a univariate polynomial over a rational function coefficient domain
+		back into a flat, canonical multivariate polynomial over `base_d`,
+		reconstructing the unified variable map and flattened exponent tuples.
+		"""
 		verify(not bool(m.var_map) or (len(m.var_map) == 1 and m.var_map[0] == comm_var), AlgebraError.BAD_REDUCTION, m.var_map)
-		if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_REPORT:
-			for c, _ in m.coeff_list:
-				bases = c.bases
-				verify(bases is not None and bases.domain == DomainLevel.POLY and bases.base_d == base_d, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED, c)
-				if bases.next is not None:
-					verify(bases.next.domain == base_d, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED, bases)
-					varmap = bases.next.var_map
-				else:
-					verify(c.wrappernode.domain == DomainLevel.POLY and c.wrappernode.base_d == base_d, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED, c)
-					varmap = c.wrappernode.var_map
-				verify(comm_var not in varmap and all(v in r1.var_map and v in r2.var_map for v in varmap), AlgebraError.BAD_REDUCTION, c, varmap)
+		verify(m.base_d == DomainLevel.FRAC, AlgebraError.DOMAIN_CONFLICT, m)
 
 		no_first_var = len(m.coeff_list) == 1 and not m.coeff_list[0][1]
 		com_varmap = [var for c, _ in m.coeff_list for var in (c.bases.next.var_map if c.bases.next is not None else c.wrappernode.var_map)]
@@ -468,6 +453,70 @@ class Reduction:
 					if not any(pow_tuple):
 						pow_tuple = ()
 					com_clist.append([item, pow_tuple])
-		com_clist = sorted(com_clist, key=PolyMath._remapped_pred_key_(None, 0, True, False))
-		comm_final = TypeFactory.create(DomainLevel.POLY, base_d, com_clist, final_varmap)
+		com_clist = PolyMath.SortPolynomialTerms(com_clist, None, 0, False)
+		comm_final = TypeFactory.create(DomainLevel.POLY, base_d, com_clist, final_varmap, WrapperFlags.UNSORTED)
+		return comm_final
+
+	@staticmethod
+	def PolyReduceMultiVar(r1: AlgebraicWrapper, r2:AlgebraicWrapper, result: reduce_result):
+		"""
+		Computes GCD/LCM and cofactor quotients for multivariate polynomials by projecting
+		onto a common main variable over a rational function field (FRAC) recursively.
+		"""
+		verify(not (result.flags & ReductionType.CALC_BEZUR_COEFF), AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, r1, r2)
+		verify(r1.domain == DomainLevel.POLY and r2.domain == DomainLevel.POLY, AlgebraError.DOMAIN_NOT_ALIGNED, r1, r2)
+		verify(r1.base_d == r2.base_d, AlgebraError.DOMAIN_NOT_ALIGNED, r1, r2)
+		verify(r1.trait_flags == r2.trait_flags and (r1.trait_flags & TraitFlags.COMPOSITE), AlgebraError.TRAIT_NOT_ALIGNED, r1, r2)
+		base_d = r1.base_d
+
+		if Reduction._handle_zero_mcd_result_(r1, r2, result):
+			return
+
+		if len(r1.var_map) <= 1 and len(r2.var_map) <= 1 and (not r1.var_map or not r2.var_map or r1.var_map[0] == r2.var_map[0]):
+			if get_trait_with_domain(base_d, TraitFlags.DIVISION):
+				Reduction.PolyReduceSingleVar(r1, r2, result)
+				return
+			elif base_d == DomainLevel.INT:
+				com_r = Reduction.PolyReduceSingleVarBaseInt(r1, r2)
+				Reduction._handle_mcd_result_(r1, r2, com_r, result)
+				return
+
+		comm_vars = VarMgr.IntersectMap(r1.var_map, r2.var_map)
+		if not comm_vars:
+			def _default_merge_coeff_(a, b):
+				m = mcd(a, b)
+				bunit = (abs(m) == 1 if type(m) is int else m.is_unit())
+				return None if bunit else m
+
+			comm_factor, [rr1, rr2] = Reduction._reduce_poly_coeffs_([r1, r2], _default_merge_coeff_, _default_merge_coeff_)
+			if comm_factor is None:
+				comm_final = TypeFactory.create(DomainLevel.POLY, base_d, [[r1.coeff_list[0][0].one(), ()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP)
+			else:
+				comm_final = TypeFactory.create(DomainLevel.POLY, base_d, [[comm_factor, ()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP)
+
+			Reduction._handle_mcd_result_(r1, r2, comm_final, result)
+			return
+
+		comm_var = comm_vars[0]
+		poly_r1, poly_r2 = Reduction.PolyDemoteNonMainVars(r1, r2, base_d, comm_var)
+
+		res = reduce_result(ReductionType.CALC_MCD)
+		Reduction.PolyReduceSingleVar(poly_r1, poly_r2, res, True)
+		m = res.mcd
+		del poly_r1, poly_r2
+
+		if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_REPORT:
+			for c, _ in m.coeff_list:
+				bases = c.bases
+				verify(bases is not None and bases.domain == DomainLevel.POLY and bases.base_d == base_d, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED, c)
+				if bases.next is not None:
+					verify(bases.next.domain == base_d, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED, bases)
+					varmap = bases.next.var_map
+				else:
+					verify(c.wrappernode.domain == DomainLevel.POLY and c.wrappernode.base_d == base_d, AlgebraError.TREE_CONSISTENCY_CHECK_FAILED, c)
+					varmap = c.wrappernode.var_map
+				verify(comm_var not in varmap and all(v in r1.var_map and v in r2.var_map for v in varmap), AlgebraError.BAD_REDUCTION, c, varmap)
+
+		comm_final = Reduction.PolyLiftLowerVars(m, base_d, comm_var)
+
 		Reduction._handle_mcd_result_(r1, r2, comm_final, result)

@@ -7,13 +7,17 @@ from .Utility import verify
 from .RingType import ReductionIntf
 
 class GaussianInt(ReductionIntf):
+	"""
+	Concrete representation of Gaussian integers (Z[i]), the Euclidean domain of
+	complex numbers whose real and imaginary parts are both rational integers.
+	"""
 	def __init__(self, nRe: int, nIm: int):
 		verify(type(nRe) is int and type(nIm) is int, AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, nRe, nIm)
 		self.nRe = nRe
 		self.nIm = nIm
 
 	def __repr__(self) -> str:
-		"""Returns the canonical string formatting of the complex number, isolating pure reals when applicable."""
+		"""Returns the canonical string formatting of the Gaussian integer, isolating pure reals when applicable."""
 		strre = self.nRe.__repr__()
 		if not self.nIm:
 			return strre
@@ -21,23 +25,23 @@ class GaussianInt(ReductionIntf):
 		return f"IntC~({strre},{strim})"
 
 	def __add__(self, other: GaussianInt) -> GaussianInt:
-		"""Implements component-wise addition over the rational complex extension field."""
+		"""Implements component-wise addition over the ring of Gaussian integers Z[i]."""
 		return GaussianInt(self.nRe + other.nRe, self.nIm + other.nIm)
 
 	def __sub__(self, other: GaussianInt) -> GaussianInt:
-		"""Implements component-wise subtraction over the rational complex extension field."""
+		"""Implements component-wise subtraction over the ring of Gaussian integers Z[i]."""
 		return GaussianInt(self.nRe - other.nRe, self.nIm - other.nIm)
 
 	def __mul__(self, other: GaussianInt) -> GaussianInt:
-		"""Implements exact complex multiplication adhering to the i^2 = -1 constraint."""
+		"""Implements exact Gaussian integer multiplication adhering to i^2 = -1."""
 		return GaussianInt(self.nRe * other.nRe - self.nIm * other.nIm, self.nRe * other.nIm + self.nIm * other.nRe)
 
 	def __neg__(self) -> GaussianInt:
-		"""Computes the unique additive inverse element by magnifying both real and imaginary parts."""
+		"""Computes the unique additive inverse element by negating both real and imaginary parts."""
 		return GaussianInt(-self.nRe, -self.nIm)
 
 	def __eq__(self, other: GaussianInt) -> bool:
-		"""Verifies structural and semantic value equality across orthogonal rational axes after canonical normalization."""
+		"""Verifies structural and value equality across real and imaginary integer components."""
 		if self is other:
 			return True
 		return self.nRe == other.nRe and self.nIm == other.nIm
@@ -45,6 +49,7 @@ class GaussianInt(ReductionIntf):
 	# --- Algebraic Reduction Support ---
 
 	def is_unit(self):
+		"""Returns True iff the Gaussian norm (a^2 + b^2) equals 1 (i.e., +/-1 or +/-i)."""
 		return self.nRe**2 + self.nIm**2 == 1
 
 	# Place Holder

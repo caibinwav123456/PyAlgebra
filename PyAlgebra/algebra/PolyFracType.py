@@ -129,8 +129,8 @@ class PolyFracType(DivisionCompWrapper):
 
 	def __truediv__(self, other: PolyFracType) -> PolyFracType:
 		"""
-		Executes R(x) division as multiplying the inversed divisor.
-		Standardizing projections using the field norm.
+		Executes exact rational function division (A/B) / (C/D) = (A*D) / (B*C),
+		scheduling cross-pair GCD reductions (A with C, D with B) prior to multiplication.
 		"""
 		if not self:
 			return self
@@ -141,17 +141,19 @@ class PolyFracType(DivisionCompWrapper):
 		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num, other.den], [self.den, other.num], [[0,1], [1,0]]))
 
 	def __bool__(self) -> bool:
-		"""Evaluates to False only if the numerator represent mathematical zeros."""
+		"""Evaluates to False iff the numerator represents the mathematical zero polynomial."""
 		return bool(self.num)
 
 	# --- Special Ring Element ---
 
 	def is_one(self) -> bool:
+		"""Returns True iff both numerator and denominator are equal to unity."""
 		return self.num.is_one() and self.den.is_one()
 
 	# --- Algebraic Reduction Support ---
 
 	def is_unit(self) -> bool:
+		"""Returns True iff the fraction reduces to a unit in the underlying polynomial ring."""
 		return self.num.is_unit() and self.den.is_one()
 
 	def _get_div_struct_(self) -> div_struct:
@@ -180,12 +182,13 @@ class PolyFracType(DivisionCompWrapper):
 		return div_num_den(self.num.promote_to_top_level(), self.den.promote_to_top_level())
 
 	def fake_create_var_map(self):
-		"""Aligns the variable mapping topology between numerator and denominator."""
+		"""Assigns an empty placeholder var_map; actual variable topologies live in num and den."""
 		if self.flags & WrapperFlags.UNALIGNED_FOR_VARMAP:
 			self.var_map = []
 			self.flags &= ~WrapperFlags.UNALIGNED_FOR_VARMAP
 
 	def final_adjust_den(self):
+		"""Normalizes the denominator sign or divides out non-composite field denominators."""
 		if (self.den.wrappernode.trait_flags & TraitFlags.DIVISION) and not (self.den.wrappernode.trait_flags & TraitFlags.COMPOSITE):
 			q, r = self.num.__divmod__(self.den)
 			verify(not bool(r), AlgebraError.BAD_REDUCTION, r)
@@ -197,6 +200,7 @@ class PolyFracType(DivisionCompWrapper):
 			self.den *= multiplier
 
 	def normalize(self) -> None:
+		"""Reduces numerator/denominator pairs to coprime canonical form and eliminates zero numerators."""
 		from .RingUtils import wrap_up_with_container
 		def _reduce_pair_(r1: CompRing, r2: CompRing) -> List[CompRing]:
 			if r1 is r2:
