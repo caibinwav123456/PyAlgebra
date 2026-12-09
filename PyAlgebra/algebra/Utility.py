@@ -11,10 +11,6 @@ class DebugLevel(IntEnum):
 	DEBUG_VERBOSE = auto()
 	DEBUG_FULL    = auto()
 
-class RuntimeConfig:
-	DEBUG_LEVEL = DebugLevel.DEBUG_REPORT
-	DEBUG_CRITICAL = False
-
 class WarningLevel(IntEnum):
 	INFO    = 0
 	WARNING = auto()
@@ -28,13 +24,21 @@ TRACE_STRINGS = [
 	"Fatal"
 ]
 
+class RuntimeConfig:
+	DEBUG_LEVEL = DebugLevel.DEBUG_REPORT
+	DEBUG_CRITICAL = False
+	WARNING_LEVEL = WarningLevel.WARNING
+
 def SetDebugLevel(level: DebugLevel, critical: bool = False):
 	RuntimeConfig.DEBUG_LEVEL = level
 	RuntimeConfig.DEBUG_CRITICAL = critical
 
+def SetWarningLevel(level: WarningLevel):
+	RuntimeConfig.WARNING_LEVEL = level
+
 def TRACE_LOG(level: WarningLevel, msg: str):
 	"""Injects diagnostic telemetry into the execution pipeline without halting the thread."""
-	if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_REPORT:
+	if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_REPORT and RuntimeConfig.WARNING_LEVEL <= level:
 		frame_info = inspect.stack()[1]
 		file_name = frame_info.filename # __FILE__
 		line_number = frame_info.lineno # __LINE__

@@ -1,0 +1,419 @@
+\indexentry{module@\spxentry{module}!algebra.AlgebraError@\spxentry{algebra.AlgebraError}}{2}
+\indexentry{algebra.AlgebraError@\spxentry{algebra.AlgebraError}!module@\spxentry{module}}{2}
+\indexentry{AlgebraError (class in algebra.AlgebraError)@\spxentry{AlgebraError}\spxextra{class in algebra.AlgebraError}}{2}
+\indexentry{BAD\_DEMOTION (AlgebraError attribute)@\spxentry{BAD\_DEMOTION}\spxextra{AlgebraError attribute}}{2}
+\indexentry{BAD\_PROMOTION (AlgebraError attribute)@\spxentry{BAD\_PROMOTION}\spxextra{AlgebraError attribute}}{2}
+\indexentry{BAD\_REDUCTION (AlgebraError attribute)@\spxentry{BAD\_REDUCTION}\spxextra{AlgebraError attribute}}{2}
+\indexentry{BUILD\_VMAP\_FAILED (AlgebraError attribute)@\spxentry{BUILD\_VMAP\_FAILED}\spxextra{AlgebraError attribute}}{2}
+\indexentry{DIVIDE\_BY\_ZERO (AlgebraError attribute)@\spxentry{DIVIDE\_BY\_ZERO}\spxextra{AlgebraError attribute}}{2}
+\indexentry{DOMAIN\_CONFLICT (AlgebraError attribute)@\spxentry{DOMAIN\_CONFLICT}\spxextra{AlgebraError attribute}}{2}
+\indexentry{DOMAIN\_NOT\_ALIGNED (AlgebraError attribute)@\spxentry{DOMAIN\_NOT\_ALIGNED}\spxextra{AlgebraError attribute}}{2}
+\indexentry{FALLBACK\_FLAG\_NOT\_ALIGNED (AlgebraError attribute)@\spxentry{FALLBACK\_FLAG\_NOT\_ALIGNED}\spxextra{AlgebraError attribute}}{2}
+\indexentry{FromCode() (AlgebraError static method)@\spxentry{FromCode()}\spxextra{AlgebraError static method}}{2}
+\indexentry{NORMALIZE\_FLAG\_NOT\_ALIGNED (AlgebraError attribute)@\spxentry{NORMALIZE\_FLAG\_NOT\_ALIGNED}\spxextra{AlgebraError attribute}}{2}
+\indexentry{NO\_ERROR (AlgebraError attribute)@\spxentry{NO\_ERROR}\spxextra{AlgebraError attribute}}{2}
+\indexentry{PARAM\_CONSISTENCY\_CHECK\_FAILED (AlgebraError attribute)@\spxentry{PARAM\_CONSISTENCY\_CHECK\_FAILED}\spxextra{AlgebraError attribute}}{2}
+\indexentry{RING\_COMPUTE\_CHECK\_FAILED (AlgebraError attribute)@\spxentry{RING\_COMPUTE\_CHECK\_FAILED}\spxextra{AlgebraError attribute}}{2}
+\indexentry{RING\_COMPUTE\_FAILED (AlgebraError attribute)@\spxentry{RING\_COMPUTE\_FAILED}\spxextra{AlgebraError attribute}}{2}
+\indexentry{TRAIT\_NOT\_ALIGNED (AlgebraError attribute)@\spxentry{TRAIT\_NOT\_ALIGNED}\spxextra{AlgebraError attribute}}{2}
+\indexentry{TREE\_CONSISTENCY\_CHECK\_FAILED (AlgebraError attribute)@\spxentry{TREE\_CONSISTENCY\_CHECK\_FAILED}\spxextra{AlgebraError attribute}}{2}
+\indexentry{TYPE\_GRAPH\_INIT\_FAILED (AlgebraError attribute)@\spxentry{TYPE\_GRAPH\_INIT\_FAILED}\spxextra{AlgebraError attribute}}{2}
+\indexentry{TYPE\_GRAPH\_REG\_FAILED (AlgebraError attribute)@\spxentry{TYPE\_GRAPH\_REG\_FAILED}\spxextra{AlgebraError attribute}}{3}
+\indexentry{TYPE\_GRAPH\_ROUTE\_FAILED (AlgebraError attribute)@\spxentry{TYPE\_GRAPH\_ROUTE\_FAILED}\spxextra{AlgebraError attribute}}{3}
+\indexentry{VAR\_MAP\_NOT\_SORTED (AlgebraError attribute)@\spxentry{VAR\_MAP\_NOT\_SORTED}\spxextra{AlgebraError attribute}}{3}
+\indexentry{code (AlgebraError property)@\spxentry{code}\spxextra{AlgebraError property}}{3}
+\indexentry{msg (AlgebraError property)@\spxentry{msg}\spxextra{AlgebraError property}}{3}
+\indexentry{module@\spxentry{module}!algebra.AlgebraicWrapper@\spxentry{algebra.AlgebraicWrapper}}{3}
+\indexentry{algebra.AlgebraicWrapper@\spxentry{algebra.AlgebraicWrapper}!module@\spxentry{module}}{3}
+\indexentry{AlgebraicWrapper (class in algebra.AlgebraicWrapper)@\spxentry{AlgebraicWrapper}\spxextra{class in algebra.AlgebraicWrapper}}{3}
+\indexentry{\_dispatch\_fallback\_() (AlgebraicWrapper static method)@\spxentry{\_dispatch\_fallback\_()}\spxextra{AlgebraicWrapper static method}}{3}
+\indexentry{\_dispatch\_promotion\_() (AlgebraicWrapper static method)@\spxentry{\_dispatch\_promotion\_()}\spxextra{AlgebraicWrapper static method}}{3}
+\indexentry{fallback() (AlgebraicWrapper method)@\spxentry{fallback()}\spxextra{AlgebraicWrapper method}}{3}
+\indexentry{normalize() (AlgebraicWrapper method)@\spxentry{normalize()}\spxextra{AlgebraicWrapper method}}{3}
+\indexentry{promote() (AlgebraicWrapper method)@\spxentry{promote()}\spxextra{AlgebraicWrapper method}}{3}
+\indexentry{module@\spxentry{module}!algebra.BaseList@\spxentry{algebra.BaseList}}{4}
+\indexentry{algebra.BaseList@\spxentry{algebra.BaseList}!module@\spxentry{module}}{4}
+\indexentry{BaseList (class in algebra.BaseList)@\spxentry{BaseList}\spxextra{class in algebra.BaseList}}{4}
+\indexentry{\_\_eq\_\_() (BaseList method)@\spxentry{\_\_eq\_\_()}\spxextra{BaseList method}}{4}
+\indexentry{equal\_list() (BaseList static method)@\spxentry{equal\_list()}\spxextra{BaseList static method}}{4}
+\indexentry{get\_copy() (BaseList static method)@\spxentry{get\_copy()}\spxextra{BaseList static method}}{4}
+\indexentry{hinge() (BaseList static method)@\spxentry{hinge()}\spxextra{BaseList static method}}{4}
+\indexentry{tail() (BaseList static method)@\spxentry{tail()}\spxextra{BaseList static method}}{4}
+\indexentry{zip() (BaseList static method)@\spxentry{zip()}\spxextra{BaseList static method}}{4}
+\indexentry{module@\spxentry{module}!algebra.CommStruct@\spxentry{algebra.CommStruct}}{5}
+\indexentry{algebra.CommStruct@\spxentry{algebra.CommStruct}!module@\spxentry{module}}{5}
+\indexentry{IdentityLRUCache (class in algebra.CommStruct)@\spxentry{IdentityLRUCache}\spxextra{class in algebra.CommStruct}}{5}
+\indexentry{clear() (IdentityLRUCache method)@\spxentry{clear()}\spxextra{IdentityLRUCache method}}{5}
+\indexentry{get() (IdentityLRUCache method)@\spxentry{get()}\spxextra{IdentityLRUCache method}}{5}
+\indexentry{put() (IdentityLRUCache method)@\spxentry{put()}\spxextra{IdentityLRUCache method}}{5}
+\indexentry{module@\spxentry{module}!algebra.DomainLevel@\spxentry{algebra.DomainLevel}}{5}
+\indexentry{algebra.DomainLevel@\spxentry{algebra.DomainLevel}!module@\spxentry{module}}{5}
+\indexentry{DomainLevel (class in algebra.DomainLevel)@\spxentry{DomainLevel}\spxextra{class in algebra.DomainLevel}}{5}
+\indexentry{CPLX (DomainLevel attribute)@\spxentry{CPLX}\spxextra{DomainLevel attribute}}{5}
+\indexentry{FRAC (DomainLevel attribute)@\spxentry{FRAC}\spxextra{DomainLevel attribute}}{5}
+\indexentry{INT (DomainLevel attribute)@\spxentry{INT}\spxextra{DomainLevel attribute}}{5}
+\indexentry{NIL (DomainLevel attribute)@\spxentry{NIL}\spxextra{DomainLevel attribute}}{5}
+\indexentry{POLY (DomainLevel attribute)@\spxentry{POLY}\spxextra{DomainLevel attribute}}{5}
+\indexentry{RAT (DomainLevel attribute)@\spxentry{RAT}\spxextra{DomainLevel attribute}}{5}
+\indexentry{aquire\_trait() (in module algebra.DomainLevel)@\spxentry{aquire\_trait()}\spxextra{in module algebra.DomainLevel}}{5}
+\indexentry{get\_domain\_with\_trait() (in module algebra.DomainLevel)@\spxentry{get\_domain\_with\_trait()}\spxextra{in module algebra.DomainLevel}}{5}
+\indexentry{get\_trait\_with\_domain() (in module algebra.DomainLevel)@\spxentry{get\_trait\_with\_domain()}\spxextra{in module algebra.DomainLevel}}{5}
+\indexentry{has\_div\_element() (in module algebra.DomainLevel)@\spxentry{has\_div\_element()}\spxextra{in module algebra.DomainLevel}}{5}
+\indexentry{setup\_div\_struct\_map() (in module algebra.DomainLevel)@\spxentry{setup\_div\_struct\_map()}\spxextra{in module algebra.DomainLevel}}{5}
+\indexentry{setup\_trait\_list() (in module algebra.DomainLevel)@\spxentry{setup\_trait\_list()}\spxextra{in module algebra.DomainLevel}}{6}
+\indexentry{setup\_trait\_map() (in module algebra.DomainLevel)@\spxentry{setup\_trait\_map()}\spxextra{in module algebra.DomainLevel}}{6}
+\indexentry{module@\spxentry{module}!algebra.FlagsEnum@\spxentry{algebra.FlagsEnum}}{6}
+\indexentry{algebra.FlagsEnum@\spxentry{algebra.FlagsEnum}!module@\spxentry{module}}{6}
+\indexentry{FlagsEnum (class in algebra.FlagsEnum)@\spxentry{FlagsEnum}\spxextra{class in algebra.FlagsEnum}}{6}
+\indexentry{module@\spxentry{module}!algebra.GaussianInt@\spxentry{algebra.GaussianInt}}{6}
+\indexentry{algebra.GaussianInt@\spxentry{algebra.GaussianInt}!module@\spxentry{module}}{6}
+\indexentry{GaussianInt (class in algebra.GaussianInt)@\spxentry{GaussianInt}\spxextra{class in algebra.GaussianInt}}{6}
+\indexentry{\_\_add\_\_() (GaussianInt method)@\spxentry{\_\_add\_\_()}\spxextra{GaussianInt method}}{6}
+\indexentry{\_\_bool\_\_() (GaussianInt method)@\spxentry{\_\_bool\_\_()}\spxextra{GaussianInt method}}{6}
+\indexentry{\_\_divmod\_\_() (GaussianInt method)@\spxentry{\_\_divmod\_\_()}\spxextra{GaussianInt method}}{6}
+\indexentry{\_\_eq\_\_() (GaussianInt method)@\spxentry{\_\_eq\_\_()}\spxextra{GaussianInt method}}{6}
+\indexentry{\_\_mul\_\_() (GaussianInt method)@\spxentry{\_\_mul\_\_()}\spxextra{GaussianInt method}}{6}
+\indexentry{\_\_neg\_\_() (GaussianInt method)@\spxentry{\_\_neg\_\_()}\spxextra{GaussianInt method}}{6}
+\indexentry{\_\_sub\_\_() (GaussianInt method)@\spxentry{\_\_sub\_\_()}\spxextra{GaussianInt method}}{6}
+\indexentry{\_get\_div\_struct\_() (GaussianInt method)@\spxentry{\_get\_div\_struct\_()}\spxextra{GaussianInt method}}{6}
+\indexentry{\_get\_num\_den\_() (GaussianInt method)@\spxentry{\_get\_num\_den\_()}\spxextra{GaussianInt method}}{6}
+\indexentry{\_idivmod\_nearest\_() (GaussianInt static method)@\spxentry{\_idivmod\_nearest\_()}\spxextra{GaussianInt static method}}{6}
+\indexentry{is\_unit() (GaussianInt method)@\spxentry{is\_unit()}\spxextra{GaussianInt method}}{7}
+\indexentry{module@\spxentry{module}!algebra.IntType@\spxentry{algebra.IntType}}{7}
+\indexentry{algebra.IntType@\spxentry{algebra.IntType}!module@\spxentry{module}}{7}
+\indexentry{IntType (class in algebra.IntType)@\spxentry{IntType}\spxextra{class in algebra.IntType}}{7}
+\indexentry{\_\_add\_\_() (IntType method)@\spxentry{\_\_add\_\_()}\spxextra{IntType method}}{7}
+\indexentry{\_\_bool\_\_() (IntType method)@\spxentry{\_\_bool\_\_()}\spxextra{IntType method}}{7}
+\indexentry{\_\_divmod\_\_() (IntType method)@\spxentry{\_\_divmod\_\_()}\spxextra{IntType method}}{7}
+\indexentry{\_\_eq\_\_() (IntType method)@\spxentry{\_\_eq\_\_()}\spxextra{IntType method}}{7}
+\indexentry{\_\_mul\_\_() (IntType method)@\spxentry{\_\_mul\_\_()}\spxextra{IntType method}}{7}
+\indexentry{\_\_neg\_\_() (IntType method)@\spxentry{\_\_neg\_\_()}\spxextra{IntType method}}{7}
+\indexentry{\_\_sub\_\_() (IntType method)@\spxentry{\_\_sub\_\_()}\spxextra{IntType method}}{7}
+\indexentry{\_get\_div\_struct\_() (IntType method)@\spxentry{\_get\_div\_struct\_()}\spxextra{IntType method}}{7}
+\indexentry{\_get\_num\_den\_() (IntType method)@\spxentry{\_get\_num\_den\_()}\spxextra{IntType method}}{7}
+\indexentry{fallback() (IntType method)@\spxentry{fallback()}\spxextra{IntType method}}{7}
+\indexentry{is\_one() (IntType method)@\spxentry{is\_one()}\spxextra{IntType method}}{7}
+\indexentry{is\_unit() (IntType method)@\spxentry{is\_unit()}\spxextra{IntType method}}{7}
+\indexentry{normalize() (IntType method)@\spxentry{normalize()}\spxextra{IntType method}}{7}
+\indexentry{promote() (IntType method)@\spxentry{promote()}\spxextra{IntType method}}{8}
+\indexentry{module@\spxentry{module}!algebra.MCD@\spxentry{algebra.MCD}}{8}
+\indexentry{algebra.MCD@\spxentry{algebra.MCD}!module@\spxentry{module}}{8}
+\indexentry{lcm() (in module algebra.MCD)@\spxentry{lcm()}\spxextra{in module algebra.MCD}}{8}
+\indexentry{mcd() (in module algebra.MCD)@\spxentry{mcd()}\spxextra{in module algebra.MCD}}{8}
+\indexentry{module@\spxentry{module}!algebra.NilType@\spxentry{algebra.NilType}}{8}
+\indexentry{algebra.NilType@\spxentry{algebra.NilType}!module@\spxentry{module}}{8}
+\indexentry{NilType (class in algebra.NilType)@\spxentry{NilType}\spxextra{class in algebra.NilType}}{8}
+\indexentry{\_\_add\_\_() (NilType method)@\spxentry{\_\_add\_\_()}\spxextra{NilType method}}{8}
+\indexentry{\_\_bool\_\_() (NilType method)@\spxentry{\_\_bool\_\_()}\spxextra{NilType method}}{8}
+\indexentry{\_\_eq\_\_() (NilType method)@\spxentry{\_\_eq\_\_()}\spxextra{NilType method}}{8}
+\indexentry{\_\_mul\_\_() (NilType method)@\spxentry{\_\_mul\_\_()}\spxextra{NilType method}}{8}
+\indexentry{\_\_neg\_\_() (NilType method)@\spxentry{\_\_neg\_\_()}\spxextra{NilType method}}{8}
+\indexentry{\_\_sub\_\_() (NilType method)@\spxentry{\_\_sub\_\_()}\spxextra{NilType method}}{8}
+\indexentry{\_initialized (NilType attribute)@\spxentry{\_initialized}\spxextra{NilType attribute}}{8}
+\indexentry{\_instance (NilType attribute)@\spxentry{\_instance}\spxextra{NilType attribute}}{8}
+\indexentry{fallback() (NilType method)@\spxentry{fallback()}\spxextra{NilType method}}{8}
+\indexentry{normalize() (NilType method)@\spxentry{normalize()}\spxextra{NilType method}}{8}
+\indexentry{promote() (NilType method)@\spxentry{promote()}\spxextra{NilType method}}{9}
+\indexentry{module@\spxentry{module}!algebra.PolyEngine@\spxentry{algebra.PolyEngine}}{9}
+\indexentry{algebra.PolyEngine@\spxentry{algebra.PolyEngine}!module@\spxentry{module}}{9}
+\indexentry{CalcFullBaseChain() (in module algebra.PolyEngine)@\spxentry{CalcFullBaseChain()}\spxextra{in module algebra.PolyEngine}}{9}
+\indexentry{CalcFullBaseChainOnRing() (in module algebra.PolyEngine)@\spxentry{CalcFullBaseChainOnRing()}\spxextra{in module algebra.PolyEngine}}{9}
+\indexentry{VerifyAlgebraTree() (in module algebra.PolyEngine)@\spxentry{VerifyAlgebraTree()}\spxextra{in module algebra.PolyEngine}}{9}
+\indexentry{VerifyAlgebraTreeOnRing() (in module algebra.PolyEngine)@\spxentry{VerifyAlgebraTreeOnRing()}\spxextra{in module algebra.PolyEngine}}{9}
+\indexentry{\_pop\_back\_stack\_() (in module algebra.PolyEngine)@\spxentry{\_pop\_back\_stack\_()}\spxextra{in module algebra.PolyEngine}}{9}
+\indexentry{\_push\_in\_stack\_() (in module algebra.PolyEngine)@\spxentry{\_push\_in\_stack\_()}\spxextra{in module algebra.PolyEngine}}{9}
+\indexentry{\_sub\_verify\_tree\_() (in module algebra.PolyEngine)@\spxentry{\_sub\_verify\_tree\_()}\spxextra{in module algebra.PolyEngine}}{9}
+\indexentry{module@\spxentry{module}!algebra.PolyFracType@\spxentry{algebra.PolyFracType}}{10}
+\indexentry{algebra.PolyFracType@\spxentry{algebra.PolyFracType}!module@\spxentry{module}}{10}
+\indexentry{PolyFracInitStructure (class in algebra.PolyFracType)@\spxentry{PolyFracInitStructure}\spxextra{class in algebra.PolyFracType}}{10}
+\indexentry{PolyFracType (class in algebra.PolyFracType)@\spxentry{PolyFracType}\spxextra{class in algebra.PolyFracType}}{10}
+\indexentry{\_\_add\_\_() (PolyFracType method)@\spxentry{\_\_add\_\_()}\spxextra{PolyFracType method}}{10}
+\indexentry{\_\_bool\_\_() (PolyFracType method)@\spxentry{\_\_bool\_\_()}\spxextra{PolyFracType method}}{10}
+\indexentry{\_\_eq\_\_() (PolyFracType method)@\spxentry{\_\_eq\_\_()}\spxextra{PolyFracType method}}{10}
+\indexentry{\_\_mul\_\_() (PolyFracType method)@\spxentry{\_\_mul\_\_()}\spxextra{PolyFracType method}}{10}
+\indexentry{\_\_neg\_\_() (PolyFracType method)@\spxentry{\_\_neg\_\_()}\spxextra{PolyFracType method}}{10}
+\indexentry{\_\_sub\_\_() (PolyFracType method)@\spxentry{\_\_sub\_\_()}\spxextra{PolyFracType method}}{10}
+\indexentry{\_\_truediv\_\_() (PolyFracType method)@\spxentry{\_\_truediv\_\_()}\spxextra{PolyFracType method}}{10}
+\indexentry{\_get\_div\_struct\_() (PolyFracType method)@\spxentry{\_get\_div\_struct\_()}\spxextra{PolyFracType method}}{10}
+\indexentry{\_get\_num\_den\_() (PolyFracType method)@\spxentry{\_get\_num\_den\_()}\spxextra{PolyFracType method}}{11}
+\indexentry{fake\_create\_var\_map() (PolyFracType method)@\spxentry{fake\_create\_var\_map()}\spxextra{PolyFracType method}}{11}
+\indexentry{fallback() (PolyFracType method)@\spxentry{fallback()}\spxextra{PolyFracType method}}{11}
+\indexentry{final\_adjust\_den() (PolyFracType method)@\spxentry{final\_adjust\_den()}\spxextra{PolyFracType method}}{11}
+\indexentry{is\_one() (PolyFracType method)@\spxentry{is\_one()}\spxextra{PolyFracType method}}{11}
+\indexentry{is\_unit() (PolyFracType method)@\spxentry{is\_unit()}\spxextra{PolyFracType method}}{11}
+\indexentry{normalize() (PolyFracType method)@\spxentry{normalize()}\spxextra{PolyFracType method}}{11}
+\indexentry{promote() (PolyFracType method)@\spxentry{promote()}\spxextra{PolyFracType method}}{11}
+\indexentry{module@\spxentry{module}!algebra.PolyMath@\spxentry{algebra.PolyMath}}{11}
+\indexentry{algebra.PolyMath@\spxentry{algebra.PolyMath}!module@\spxentry{module}}{11}
+\indexentry{PolyMath (class in algebra.PolyMath)@\spxentry{PolyMath}\spxextra{class in algebra.PolyMath}}{11}
+\indexentry{CombineTerms() (PolyMath static method)@\spxentry{CombineTerms()}\spxextra{PolyMath static method}}{11}
+\indexentry{IterExpandMul() (PolyMath static method)@\spxentry{IterExpandMul()}\spxextra{PolyMath static method}}{11}
+\indexentry{PolyMath.IterList (class in algebra.PolyMath)@\spxentry{PolyMath.IterList}\spxextra{class in algebra.PolyMath}}{11}
+\indexentry{\_\_bool\_\_() (PolyMath.IterList method)@\spxentry{\_\_bool\_\_()}\spxextra{PolyMath.IterList method}}{11}
+\indexentry{fetch() (PolyMath.IterList method)@\spxentry{fetch()}\spxextra{PolyMath.IterList method}}{12}
+\indexentry{length() (PolyMath.IterList method)@\spxentry{length()}\spxextra{PolyMath.IterList method}}{12}
+\indexentry{set\_param() (PolyMath.IterList method)@\spxentry{set\_param()}\spxextra{PolyMath.IterList method}}{12}
+\indexentry{MAX\_FLAT\_MUL\_ITER\_ITEM\_CNT (PolyMath attribute)@\spxentry{MAX\_FLAT\_MUL\_ITER\_ITEM\_CNT}\spxextra{PolyMath attribute}}{12}
+\indexentry{MergeTerms() (PolyMath static method)@\spxentry{MergeTerms()}\spxextra{PolyMath static method}}{12}
+\indexentry{MergingAddition() (PolyMath static method)@\spxentry{MergingAddition()}\spxextra{PolyMath static method}}{12}
+\indexentry{MergingSubtraction() (PolyMath static method)@\spxentry{MergingSubtraction()}\spxextra{PolyMath static method}}{12}
+\indexentry{PolyMath.NilTermContainer (class in algebra.PolyMath)@\spxentry{PolyMath.NilTermContainer}\spxextra{class in algebra.PolyMath}}{12}
+\indexentry{PreStream() (PolyMath static method)@\spxentry{PreStream()}\spxextra{PolyMath static method}}{12}
+\indexentry{SetMulWindowSize() (PolyMath static method)@\spxentry{SetMulWindowSize()}\spxextra{PolyMath static method}}{12}
+\indexentry{SortPolynomialTerms() (PolyMath static method)@\spxentry{SortPolynomialTerms()}\spxextra{PolyMath static method}}{12}
+\indexentry{StreamingDivision() (PolyMath static method)@\spxentry{StreamingDivision()}\spxextra{PolyMath static method}}{13}
+\indexentry{StreamingMultiplication() (PolyMath static method)@\spxentry{StreamingMultiplication()}\spxextra{PolyMath static method}}{13}
+\indexentry{\_gen\_remapped\_pow\_tuple\_() (PolyMath static method)@\spxentry{\_gen\_remapped\_pow\_tuple\_()}\spxextra{PolyMath static method}}{13}
+\indexentry{\_mul\_combine\_pow\_tuple\_() (PolyMath static method)@\spxentry{\_mul\_combine\_pow\_tuple\_()}\spxextra{PolyMath static method}}{13}
+\indexentry{\_remapped\_pred\_key\_() (PolyMath static method)@\spxentry{\_remapped\_pred\_key\_()}\spxextra{PolyMath static method}}{13}
+\indexentry{VarMgr (class in algebra.PolyMath)@\spxentry{VarMgr}\spxextra{class in algebra.PolyMath}}{13}
+\indexentry{BuildTransientMap() (VarMgr static method)@\spxentry{BuildTransientMap()}\spxextra{VarMgr static method}}{13}
+\indexentry{BuildVarMap() (VarMgr static method)@\spxentry{BuildVarMap()}\spxextra{VarMgr static method}}{13}
+\indexentry{IntersectMap() (VarMgr static method)@\spxentry{IntersectMap()}\spxextra{VarMgr static method}}{14}
+\indexentry{ReduceVarMap() (VarMgr static method)@\spxentry{ReduceVarMap()}\spxextra{VarMgr static method}}{14}
+\indexentry{UnionMap() (VarMgr static method)@\spxentry{UnionMap()}\spxextra{VarMgr static method}}{14}
+\indexentry{module@\spxentry{module}!algebra.PolyType@\spxentry{algebra.PolyType}}{14}
+\indexentry{algebra.PolyType@\spxentry{algebra.PolyType}!module@\spxentry{module}}{14}
+\indexentry{PolyType (class in algebra.PolyType)@\spxentry{PolyType}\spxextra{class in algebra.PolyType}}{14}
+\indexentry{\_\_add\_\_() (PolyType method)@\spxentry{\_\_add\_\_()}\spxextra{PolyType method}}{14}
+\indexentry{\_\_bool\_\_() (PolyType method)@\spxentry{\_\_bool\_\_()}\spxextra{PolyType method}}{14}
+\indexentry{\_\_divmod\_\_() (PolyType method)@\spxentry{\_\_divmod\_\_()}\spxextra{PolyType method}}{14}
+\indexentry{\_\_eq\_\_() (PolyType method)@\spxentry{\_\_eq\_\_()}\spxextra{PolyType method}}{14}
+\indexentry{\_\_mul\_\_() (PolyType method)@\spxentry{\_\_mul\_\_()}\spxextra{PolyType method}}{14}
+\indexentry{\_\_neg\_\_() (PolyType method)@\spxentry{\_\_neg\_\_()}\spxextra{PolyType method}}{14}
+\indexentry{\_\_sub\_\_() (PolyType method)@\spxentry{\_\_sub\_\_()}\spxextra{PolyType method}}{14}
+\indexentry{\_gen\_one\_node\_() (PolyType method)@\spxentry{\_gen\_one\_node\_()}\spxextra{PolyType method}}{15}
+\indexentry{\_gen\_zero\_node\_() (PolyType method)@\spxentry{\_gen\_zero\_node\_()}\spxextra{PolyType method}}{15}
+\indexentry{\_get\_div\_struct\_() (PolyType method)@\spxentry{\_get\_div\_struct\_()}\spxextra{PolyType method}}{15}
+\indexentry{\_get\_num\_den\_() (PolyType method)@\spxentry{\_get\_num\_den\_()}\spxextra{PolyType method}}{15}
+\indexentry{align\_var\_map() (PolyType method)@\spxentry{align\_var\_map()}\spxextra{PolyType method}}{15}
+\indexentry{fallback() (PolyType method)@\spxentry{fallback()}\spxextra{PolyType method}}{15}
+\indexentry{is\_one() (PolyType method)@\spxentry{is\_one()}\spxextra{PolyType method}}{15}
+\indexentry{is\_unit() (PolyType method)@\spxentry{is\_unit()}\spxextra{PolyType method}}{15}
+\indexentry{normalize() (PolyType method)@\spxentry{normalize()}\spxextra{PolyType method}}{15}
+\indexentry{promote() (PolyType method)@\spxentry{promote()}\spxextra{PolyType method}}{15}
+\indexentry{sort\_and\_combine\_terms() (PolyType method)@\spxentry{sort\_and\_combine\_terms()}\spxextra{PolyType method}}{15}
+\indexentry{module@\spxentry{module}!algebra.RatCplxType@\spxentry{algebra.RatCplxType}}{15}
+\indexentry{algebra.RatCplxType@\spxentry{algebra.RatCplxType}!module@\spxentry{module}}{15}
+\indexentry{RatCplxType (class in algebra.RatCplxType)@\spxentry{RatCplxType}\spxextra{class in algebra.RatCplxType}}{15}
+\indexentry{\_\_add\_\_() (RatCplxType method)@\spxentry{\_\_add\_\_()}\spxextra{RatCplxType method}}{15}
+\indexentry{\_\_bool\_\_() (RatCplxType method)@\spxentry{\_\_bool\_\_()}\spxextra{RatCplxType method}}{16}
+\indexentry{\_\_eq\_\_() (RatCplxType method)@\spxentry{\_\_eq\_\_()}\spxextra{RatCplxType method}}{16}
+\indexentry{\_\_mul\_\_() (RatCplxType method)@\spxentry{\_\_mul\_\_()}\spxextra{RatCplxType method}}{16}
+\indexentry{\_\_neg\_\_() (RatCplxType method)@\spxentry{\_\_neg\_\_()}\spxextra{RatCplxType method}}{16}
+\indexentry{\_\_sub\_\_() (RatCplxType method)@\spxentry{\_\_sub\_\_()}\spxextra{RatCplxType method}}{16}
+\indexentry{\_\_truediv\_\_() (RatCplxType method)@\spxentry{\_\_truediv\_\_()}\spxextra{RatCplxType method}}{16}
+\indexentry{\_get\_div\_struct\_() (RatCplxType method)@\spxentry{\_get\_div\_struct\_()}\spxextra{RatCplxType method}}{16}
+\indexentry{\_get\_num\_den\_() (RatCplxType method)@\spxentry{\_get\_num\_den\_()}\spxextra{RatCplxType method}}{16}
+\indexentry{fallback() (RatCplxType method)@\spxentry{fallback()}\spxextra{RatCplxType method}}{16}
+\indexentry{is\_one() (RatCplxType method)@\spxentry{is\_one()}\spxextra{RatCplxType method}}{16}
+\indexentry{is\_unit() (RatCplxType method)@\spxentry{is\_unit()}\spxextra{RatCplxType method}}{16}
+\indexentry{normalize() (RatCplxType method)@\spxentry{normalize()}\spxextra{RatCplxType method}}{16}
+\indexentry{promote() (RatCplxType method)@\spxentry{promote()}\spxextra{RatCplxType method}}{16}
+\indexentry{module@\spxentry{module}!algebra.RatType@\spxentry{algebra.RatType}}{16}
+\indexentry{algebra.RatType@\spxentry{algebra.RatType}!module@\spxentry{module}}{16}
+\indexentry{RatType (class in algebra.RatType)@\spxentry{RatType}\spxextra{class in algebra.RatType}}{16}
+\indexentry{\_\_add\_\_() (RatType method)@\spxentry{\_\_add\_\_()}\spxextra{RatType method}}{16}
+\indexentry{\_\_bool\_\_() (RatType method)@\spxentry{\_\_bool\_\_()}\spxextra{RatType method}}{17}
+\indexentry{\_\_eq\_\_() (RatType method)@\spxentry{\_\_eq\_\_()}\spxextra{RatType method}}{17}
+\indexentry{\_\_mul\_\_() (RatType method)@\spxentry{\_\_mul\_\_()}\spxextra{RatType method}}{17}
+\indexentry{\_\_neg\_\_() (RatType method)@\spxentry{\_\_neg\_\_()}\spxextra{RatType method}}{17}
+\indexentry{\_\_sub\_\_() (RatType method)@\spxentry{\_\_sub\_\_()}\spxextra{RatType method}}{17}
+\indexentry{\_\_truediv\_\_() (RatType method)@\spxentry{\_\_truediv\_\_()}\spxextra{RatType method}}{17}
+\indexentry{\_get\_div\_struct\_() (RatType method)@\spxentry{\_get\_div\_struct\_()}\spxextra{RatType method}}{17}
+\indexentry{\_get\_num\_den\_() (RatType method)@\spxentry{\_get\_num\_den\_()}\spxextra{RatType method}}{17}
+\indexentry{fallback() (RatType method)@\spxentry{fallback()}\spxextra{RatType method}}{17}
+\indexentry{is\_one() (RatType method)@\spxentry{is\_one()}\spxextra{RatType method}}{17}
+\indexentry{is\_unit() (RatType method)@\spxentry{is\_unit()}\spxextra{RatType method}}{17}
+\indexentry{normalize() (RatType method)@\spxentry{normalize()}\spxextra{RatType method}}{17}
+\indexentry{promote() (RatType method)@\spxentry{promote()}\spxextra{RatType method}}{17}
+\indexentry{module@\spxentry{module}!algebra.Reduction@\spxentry{algebra.Reduction}}{18}
+\indexentry{algebra.Reduction@\spxentry{algebra.Reduction}!module@\spxentry{module}}{18}
+\indexentry{Reduction (class in algebra.Reduction)@\spxentry{Reduction}\spxextra{class in algebra.Reduction}}{18}
+\indexentry{ExecuteIntReduction() (Reduction static method)@\spxentry{ExecuteIntReduction()}\spxextra{Reduction static method}}{18}
+\indexentry{ExecutePolyReduction() (Reduction static method)@\spxentry{ExecutePolyReduction()}\spxextra{Reduction static method}}{18}
+\indexentry{Reduction.IntReductor (class in algebra.Reduction)@\spxentry{Reduction.IntReductor}\spxextra{class in algebra.Reduction}}{18}
+\indexentry{\_\_divmod\_\_() (Reduction.IntReductor method)@\spxentry{\_\_divmod\_\_()}\spxextra{Reduction.IntReductor method}}{18}
+\indexentry{PolyDemoteNonMainVars() (Reduction static method)@\spxentry{PolyDemoteNonMainVars()}\spxextra{Reduction static method}}{18}
+\indexentry{PolyLiftLowerVars() (Reduction static method)@\spxentry{PolyLiftLowerVars()}\spxextra{Reduction static method}}{18}
+\indexentry{PolyReduceMultiVar() (Reduction static method)@\spxentry{PolyReduceMultiVar()}\spxextra{Reduction static method}}{18}
+\indexentry{PolyReduceSingleVar() (Reduction static method)@\spxentry{PolyReduceSingleVar()}\spxextra{Reduction static method}}{18}
+\indexentry{PolyReduceSingleVarBaseInt() (Reduction static method)@\spxentry{PolyReduceSingleVarBaseInt()}\spxextra{Reduction static method}}{19}
+\indexentry{Reduction.Reductor (class in algebra.Reduction)@\spxentry{Reduction.Reductor}\spxextra{class in algebra.Reduction}}{19}
+\indexentry{\_\_divmod\_\_() (Reduction.Reductor method)@\spxentry{\_\_divmod\_\_()}\spxextra{Reduction.Reductor method}}{19}
+\indexentry{\_extract\_coeff\_factors\_() (Reduction static method)@\spxentry{\_extract\_coeff\_factors\_()}\spxextra{Reduction static method}}{19}
+\indexentry{\_handle\_mcd\_result\_() (Reduction static method)@\spxentry{\_handle\_mcd\_result\_()}\spxextra{Reduction static method}}{19}
+\indexentry{\_handle\_post\_reduction\_() (Reduction static method)@\spxentry{\_handle\_post\_reduction\_()}\spxextra{Reduction static method}}{19}
+\indexentry{\_handle\_zero\_mcd\_result\_() (Reduction static method)@\spxentry{\_handle\_zero\_mcd\_result\_()}\spxextra{Reduction static method}}{19}
+\indexentry{\_reduce\_poly\_coeffs\_() (Reduction static method)@\spxentry{\_reduce\_poly\_coeffs\_()}\spxextra{Reduction static method}}{19}
+\indexentry{ReductionTarget (class in algebra.Reduction)@\spxentry{ReductionTarget}\spxextra{class in algebra.Reduction}}{20}
+\indexentry{UNIT\_REMAINDER (ReductionTarget attribute)@\spxentry{UNIT\_REMAINDER}\spxextra{ReductionTarget attribute}}{20}
+\indexentry{ZERO\_REMAINDER (ReductionTarget attribute)@\spxentry{ZERO\_REMAINDER}\spxextra{ReductionTarget attribute}}{20}
+\indexentry{ReductionType (class in algebra.Reduction)@\spxentry{ReductionType}\spxextra{class in algebra.Reduction}}{20}
+\indexentry{CALC\_BEZUR\_COEFF (ReductionType attribute)@\spxentry{CALC\_BEZUR\_COEFF}\spxextra{ReductionType attribute}}{20}
+\indexentry{CALC\_LCM (ReductionType attribute)@\spxentry{CALC\_LCM}\spxextra{ReductionType attribute}}{20}
+\indexentry{CALC\_L\_REM (ReductionType attribute)@\spxentry{CALC\_L\_REM}\spxextra{ReductionType attribute}}{20}
+\indexentry{CALC\_MCD (ReductionType attribute)@\spxentry{CALC\_MCD}\spxextra{ReductionType attribute}}{20}
+\indexentry{CALC\_R\_REM (ReductionType attribute)@\spxentry{CALC\_R\_REM}\spxextra{ReductionType attribute}}{20}
+\indexentry{reduce\_result (class in algebra.Reduction)@\spxentry{reduce\_result}\spxextra{class in algebra.Reduction}}{20}
+\indexentry{module@\spxentry{module}!algebra.Ring@\spxentry{algebra.Ring}}{20}
+\indexentry{algebra.Ring@\spxentry{algebra.Ring}!module@\spxentry{module}}{20}
+\indexentry{Ring (class in algebra.Ring)@\spxentry{Ring}\spxextra{class in algebra.Ring}}{20}
+\indexentry{\_CANONICAL\_INT\_ONE (Ring attribute)@\spxentry{\_CANONICAL\_INT\_ONE}\spxextra{Ring attribute}}{20}
+\indexentry{\_TOP\_LEVEL\_PROMOTE\_CACHE (Ring attribute)@\spxentry{\_TOP\_LEVEL\_PROMOTE\_CACHE}\spxextra{Ring attribute}}{20}
+\indexentry{\_\_add\_\_() (Ring method)@\spxentry{\_\_add\_\_()}\spxextra{Ring method}}{20}
+\indexentry{\_\_bool\_\_() (Ring method)@\spxentry{\_\_bool\_\_()}\spxextra{Ring method}}{20}
+\indexentry{\_\_eq\_\_() (Ring method)@\spxentry{\_\_eq\_\_()}\spxextra{Ring method}}{20}
+\indexentry{\_\_mul\_\_() (Ring method)@\spxentry{\_\_mul\_\_()}\spxextra{Ring method}}{21}
+\indexentry{\_\_neg\_\_() (Ring method)@\spxentry{\_\_neg\_\_()}\spxextra{Ring method}}{21}
+\indexentry{\_\_sub\_\_() (Ring method)@\spxentry{\_\_sub\_\_()}\spxextra{Ring method}}{21}
+\indexentry{\_can\_transfer\_to\_level\_() (Ring method)@\spxentry{\_can\_transfer\_to\_level\_()}\spxextra{Ring method}}{21}
+\indexentry{\_check\_and\_promote\_() (Ring static method)@\spxentry{\_check\_and\_promote\_()}\spxextra{Ring static method}}{21}
+\indexentry{\_fill\_cache\_with\_full\_chain\_() (Ring method)@\spxentry{\_fill\_cache\_with\_full\_chain\_()}\spxextra{Ring method}}{21}
+\indexentry{\_gen\_ring\_() (Ring method)@\spxentry{\_gen\_ring\_()}\spxextra{Ring method}}{21}
+\indexentry{\_get\_canonical\_int\_one\_() (Ring class method)@\spxentry{\_get\_canonical\_int\_one\_()}\spxextra{Ring class method}}{21}
+\indexentry{\_get\_div\_struct\_() (Ring method)@\spxentry{\_get\_div\_struct\_()}\spxextra{Ring method}}{21}
+\indexentry{\_get\_num\_den\_() (Ring method)@\spxentry{\_get\_num\_den\_()}\spxextra{Ring method}}{21}
+\indexentry{\_get\_real\_level\_() (Ring method)@\spxentry{\_get\_real\_level\_()}\spxextra{Ring method}}{21}
+\indexentry{\_init\_cache\_() (Ring method)@\spxentry{\_init\_cache\_()}\spxextra{Ring method}}{21}
+\indexentry{\_init\_comcache\_for\_unary\_op\_() (Ring method)@\spxentry{\_init\_comcache\_for\_unary\_op\_()}\spxextra{Ring method}}{21}
+\indexentry{\_init\_promote\_cache\_() (Ring method)@\spxentry{\_init\_promote\_cache\_()}\spxextra{Ring method}}{21}
+\indexentry{\_pre\_check\_promote\_() (Ring method)@\spxentry{\_pre\_check\_promote\_()}\spxextra{Ring method}}{21}
+\indexentry{\_specified\_check\_() (Ring method)@\spxentry{\_specified\_check\_()}\spxextra{Ring method}}{22}
+\indexentry{\_transfer\_domain\_level\_() (Ring method)@\spxentry{\_transfer\_domain\_level\_()}\spxextra{Ring method}}{22}
+\indexentry{is\_one() (Ring method)@\spxentry{is\_one()}\spxextra{Ring method}}{22}
+\indexentry{is\_unit() (Ring method)@\spxentry{is\_unit()}\spxextra{Ring method}}{22}
+\indexentry{one() (Ring method)@\spxentry{one()}\spxextra{Ring method}}{22}
+\indexentry{promote\_to\_top\_level() (Ring method)@\spxentry{promote\_to\_top\_level()}\spxextra{Ring method}}{22}
+\indexentry{zero() (Ring method)@\spxentry{zero()}\spxextra{Ring method}}{22}
+\indexentry{RingCheckFlags (class in algebra.Ring)@\spxentry{RingCheckFlags}\spxextra{class in algebra.Ring}}{22}
+\indexentry{PROMOTE\_WITH\_TRAIT (RingCheckFlags attribute)@\spxentry{PROMOTE\_WITH\_TRAIT}\spxextra{RingCheckFlags attribute}}{22}
+\indexentry{STRICT\_ALIGNMENT (RingCheckFlags attribute)@\spxentry{STRICT\_ALIGNMENT}\spxextra{RingCheckFlags attribute}}{22}
+\indexentry{module@\spxentry{module}!algebra.RingEx@\spxentry{algebra.RingEx}}{22}
+\indexentry{algebra.RingEx@\spxentry{algebra.RingEx}!module@\spxentry{module}}{22}
+\indexentry{CompRing (class in algebra.RingEx)@\spxentry{CompRing}\spxextra{class in algebra.RingEx}}{22}
+\indexentry{\_can\_transfer\_to\_level\_() (CompRing method)@\spxentry{\_can\_transfer\_to\_level\_()}\spxextra{CompRing method}}{22}
+\indexentry{\_fill\_cache\_with\_full\_chain\_() (CompRing method)@\spxentry{\_fill\_cache\_with\_full\_chain\_()}\spxextra{CompRing method}}{23}
+\indexentry{\_gen\_ring\_() (CompRing method)@\spxentry{\_gen\_ring\_()}\spxextra{CompRing method}}{23}
+\indexentry{\_init\_cache\_() (CompRing method)@\spxentry{\_init\_cache\_()}\spxextra{CompRing method}}{23}
+\indexentry{\_init\_comcache\_for\_unary\_op\_() (CompRing method)@\spxentry{\_init\_comcache\_for\_unary\_op\_()}\spxextra{CompRing method}}{23}
+\indexentry{\_init\_promote\_cache\_() (CompRing method)@\spxentry{\_init\_promote\_cache\_()}\spxextra{CompRing method}}{23}
+\indexentry{\_pre\_check\_promote\_() (CompRing method)@\spxentry{\_pre\_check\_promote\_()}\spxextra{CompRing method}}{23}
+\indexentry{\_specified\_check\_() (CompRing method)@\spxentry{\_specified\_check\_()}\spxextra{CompRing method}}{23}
+\indexentry{\_transfer\_domain\_level\_() (CompRing method)@\spxentry{\_transfer\_domain\_level\_()}\spxextra{CompRing method}}{23}
+\indexentry{DivisionCompRing (class in algebra.RingEx)@\spxentry{DivisionCompRing}\spxextra{class in algebra.RingEx}}{23}
+\indexentry{\_gen\_ring\_() (DivisionCompRing method)@\spxentry{\_gen\_ring\_()}\spxextra{DivisionCompRing method}}{23}
+\indexentry{\_specified\_check\_() (DivisionCompRing method)@\spxentry{\_specified\_check\_()}\spxextra{DivisionCompRing method}}{23}
+\indexentry{DivisionRing (class in algebra.RingEx)@\spxentry{DivisionRing}\spxextra{class in algebra.RingEx}}{23}
+\indexentry{\_\_truediv\_\_() (DivisionRing method)@\spxentry{\_\_truediv\_\_()}\spxextra{DivisionRing method}}{24}
+\indexentry{\_gen\_ring\_() (DivisionRing method)@\spxentry{\_gen\_ring\_()}\spxextra{DivisionRing method}}{24}
+\indexentry{\_specified\_check\_() (DivisionRing method)@\spxentry{\_specified\_check\_()}\spxextra{DivisionRing method}}{24}
+\indexentry{EuclideanCompRing (class in algebra.RingEx)@\spxentry{EuclideanCompRing}\spxextra{class in algebra.RingEx}}{24}
+\indexentry{\_gen\_ring\_() (EuclideanCompRing method)@\spxentry{\_gen\_ring\_()}\spxextra{EuclideanCompRing method}}{24}
+\indexentry{\_specified\_check\_() (EuclideanCompRing method)@\spxentry{\_specified\_check\_()}\spxextra{EuclideanCompRing method}}{24}
+\indexentry{EuclideanRing (class in algebra.RingEx)@\spxentry{EuclideanRing}\spxextra{class in algebra.RingEx}}{24}
+\indexentry{\_\_divmod\_\_() (EuclideanRing method)@\spxentry{\_\_divmod\_\_()}\spxextra{EuclideanRing method}}{24}
+\indexentry{\_gen\_ring\_() (EuclideanRing method)@\spxentry{\_gen\_ring\_()}\spxextra{EuclideanRing method}}{25}
+\indexentry{\_specified\_check\_() (EuclideanRing method)@\spxentry{\_specified\_check\_()}\spxextra{EuclideanRing method}}{25}
+\indexentry{module@\spxentry{module}!algebra.RingType@\spxentry{algebra.RingType}}{25}
+\indexentry{algebra.RingType@\spxentry{algebra.RingType}!module@\spxentry{module}}{25}
+\indexentry{CriticalElementIntf (class in algebra.RingType)@\spxentry{CriticalElementIntf}\spxextra{class in algebra.RingType}}{25}
+\indexentry{is\_one() (CriticalElementIntf method)@\spxentry{is\_one()}\spxextra{CriticalElementIntf method}}{25}
+\indexentry{one() (CriticalElementIntf method)@\spxentry{one()}\spxextra{CriticalElementIntf method}}{25}
+\indexentry{zero() (CriticalElementIntf method)@\spxentry{zero()}\spxextra{CriticalElementIntf method}}{25}
+\indexentry{DivisionTrait (class in algebra.RingType)@\spxentry{DivisionTrait}\spxextra{class in algebra.RingType}}{25}
+\indexentry{\_\_truediv\_\_() (DivisionTrait method)@\spxentry{\_\_truediv\_\_()}\spxextra{DivisionTrait method}}{25}
+\indexentry{EuclideanTrait (class in algebra.RingType)@\spxentry{EuclideanTrait}\spxextra{class in algebra.RingType}}{25}
+\indexentry{\_\_divmod\_\_() (EuclideanTrait method)@\spxentry{\_\_divmod\_\_()}\spxextra{EuclideanTrait method}}{25}
+\indexentry{ReductionIntf (class in algebra.RingType)@\spxentry{ReductionIntf}\spxextra{class in algebra.RingType}}{26}
+\indexentry{\_get\_div\_struct\_() (ReductionIntf method)@\spxentry{\_get\_div\_struct\_()}\spxextra{ReductionIntf method}}{26}
+\indexentry{\_get\_num\_den\_() (ReductionIntf method)@\spxentry{\_get\_num\_den\_()}\spxextra{ReductionIntf method}}{26}
+\indexentry{is\_unit() (ReductionIntf method)@\spxentry{is\_unit()}\spxextra{ReductionIntf method}}{26}
+\indexentry{RingType (class in algebra.RingType)@\spxentry{RingType}\spxextra{class in algebra.RingType}}{26}
+\indexentry{\_\_add\_\_() (RingType method)@\spxentry{\_\_add\_\_()}\spxextra{RingType method}}{26}
+\indexentry{\_\_bool\_\_() (RingType method)@\spxentry{\_\_bool\_\_()}\spxextra{RingType method}}{26}
+\indexentry{\_\_eq\_\_() (RingType method)@\spxentry{\_\_eq\_\_()}\spxextra{RingType method}}{26}
+\indexentry{\_\_mul\_\_() (RingType method)@\spxentry{\_\_mul\_\_()}\spxextra{RingType method}}{26}
+\indexentry{\_\_neg\_\_() (RingType method)@\spxentry{\_\_neg\_\_()}\spxextra{RingType method}}{26}
+\indexentry{\_\_sub\_\_() (RingType method)@\spxentry{\_\_sub\_\_()}\spxextra{RingType method}}{26}
+\indexentry{\_get\_div\_struct\_() (RingType method)@\spxentry{\_get\_div\_struct\_()}\spxextra{RingType method}}{26}
+\indexentry{\_get\_num\_den\_() (RingType method)@\spxentry{\_get\_num\_den\_()}\spxextra{RingType method}}{26}
+\indexentry{is\_one() (RingType method)@\spxentry{is\_one()}\spxextra{RingType method}}{26}
+\indexentry{is\_unit() (RingType method)@\spxentry{is\_unit()}\spxextra{RingType method}}{26}
+\indexentry{one() (RingType method)@\spxentry{one()}\spxextra{RingType method}}{27}
+\indexentry{zero() (RingType method)@\spxentry{zero()}\spxextra{RingType method}}{27}
+\indexentry{div\_num\_den (class in algebra.RingType)@\spxentry{div\_num\_den}\spxextra{class in algebra.RingType}}{27}
+\indexentry{div\_struct (class in algebra.RingType)@\spxentry{div\_struct}\spxextra{class in algebra.RingType}}{27}
+\indexentry{module@\spxentry{module}!algebra.RingUtils@\spxentry{algebra.RingUtils}}{27}
+\indexentry{algebra.RingUtils@\spxentry{algebra.RingUtils}!module@\spxentry{module}}{27}
+\indexentry{\_wrap\_up\_with\_container\_() (in module algebra.RingUtils)@\spxentry{\_wrap\_up\_with\_container\_()}\spxextra{in module algebra.RingUtils}}{27}
+\indexentry{wrap\_up\_with\_container() (in module algebra.RingUtils)@\spxentry{wrap\_up\_with\_container()}\spxextra{in module algebra.RingUtils}}{27}
+\indexentry{module@\spxentry{module}!algebra.SpecialCache@\spxentry{algebra.SpecialCache}}{27}
+\indexentry{algebra.SpecialCache@\spxentry{algebra.SpecialCache}!module@\spxentry{module}}{27}
+\indexentry{SpecialCacheStatus (class in algebra.SpecialCache)@\spxentry{SpecialCacheStatus}\spxextra{class in algebra.SpecialCache}}{27}
+\indexentry{ALGEBRA\_OBJ\_NOT\_STRICTLY\_ALIGNED (SpecialCacheStatus attribute)@\spxentry{ALGEBRA\_OBJ\_NOT\_STRICTLY\_ALIGNED}\spxextra{SpecialCacheStatus attribute}}{27}
+\indexentry{special\_cache (class in algebra.SpecialCache)@\spxentry{special\_cache}\spxextra{class in algebra.SpecialCache}}{27}
+\indexentry{\_\_bool\_\_() (special\_cache method)@\spxentry{\_\_bool\_\_()}\spxextra{special\_cache method}}{27}
+\indexentry{link() (special\_cache method)@\spxentry{link()}\spxextra{special\_cache method}}{28}
+\indexentry{module@\spxentry{module}!algebra.TraitFlags@\spxentry{algebra.TraitFlags}}{28}
+\indexentry{algebra.TraitFlags@\spxentry{algebra.TraitFlags}!module@\spxentry{module}}{28}
+\indexentry{TraitFlags (class in algebra.TraitFlags)@\spxentry{TraitFlags}\spxextra{class in algebra.TraitFlags}}{28}
+\indexentry{COMPOSITE (TraitFlags attribute)@\spxentry{COMPOSITE}\spxextra{TraitFlags attribute}}{28}
+\indexentry{DIVISION (TraitFlags attribute)@\spxentry{DIVISION}\spxextra{TraitFlags attribute}}{28}
+\indexentry{EUCLIDEAN (TraitFlags attribute)@\spxentry{EUCLIDEAN}\spxextra{TraitFlags attribute}}{28}
+\indexentry{module@\spxentry{module}!algebra.TypeFactory@\spxentry{algebra.TypeFactory}}{28}
+\indexentry{algebra.TypeFactory@\spxentry{algebra.TypeFactory}!module@\spxentry{module}}{28}
+\indexentry{TypeFactory (class in algebra.TypeFactory)@\spxentry{TypeFactory}\spxextra{class in algebra.TypeFactory}}{28}
+\indexentry{create() (TypeFactory class method)@\spxentry{create()}\spxextra{TypeFactory class method}}{28}
+\indexentry{register() (TypeFactory class method)@\spxentry{register()}\spxextra{TypeFactory class method}}{28}
+\indexentry{module@\spxentry{module}!algebra.TypeGraph@\spxentry{algebra.TypeGraph}}{29}
+\indexentry{algebra.TypeGraph@\spxentry{algebra.TypeGraph}!module@\spxentry{module}}{29}
+\indexentry{TypeGraph (class in algebra.TypeGraph)@\spxentry{TypeGraph}\spxextra{class in algebra.TypeGraph}}{29}
+\indexentry{RouteFallback() (TypeGraph class method)@\spxentry{RouteFallback()}\spxextra{TypeGraph class method}}{29}
+\indexentry{RoutePromote() (TypeGraph class method)@\spxentry{RoutePromote()}\spxextra{TypeGraph class method}}{29}
+\indexentry{\_initialized (TypeGraph attribute)@\spxentry{\_initialized}\spxextra{TypeGraph attribute}}{29}
+\indexentry{get\_fallback\_route() (TypeGraph class method)@\spxentry{get\_fallback\_route()}\spxextra{TypeGraph class method}}{29}
+\indexentry{get\_promote\_route() (TypeGraph class method)@\spxentry{get\_promote\_route()}\spxextra{TypeGraph class method}}{29}
+\indexentry{initialize() (TypeGraph class method)@\spxentry{initialize()}\spxextra{TypeGraph class method}}{29}
+\indexentry{register\_fallback\_route() (TypeGraph class method)@\spxentry{register\_fallback\_route()}\spxextra{TypeGraph class method}}{29}
+\indexentry{register\_promote\_route() (TypeGraph class method)@\spxentry{register\_promote\_route()}\spxextra{TypeGraph class method}}{29}
+\indexentry{bootstrap\_type\_graph() (in module algebra.TypeGraph)@\spxentry{bootstrap\_type\_graph()}\spxextra{in module algebra.TypeGraph}}{30}
+\indexentry{default\_fallback() (in module algebra.TypeGraph)@\spxentry{default\_fallback()}\spxextra{in module algebra.TypeGraph}}{30}
+\indexentry{default\_promote() (in module algebra.TypeGraph)@\spxentry{default\_promote()}\spxextra{in module algebra.TypeGraph}}{30}
+\indexentry{module@\spxentry{module}!algebra.Utility@\spxentry{algebra.Utility}}{30}
+\indexentry{algebra.Utility@\spxentry{algebra.Utility}!module@\spxentry{module}}{30}
+\indexentry{AlgebraVerifyFail@\spxentry{AlgebraVerifyFail}}{30}
+\indexentry{output\_err\_info() (AlgebraVerifyFail method)@\spxentry{output\_err\_info()}\spxextra{AlgebraVerifyFail method}}{30}
+\indexentry{print\_full\_stack() (AlgebraVerifyFail method)@\spxentry{print\_full\_stack()}\spxextra{AlgebraVerifyFail method}}{30}
+\indexentry{DebugLevel (class in algebra.Utility)@\spxentry{DebugLevel}\spxextra{class in algebra.Utility}}{30}
+\indexentry{DEBUG\_FULL (DebugLevel attribute)@\spxentry{DEBUG\_FULL}\spxextra{DebugLevel attribute}}{30}
+\indexentry{DEBUG\_REPORT (DebugLevel attribute)@\spxentry{DEBUG\_REPORT}\spxextra{DebugLevel attribute}}{30}
+\indexentry{DEBUG\_VERBOSE (DebugLevel attribute)@\spxentry{DEBUG\_VERBOSE}\spxextra{DebugLevel attribute}}{30}
+\indexentry{NODEBUG (DebugLevel attribute)@\spxentry{NODEBUG}\spxextra{DebugLevel attribute}}{30}
+\indexentry{RuntimeConfig (class in algebra.Utility)@\spxentry{RuntimeConfig}\spxextra{class in algebra.Utility}}{30}
+\indexentry{DEBUG\_CRITICAL (RuntimeConfig attribute)@\spxentry{DEBUG\_CRITICAL}\spxextra{RuntimeConfig attribute}}{30}
+\indexentry{DEBUG\_LEVEL (RuntimeConfig attribute)@\spxentry{DEBUG\_LEVEL}\spxextra{RuntimeConfig attribute}}{31}
+\indexentry{WARNING\_LEVEL (RuntimeConfig attribute)@\spxentry{WARNING\_LEVEL}\spxextra{RuntimeConfig attribute}}{31}
+\indexentry{SetDebugLevel() (in module algebra.Utility)@\spxentry{SetDebugLevel()}\spxextra{in module algebra.Utility}}{31}
+\indexentry{SetWarningLevel() (in module algebra.Utility)@\spxentry{SetWarningLevel()}\spxextra{in module algebra.Utility}}{31}
+\indexentry{TRACE\_LOG() (in module algebra.Utility)@\spxentry{TRACE\_LOG()}\spxextra{in module algebra.Utility}}{31}
+\indexentry{WarningLevel (class in algebra.Utility)@\spxentry{WarningLevel}\spxextra{class in algebra.Utility}}{31}
+\indexentry{ALERT (WarningLevel attribute)@\spxentry{ALERT}\spxextra{WarningLevel attribute}}{31}
+\indexentry{FATAL (WarningLevel attribute)@\spxentry{FATAL}\spxextra{WarningLevel attribute}}{31}
+\indexentry{INFO (WarningLevel attribute)@\spxentry{INFO}\spxextra{WarningLevel attribute}}{31}
+\indexentry{WARNING (WarningLevel attribute)@\spxentry{WARNING}\spxextra{WarningLevel attribute}}{31}
+\indexentry{verify() (in module algebra.Utility)@\spxentry{verify()}\spxextra{in module algebra.Utility}}{31}
+\indexentry{module@\spxentry{module}!algebra.WrapperEx@\spxentry{algebra.WrapperEx}}{31}
+\indexentry{algebra.WrapperEx@\spxentry{algebra.WrapperEx}!module@\spxentry{module}}{31}
+\indexentry{CompWrapper (class in algebra.WrapperEx)@\spxentry{CompWrapper}\spxextra{class in algebra.WrapperEx}}{31}
+\indexentry{DivisionCompWrapper (class in algebra.WrapperEx)@\spxentry{DivisionCompWrapper}\spxextra{class in algebra.WrapperEx}}{31}
+\indexentry{DivisionWrapper (class in algebra.WrapperEx)@\spxentry{DivisionWrapper}\spxextra{class in algebra.WrapperEx}}{31}
+\indexentry{EuclideanCompWrapper (class in algebra.WrapperEx)@\spxentry{EuclideanCompWrapper}\spxextra{class in algebra.WrapperEx}}{31}
+\indexentry{EuclideanWrapper (class in algebra.WrapperEx)@\spxentry{EuclideanWrapper}\spxextra{class in algebra.WrapperEx}}{31}
+\indexentry{module@\spxentry{module}!algebra.WrapperFlags@\spxentry{algebra.WrapperFlags}}{32}
+\indexentry{algebra.WrapperFlags@\spxentry{algebra.WrapperFlags}!module@\spxentry{module}}{32}
+\indexentry{WrapperFlags (class in algebra.WrapperFlags)@\spxentry{WrapperFlags}\spxextra{class in algebra.WrapperFlags}}{32}
+\indexentry{UNALIGNED\_FOR\_VARMAP (WrapperFlags attribute)@\spxentry{UNALIGNED\_FOR\_VARMAP}\spxextra{WrapperFlags attribute}}{32}
+\indexentry{UNFALLBACK (WrapperFlags attribute)@\spxentry{UNFALLBACK}\spxextra{WrapperFlags attribute}}{32}
+\indexentry{UNNORMALIZED (WrapperFlags attribute)@\spxentry{UNNORMALIZED}\spxextra{WrapperFlags attribute}}{32}
+\indexentry{UNSORTED (WrapperFlags attribute)@\spxentry{UNSORTED}\spxextra{WrapperFlags attribute}}{32}

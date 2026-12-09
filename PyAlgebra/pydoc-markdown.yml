@@ -1,0 +1,23 @@
+loaders:
+  - type: python
+    search_path: [.]
+    packages: [algebra]
+
+processors:
+  - type: filter
+    expression: >-
+      not name.startswith('_abc_')
+      and name != '_generate_next_value_'
+      and name not in ['_promote_matrix', '_fallback_matrix', '_LUT', '_MODULE_MAP', '_INTEGER_LOOKUP_BUS']
+    documented_only: false
+  - type: smart
+  - type: crossref
+
+renderer:
+  type: markdown
+  render_toc: true
+  render_toc_title: "Table of Contents"
+  descriptive_class_title: true
+  add_module_prefix: false
+  code_headers: true
+  escape_html_in_docstring: true

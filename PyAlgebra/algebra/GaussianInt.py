@@ -62,7 +62,6 @@ class GaussianInt(ReductionIntf):
 
 	@staticmethod
 	def _idivmod_nearest_(a: int, b: int) -> tuple[int, int]:
-		sign = 1 if b>=0 else -1
 		q, r = divmod(a, b)
 		if abs(r<<1) > abs(b):
 			q += 1

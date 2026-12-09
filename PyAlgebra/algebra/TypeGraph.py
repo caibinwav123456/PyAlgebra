@@ -172,6 +172,7 @@ def bootstrap_type_graph():
 		return TypeFactory.create(DomainLevel.CPLX, re, im), cache
 
 	def rat_to_int(node: AlgebraicWrapper, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
+		"""Collapses a canonical rational fraction p/1 down to an exact IntType(p) kernel."""
 		if node.den == 1:
 			return TypeFactory.create(DomainLevel.INT, node.num), cache
 		if cache is not None:
@@ -180,6 +181,11 @@ def bootstrap_type_graph():
 
 	# --- 3. Extract CPLX Routes ---
 	def cplx_to_rat(node: AlgebraicWrapper, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
+		"""
+		Collapses a Gaussian rational (a + 0i) down to its underlying real wrappernode.
+		Invariant: Because `node.re` already satisfies the maximal-collapse contract, returning 
+		`node.re.wrappernode` directly yields the lowest possible domain (RAT, INT, or NIL) in O(1) time.
+		"""
 		if not node.im:
 			return node.re.wrappernode, cache
 		if cache is not None:

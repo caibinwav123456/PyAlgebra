@@ -1,0 +1,512 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>algebra.Ring &mdash; Algebra CAS Kernel 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=f2a433a1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Algebra CAS Kernel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../algebra.html">algebra package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Algebra CAS Kernel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">algebra.Ring</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for algebra.Ring</h1><div class="highlight"><pre>
+<span></span><span class="c1"># =========================================================</span>
+<span class="c1"># FILE: Ring.py</span>
+<span class="c1"># =========================================================</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.AlgebraError</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.Utility</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.RingType</span><span class="w"> </span><span class="kn">import</span> <span class="n">RingType</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.AlgebraicWrapper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AlgebraicWrapper</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.WrapperFlags</span><span class="w"> </span><span class="kn">import</span> <span class="n">WrapperFlags</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.DomainLevel</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.NilType</span><span class="w"> </span><span class="kn">import</span> <span class="n">NilType</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.SpecialCache</span><span class="w"> </span><span class="kn">import</span> <span class="n">special_cache</span><span class="p">,</span> <span class="n">SpecialCacheStatus</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.CommStruct</span><span class="w"> </span><span class="kn">import</span> <span class="n">IdentityLRUCache</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.FlagsEnum</span><span class="w"> </span><span class="kn">import</span> <span class="n">FlagsEnum</span>
+
+<div class="viewcode-block" id="RingCheckFlags">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.RingCheckFlags">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RingCheckFlags</span><span class="p">(</span><span class="n">FlagsEnum</span><span class="p">):</span>
+	<span class="n">PROMOTE_WITH_TRAIT</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="n">STRICT_ALIGNMENT</span>   <span class="o">=</span> <span class="n">auto</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="Ring">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Ring</span><span class="p">(</span><span class="n">RingType</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	The outer mathematical shell implementing the Pimpl (Pointer to Implementation) idiom.</span>
+<span class="sd">	Why: Acts as a strict type-safety firewall. It isolates the dynamic dispatch and </span>
+<span class="sd">	topological alignment logic from the raw algebraic kernels, ensuring that all </span>
+<span class="sd">	binary operations are homomorphically valid before execution.</span>
+<span class="sd">	"""</span>
+
+	<span class="c1"># Directly instantiate the generic template cache (zero circular imports!)</span>
+	<span class="n">_TOP_LEVEL_PROMOTE_CACHE</span> <span class="o">=</span> <span class="n">IdentityLRUCache</span><span class="p">(</span><span class="n">capacity</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+
+	<span class="c1"># Class-level canonical constant register (Flyweight Singleton)</span>
+	<span class="n">_CANONICAL_INT_ONE</span><span class="p">:</span> <span class="n">AlgebraicWrapper</span> <span class="o">=</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="Ring._get_canonical_int_one_">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring._get_canonical_int_one_">[docs]</a>
+	<span class="nd">@classmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_get_canonical_int_one_</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AlgebraicWrapper</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Returns the globally shared, immutable IntType(1) base kernel.</span>
+<span class="sd">		Guarantees the UNFALLBACK lifecycle flag is permanently stripped on cold start.</span>
+<span class="sd">		"""</span>
+		<span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_CANONICAL_INT_ONE</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="kn">from</span><span class="w"> </span><span class="nn">.TypeFactory</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeFactory</span>
+			<span class="n">node</span> <span class="o">=</span> <span class="n">TypeFactory</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">DomainLevel</span><span class="o">.</span><span class="n">INT</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+			<span class="c1"># Permanently clear UNFALLBACK: unity is intrinsically canonical and irreducible</span>
+			<span class="n">node</span><span class="o">.</span><span class="n">flags</span> <span class="o">&amp;=</span> <span class="o">~</span><span class="n">WrapperFlags</span><span class="o">.</span><span class="n">UNFALLBACK</span>
+			<span class="bp">cls</span><span class="o">.</span><span class="n">_CANONICAL_INT_ONE</span> <span class="o">=</span> <span class="n">node</span>
+		<span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_CANONICAL_INT_ONE</span></div>
+
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="n">AlgebraicWrapper</span> <span class="o">=</span> <span class="n">NilType</span><span class="p">(),</span> <span class="n">d</span><span class="p">:</span> <span class="n">DomainLevel</span> <span class="o">=</span> <span class="n">DomainLevel</span><span class="o">.</span><span class="n">NIL</span><span class="p">,</span> <span class="o">**</span><span class="n">kargs</span><span class="p">):</span>
+		<span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">flags</span> <span class="o">=</span> <span class="mi">0</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">trait_flags</span> <span class="o">=</span> <span class="mi">0</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">domain</span> <span class="o">=</span> <span class="n">d</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span> <span class="o">=</span> <span class="n">node</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="fm">__repr__</span><span class="p">()</span>
+
+	<span class="c1"># --- Fundamental Operators ---</span>
+
+<div class="viewcode-block" id="Ring.__add__">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring.__add__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__add__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Ring</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Ring</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Executes homomorphic ring addition.</span>
+<span class="sd">		Why: Intercepts the operation to enforce topological alignment (promotion) between </span>
+<span class="sd">		operands. Post-calculation, it triggers a maximal collapse (fallback) to reclaim </span>
+<span class="sd">		memory and maintain the lowest possible structural complexity.</span>
+<span class="sd">		"""</span>
+		<span class="n">r1_pro</span><span class="p">,</span> <span class="n">r2_pro</span><span class="p">,</span> <span class="n">cache</span> <span class="o">=</span> <span class="n">Ring</span><span class="o">.</span><span class="n">_check_and_promote_</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">r2_pro</span><span class="p">:</span>
+			<span class="k">return</span> <span class="bp">self</span>
+		<span class="k">elif</span> <span class="ow">not</span> <span class="n">r1_pro</span><span class="p">:</span>
+			<span class="k">return</span> <span class="n">other</span>
+		<span class="n">res</span> <span class="o">=</span> <span class="n">r1_pro</span> <span class="o">+</span> <span class="n">r2_pro</span>
+		<span class="n">res</span><span class="p">,</span> <span class="n">rescache</span> <span class="o">=</span> <span class="n">AlgebraicWrapper</span><span class="o">.</span><span class="n">_dispatch_fallback_</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_init_cache_</span><span class="p">())</span>
+		<span class="k">if</span> <span class="n">cache</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="n">cache</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="n">rescache</span><span class="p">)</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">verify</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">domain</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">DOMAIN_NOT_ALIGNED</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gen_ring_</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Ring.__sub__">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring.__sub__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__sub__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Ring</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Ring</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Executes homomorphic ring subtraction.</span>
+<span class="sd">		Why: Mirrors the addition pipeline, ensuring strict domain boundaries and </span>
+<span class="sd">		triggering O(1) identity shortcuts when interacting with Nil annihilators.</span>
+<span class="sd">		"""</span>
+		<span class="k">if</span> <span class="bp">self</span> <span class="ow">is</span> <span class="n">other</span><span class="p">:</span>
+			<span class="n">verify</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">DOMAIN_NOT_ALIGNED</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+			<span class="n">verify</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trait_flags</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">trait_flags</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">TRAIT_NOT_ALIGNED</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+			<span class="n">verify</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_specified_check_</span><span class="p">(</span><span class="n">other</span><span class="p">),</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">TRAIT_NOT_ALIGNED</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+			<span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trait_flags</span> <span class="o">&amp;</span> <span class="n">TraitFlags</span><span class="o">.</span><span class="n">COMPOSITE</span><span class="p">):</span>
+				<span class="n">verify</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">domain</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">DOMAIN_NOT_ALIGNED</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+			<span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">trait_flags</span> <span class="o">&amp;</span> <span class="n">TraitFlags</span><span class="o">.</span><span class="n">COMPOSITE</span><span class="p">):</span>
+				<span class="n">verify</span><span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">domain</span> <span class="o">&lt;=</span> <span class="n">other</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">DOMAIN_NOT_ALIGNED</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+			<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">zero</span><span class="p">()</span>
+
+		<span class="n">r1_pro</span><span class="p">,</span> <span class="n">r2_pro</span><span class="p">,</span> <span class="n">cache</span> <span class="o">=</span> <span class="n">Ring</span><span class="o">.</span><span class="n">_check_and_promote_</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">r2_pro</span><span class="p">:</span>
+			<span class="k">return</span> <span class="bp">self</span>
+		<span class="k">elif</span> <span class="ow">not</span> <span class="n">r1_pro</span><span class="p">:</span>
+			<span class="n">res</span> <span class="o">=</span> <span class="o">-</span><span class="n">r2_pro</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">res</span> <span class="o">=</span> <span class="n">r1_pro</span> <span class="o">-</span> <span class="n">r2_pro</span>
+		<span class="n">res</span><span class="p">,</span> <span class="n">rescache</span> <span class="o">=</span> <span class="n">AlgebraicWrapper</span><span class="o">.</span><span class="n">_dispatch_fallback_</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_init_cache_</span><span class="p">())</span>
+		<span class="k">if</span> <span class="n">cache</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="n">cache</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="n">rescache</span><span class="p">)</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">verify</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">domain</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">DOMAIN_NOT_ALIGNED</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gen_ring_</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Ring.__mul__">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring.__mul__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__mul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Ring</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Ring</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Executes homomorphic ring multiplication.</span>
+<span class="sd">		Why: Aligns calculation layers and short-circuits zero annihilation instantly, </span>
+<span class="sd">		preventing deep AST traversals when multiplying by a logical zero.</span>
+<span class="sd">		"""</span>
+		<span class="n">r1_pro</span><span class="p">,</span> <span class="n">r2_pro</span><span class="p">,</span> <span class="n">cache</span> <span class="o">=</span> <span class="n">Ring</span><span class="o">.</span><span class="n">_check_and_promote_</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">r2_pro</span><span class="p">:</span>
+			<span class="k">return</span> <span class="n">other</span>
+		<span class="k">elif</span> <span class="ow">not</span> <span class="n">r1_pro</span><span class="p">:</span>
+			<span class="k">return</span> <span class="bp">self</span>
+		<span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_one</span><span class="p">():</span>
+			<span class="k">return</span> <span class="n">other</span>
+		<span class="k">elif</span> <span class="n">other</span><span class="o">.</span><span class="n">is_one</span><span class="p">():</span>
+			<span class="k">return</span> <span class="bp">self</span>
+		<span class="n">res</span> <span class="o">=</span> <span class="n">r1_pro</span> <span class="o">*</span> <span class="n">r2_pro</span>
+		<span class="n">res</span><span class="p">,</span> <span class="n">rescache</span> <span class="o">=</span> <span class="n">AlgebraicWrapper</span><span class="o">.</span><span class="n">_dispatch_fallback_</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_init_cache_</span><span class="p">())</span>
+		<span class="k">if</span> <span class="n">cache</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="n">cache</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="n">rescache</span><span class="p">)</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">verify</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">domain</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">DOMAIN_NOT_ALIGNED</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gen_ring_</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Ring.__neg__">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring.__neg__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__neg__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Ring</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Delegates additive inversion to the active payload element.</span>
+<span class="sd">		Why: Enforces directional trait constraints via the polymorphic dispatch slot </span>
+<span class="sd">		before allowing the unary transformation to mutate the inner kernel.</span>
+<span class="sd">		"""</span>
+		<span class="n">verify</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_specified_check_</span><span class="p">(</span><span class="bp">self</span><span class="p">),</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">TRAIT_NOT_ALIGNED</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span><span class="p">:</span>
+			<span class="k">return</span> <span class="bp">self</span>
+		<span class="n">cache</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_init_comcache_for_unary_op_</span><span class="p">()</span>
+		<span class="n">res</span> <span class="o">=</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span>
+		<span class="n">res</span><span class="p">,</span> <span class="n">rescache</span> <span class="o">=</span> <span class="n">AlgebraicWrapper</span><span class="o">.</span><span class="n">_dispatch_fallback_</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_init_cache_</span><span class="p">())</span>
+		<span class="k">if</span> <span class="n">cache</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="n">cache</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="n">rescache</span><span class="p">)</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">verify</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">domain</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">DOMAIN_NOT_ALIGNED</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gen_ring_</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Ring.__eq__">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring.__eq__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Ring</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Verifies strict mathematical equality between two ring elements.</span>
+<span class="sd">		Why: Forces both operands into their maximally collapsed, canonical forms </span>
+<span class="sd">		before performing a structural comparison, preventing false negatives caused </span>
+<span class="sd">		by unreduced fractions or unnormalized polynomials.</span>
+<span class="sd">		"""</span>
+		<span class="k">if</span> <span class="bp">self</span> <span class="ow">is</span> <span class="n">other</span><span class="p">:</span>
+			<span class="k">return</span> <span class="kc">True</span>
+		<span class="n">verify</span><span class="p">(</span><span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">flags</span> <span class="o">&amp;</span> <span class="n">WrapperFlags</span><span class="o">.</span><span class="n">UNFALLBACK</span><span class="p">),</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">BAD_DEMOTION</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+		<span class="n">verify</span><span class="p">(</span><span class="ow">not</span> <span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">flags</span> <span class="o">&amp;</span> <span class="n">WrapperFlags</span><span class="o">.</span><span class="n">UNFALLBACK</span><span class="p">),</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">BAD_DEMOTION</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">domain</span> <span class="o">!=</span> <span class="n">other</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">domain</span><span class="p">:</span>
+			<span class="k">return</span> <span class="kc">False</span>
+		<span class="n">r1_pro</span><span class="p">,</span> <span class="n">r2_pro</span><span class="p">,</span> <span class="n">cache</span> <span class="o">=</span> <span class="n">Ring</span><span class="o">.</span><span class="n">_check_and_promote_</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">,</span> <span class="n">RingCheckFlags</span><span class="o">.</span><span class="n">STRICT_ALIGNMENT</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">cache</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="n">cache</span><span class="o">.</span><span class="n">status_flags</span> <span class="o">&amp;</span> <span class="n">SpecialCacheStatus</span><span class="o">.</span><span class="n">ALGEBRA_OBJ_NOT_STRICTLY_ALIGNED</span><span class="p">):</span>
+			<span class="k">return</span> <span class="kc">False</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">r1_pro</span><span class="p">:</span>
+			<span class="k">return</span> <span class="ow">not</span> <span class="n">r2_pro</span>
+		<span class="k">elif</span> <span class="ow">not</span> <span class="n">r2_pro</span><span class="p">:</span>
+			<span class="k">return</span> <span class="ow">not</span> <span class="n">r1_pro</span>
+		<span class="k">return</span> <span class="n">r1_pro</span> <span class="o">==</span> <span class="n">r2_pro</span></div>
+
+
+<div class="viewcode-block" id="Ring.__bool__">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring.__bool__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__bool__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Proxies truthiness directly down to the internal wrapped mathematical element."""</span>
+		<span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span><span class="p">)</span></div>
+
+
+	<span class="c1"># --- Algebraic Reduction Support ---</span>
+
+<div class="viewcode-block" id="Ring._get_div_struct_">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring._get_div_struct_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_get_div_struct_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">div_struct</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Retrieves the fractional decomposition descriptor (numerator/denominator builders and combinators)</span>
+<span class="sd">		for the underlying algebraic domain, promoting the inner node to the shell's target level first.</span>
+<span class="sd">		"""</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">promote_to_top_level</span><span class="p">()</span><span class="o">.</span><span class="n">_get_div_struct_</span><span class="p">()</span> <span class="k">if</span> <span class="n">has_div_element</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="Ring._get_num_den_">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring._get_num_den_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_get_num_den_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">div_num_den</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Extracts the canonical numerator and denominator components from the promoted inner kernel</span>
+<span class="sd">		to support content extraction and GCD reduction across nested polynomial rings.</span>
+<span class="sd">		"""</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">promote_to_top_level</span><span class="p">()</span><span class="o">.</span><span class="n">_get_num_den_</span><span class="p">()</span> <span class="k">if</span> <span class="n">has_div_element</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="Ring.is_unit">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring.is_unit">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">is_unit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Delegates multiplicative unit verification (invertibility in the base ring) to the inner kernel."""</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">is_unit</span><span class="p">()</span></div>
+
+
+	<span class="c1"># --- Special Ring Element ---</span>
+
+<div class="viewcode-block" id="Ring.zero">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring.zero">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">zero</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Ring</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Constructs the canonical additive identity element (0) wrapped inside a matching Ring shell.</span>
+<span class="sd">		Preserves the current domain boundary and topological `BaseList` chain.</span>
+<span class="sd">		"""</span>
+		<span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">zero</span><span class="p">()</span>
+		<span class="k">if</span> <span class="n">node</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="n">node</span> <span class="o">=</span> <span class="n">NilType</span><span class="p">()</span>
+		<span class="n">cache</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fill_cache_with_full_chain_</span><span class="p">()</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gen_ring_</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Ring.one">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring.one">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">one</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Ring</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Constructs the canonical multiplicative identity element (1) wrapped inside a matching Ring shell.</span>
+<span class="sd">		Binds the globally shared canonical integer unity singleton when no custom kernel unity is defined.</span>
+<span class="sd">		"""</span>
+		<span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">one</span><span class="p">()</span>
+		<span class="k">if</span> <span class="n">node</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="c1"># Directly bind the sealed, zero-overhead canonical integer unity singleton</span>
+			<span class="n">node</span> <span class="o">=</span> <span class="n">Ring</span><span class="o">.</span><span class="n">_get_canonical_int_one_</span><span class="p">()</span>
+		<span class="n">cache</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fill_cache_with_full_chain_</span><span class="p">()</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gen_ring_</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Ring.is_one">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring.is_one">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">is_one</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Evaluates whether the wrapped algebraic element is strictly equal to multiplicative unity (1).</span>
+<span class="sd">		Delegates directly to the inner maximally collapsed `wrappernode`.</span>
+<span class="sd">		"""</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">is_one</span><span class="p">()</span></div>
+
+
+	<span class="c1"># --- Transformation and Demotion ---</span>
+
+<div class="viewcode-block" id="Ring._gen_ring_">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring._gen_ring_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_gen_ring_</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="n">AlgebraicWrapper</span> <span class="o">=</span> <span class="n">NilType</span><span class="p">(),</span> <span class="n">d</span><span class="p">:</span> <span class="n">DomainLevel</span> <span class="o">=</span> <span class="n">DomainLevel</span><span class="o">.</span><span class="n">NIL</span><span class="p">,</span> <span class="n">cache</span><span class="p">:</span> <span class="n">special_cache</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Ring</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Virtual factory method to instantiate a new Ring container with explicit domain constraints."""</span>
+		<span class="k">return</span> <span class="n">Ring</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Ring._init_cache_">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring._init_cache_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_init_cache_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">special_cache</span><span class="p">:</span>
+		<span class="k">return</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="Ring._init_promote_cache_">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring._init_promote_cache_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_init_promote_cache_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">special_cache</span><span class="p">:</span>
+		<span class="k">return</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="Ring._fill_cache_with_full_chain_">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring._fill_cache_with_full_chain_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_fill_cache_with_full_chain_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">special_cache</span><span class="p">:</span>
+		<span class="k">return</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="Ring._init_comcache_for_unary_op_">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring._init_comcache_for_unary_op_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_init_comcache_for_unary_op_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">special_cache</span><span class="p">:</span>
+		<span class="k">return</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="Ring._pre_check_promote_">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring._pre_check_promote_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_pre_check_promote_</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Ring</span><span class="p">,</span> <span class="n">chkflags</span><span class="p">:</span> <span class="n">RingCheckFlags</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">special_cache</span><span class="p">,</span> <span class="n">special_cache</span><span class="p">,</span> <span class="n">special_cache</span><span class="p">,</span> <span class="n">DomainLevel</span><span class="p">]:</span>
+<span class="w">		</span><span class="sd">"""Calculates the Least Upper Bound (LUB / join) domain in the coercion lattice for upward promotion."""</span>
+		<span class="n">lcd</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">other</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">domain</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">chkflags</span> <span class="o">&amp;</span> <span class="n">RingCheckFlags</span><span class="o">.</span><span class="n">PROMOTE_WITH_TRAIT</span><span class="p">:</span>
+			<span class="n">lcd</span> <span class="o">=</span> <span class="n">get_domain_with_trait</span><span class="p">(</span><span class="n">lcd</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">trait_flags</span><span class="p">)</span>
+		<span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">lcd</span></div>
+
+
+<div class="viewcode-block" id="Ring._specified_check_">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring._specified_check_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_specified_check_</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Ring</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Defensive capability verification slot; acts as a standard passthrough hook for the base Ring."""</span>
+		<span class="k">return</span> <span class="kc">True</span></div>
+
+
+<div class="viewcode-block" id="Ring.promote_to_top_level">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring.promote_to_top_level">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">promote_to_top_level</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AlgebraicWrapper</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Escalates the inner wrapper to its maximum domain level with identity-cached acceleration.</span>
+<span class="sd">		"""</span>
+		<span class="n">cached_node</span> <span class="o">=</span> <span class="n">Ring</span><span class="o">.</span><span class="n">_TOP_LEVEL_PROMOTE_CACHE</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">cached_node</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="c1"># TRACE_LOG(WarningLevel.INFO, "cache hit in _TOP_LEVEL_PROMOTE_CACHE: Ring.promote_to_top_level")</span>
+			<span class="k">return</span> <span class="n">cached_node</span>
+		<span class="c1"># Cache miss: compute and anchor into the LRU pool</span>
+		<span class="n">pro_node</span> <span class="o">=</span> <span class="n">AlgebraicWrapper</span><span class="o">.</span><span class="n">_dispatch_promotion_</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_init_promote_cache_</span><span class="p">())</span>
+		<span class="n">Ring</span><span class="o">.</span><span class="n">_TOP_LEVEL_PROMOTE_CACHE</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pro_node</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">pro_node</span></div>
+
+
+<div class="viewcode-block" id="Ring._check_and_promote_">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring._check_and_promote_">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_check_and_promote_</span><span class="p">(</span><span class="n">r1</span><span class="p">:</span> <span class="n">Ring</span><span class="p">,</span> <span class="n">r2</span><span class="p">:</span> <span class="n">Ring</span><span class="p">,</span> <span class="n">chkflags</span><span class="p">:</span> <span class="n">RingCheckFlags</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">AlgebraicWrapper</span><span class="p">,</span> <span class="n">AlgebraicWrapper</span><span class="p">,</span> <span class="n">special_cache</span><span class="p">]:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Analyzes domain levels and promotes the lower operand to match the higher topological level.</span>
+<span class="sd">		Why: Guarantees that binary operations only occur between structurally isomorphic </span>
+<span class="sd">		kernels. Conditionally applies O(1) algebraic trait verification to bypass </span>
+<span class="sd">		expensive lookup tables for standard operations.</span>
+<span class="sd">		"""</span>
+		<span class="n">verify</span><span class="p">(</span><span class="n">r1</span><span class="o">.</span><span class="n">domain</span> <span class="o">==</span> <span class="n">r2</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">DOMAIN_NOT_ALIGNED</span><span class="p">,</span> <span class="n">r1</span><span class="p">,</span> <span class="n">r2</span><span class="p">)</span>
+		<span class="n">verify</span><span class="p">(</span><span class="n">r1</span><span class="o">.</span><span class="n">trait_flags</span> <span class="o">==</span> <span class="n">r2</span><span class="o">.</span><span class="n">trait_flags</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">TRAIT_NOT_ALIGNED</span><span class="p">,</span> <span class="n">r1</span><span class="p">,</span> <span class="n">r2</span><span class="p">)</span>
+
+		<span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">r1</span><span class="o">.</span><span class="n">trait_flags</span> <span class="o">&amp;</span> <span class="n">TraitFlags</span><span class="o">.</span><span class="n">COMPOSITE</span><span class="p">):</span>
+			<span class="n">verify</span><span class="p">(</span><span class="n">r1</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">domain</span> <span class="o">&lt;=</span> <span class="n">r1</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">DOMAIN_NOT_ALIGNED</span><span class="p">,</span> <span class="n">r1</span><span class="p">,</span> <span class="n">r2</span><span class="p">)</span>
+			<span class="n">verify</span><span class="p">(</span><span class="n">r2</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">domain</span> <span class="o">&lt;=</span> <span class="n">r2</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">DOMAIN_NOT_ALIGNED</span><span class="p">,</span> <span class="n">r1</span><span class="p">,</span> <span class="n">r2</span><span class="p">)</span>
+
+		<span class="n">verify</span><span class="p">(</span><span class="n">r1</span><span class="o">.</span><span class="n">_specified_check_</span><span class="p">(</span><span class="n">r2</span><span class="p">),</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">TRAIT_NOT_ALIGNED</span><span class="p">,</span> <span class="n">r1</span><span class="p">,</span> <span class="n">r2</span><span class="p">)</span>
+
+		<span class="n">nil_involved</span> <span class="o">=</span> <span class="p">(</span><span class="n">r1</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">domain</span> <span class="o">==</span> <span class="n">DomainLevel</span><span class="o">.</span><span class="n">NIL</span> <span class="ow">or</span> <span class="n">r2</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">domain</span> <span class="o">==</span> <span class="n">DomainLevel</span><span class="o">.</span><span class="n">NIL</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">nil_involved</span><span class="p">:</span>
+			<span class="k">return</span> <span class="n">r1</span><span class="o">.</span><span class="n">wrappernode</span><span class="p">,</span> <span class="n">r2</span><span class="o">.</span><span class="n">wrappernode</span><span class="p">,</span> <span class="n">r1</span><span class="o">.</span><span class="n">_init_comcache_for_unary_op_</span><span class="p">()</span> <span class="k">if</span> <span class="n">r1</span><span class="o">.</span><span class="n">wrappernode</span> <span class="k">else</span> <span class="n">r2</span><span class="o">.</span><span class="n">_init_comcache_for_unary_op_</span><span class="p">()</span>
+
+		<span class="n">cache1</span><span class="p">,</span> <span class="n">cache2</span><span class="p">,</span> <span class="n">comcache</span><span class="p">,</span> <span class="n">lcd</span> <span class="o">=</span> <span class="n">r1</span><span class="o">.</span><span class="n">_pre_check_promote_</span><span class="p">(</span><span class="n">r2</span><span class="p">,</span> <span class="n">chkflags</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">cache1</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">cache2</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="n">verify</span><span class="p">(</span><span class="n">cache1</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">cache2</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">comcache</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">RING_COMPUTE_CHECK_FAILED</span><span class="p">,</span> <span class="n">r1</span><span class="p">,</span> <span class="n">r2</span><span class="p">)</span>
+
+			<span class="c1"># Bypass promotion if the inner check function detects non-alignment on ring objects</span>
+			<span class="k">if</span> <span class="n">comcache</span><span class="o">.</span><span class="n">status_flags</span> <span class="o">&amp;</span> <span class="n">SpecialCacheStatus</span><span class="o">.</span><span class="n">ALGEBRA_OBJ_NOT_STRICTLY_ALIGNED</span><span class="p">:</span>
+				<span class="k">return</span> <span class="n">r1</span><span class="o">.</span><span class="n">wrappernode</span><span class="p">,</span> <span class="n">r2</span><span class="o">.</span><span class="n">wrappernode</span><span class="p">,</span> <span class="n">comcache</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">verify</span><span class="p">(</span><span class="n">lcd</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">lcd</span> <span class="o">&lt;=</span> <span class="n">r1</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">DOMAIN_NOT_ALIGNED</span><span class="p">,</span> <span class="n">r1</span><span class="p">,</span> <span class="n">r2</span><span class="p">)</span>
+
+		<span class="n">r1_pro</span> <span class="o">=</span> <span class="n">AlgebraicWrapper</span><span class="o">.</span><span class="n">_dispatch_promotion_</span><span class="p">(</span><span class="n">r1</span><span class="o">.</span><span class="n">wrappernode</span><span class="p">,</span> <span class="n">lcd</span><span class="p">,</span> <span class="n">cache1</span><span class="p">)</span>
+		<span class="n">r2_pro</span> <span class="o">=</span> <span class="n">AlgebraicWrapper</span><span class="o">.</span><span class="n">_dispatch_promotion_</span><span class="p">(</span><span class="n">r2</span><span class="o">.</span><span class="n">wrappernode</span><span class="p">,</span> <span class="n">lcd</span><span class="p">,</span> <span class="n">cache2</span><span class="p">)</span>
+
+		<span class="n">verify</span><span class="p">(</span><span class="n">r1_pro</span><span class="o">.</span><span class="n">domain</span> <span class="o">==</span> <span class="n">lcd</span> <span class="ow">and</span> <span class="n">r2_pro</span><span class="o">.</span><span class="n">domain</span> <span class="o">==</span> <span class="n">lcd</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">DOMAIN_NOT_ALIGNED</span><span class="p">,</span> <span class="n">r1_pro</span><span class="p">,</span> <span class="n">r2_pro</span><span class="p">)</span>
+		<span class="n">verify</span><span class="p">(</span><span class="n">r1_pro</span><span class="o">.</span><span class="n">trait_flags</span> <span class="o">==</span> <span class="n">r2_pro</span><span class="o">.</span><span class="n">trait_flags</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">TRAIT_NOT_ALIGNED</span><span class="p">,</span> <span class="n">r1</span><span class="p">,</span> <span class="n">r2</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">r1_pro</span><span class="p">,</span> <span class="n">r2_pro</span><span class="p">,</span> <span class="n">comcache</span></div>
+
+
+<div class="viewcode-block" id="Ring._transfer_domain_level_">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring._transfer_domain_level_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_transfer_domain_level_</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d</span><span class="p">:</span> <span class="n">DomainLevel</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Ring</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Forcibly morphs the outer safety domain boundary if the inner node complies with the target constraints.</span>
+<span class="sd">		Why: Re-evaluates the resulting core node's capabilities to preserve specialized </span>
+<span class="sd">		structural traits (e.g., Euclidean) upon re-wrapping via the RingUtils factory.</span>
+<span class="sd">		"""</span>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">domain</span> <span class="o">==</span> <span class="n">d</span><span class="p">:</span>
+			<span class="k">return</span> <span class="bp">self</span>
+		<span class="n">res</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">AlgebraicWrapper</span><span class="o">.</span><span class="n">_dispatch_fallback_</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_init_cache_</span><span class="p">())</span>
+		<span class="n">verify</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">domain</span> <span class="o">&lt;=</span> <span class="n">d</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">DOMAIN_CONFLICT</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+		<span class="c1"># Late-bind the container utility to polymorphicly regenerate the correct shell type</span>
+		<span class="kn">from</span><span class="w"> </span><span class="nn">.RingUtils</span><span class="w"> </span><span class="kn">import</span> <span class="n">wrap_up_with_container</span>
+		<span class="k">return</span> <span class="n">wrap_up_with_container</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Ring._get_real_level_">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring._get_real_level_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_get_real_level_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DomainLevel</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Unwraps the internal expression element to evaluate its exact simplified mathematical domain."""</span>
+		<span class="n">verify</span><span class="p">(</span><span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">flags</span> <span class="o">&amp;</span> <span class="n">WrapperFlags</span><span class="o">.</span><span class="n">UNFALLBACK</span><span class="p">),</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">BAD_DEMOTION</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">wrappernode</span><span class="o">.</span><span class="n">domain</span></div>
+
+
+<div class="viewcode-block" id="Ring._can_transfer_to_level_">
+<a class="viewcode-back" href="../../algebra.html#algebra.Ring.Ring._can_transfer_to_level_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_can_transfer_to_level_</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d</span><span class="p">:</span> <span class="n">DomainLevel</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Queries whether the inner simplified entity can legally reside within a specified domain boundary."""</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_real_level_</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="n">d</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Abel Tsai.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

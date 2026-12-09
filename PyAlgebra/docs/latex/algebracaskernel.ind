@@ -1,0 +1,543 @@
+\begin{sphinxtheindex}
+\let\lettergroup\sphinxstyleindexlettergroup
+\let\lettergroupDefault\sphinxstyleindexlettergroupDefault
+\let\spxpagem\sphinxstyleindexpagemain
+\let\spxentry\sphinxstyleindexentry
+\let\spxextra\sphinxstyleindexextra
+
+
+  \lettergroupDefault{default}
+  \item \spxentry{\_\_add\_\_()}\spxextra{GaussianInt method}, \hyperpage{6}
+  \item \spxentry{\_\_add\_\_()}\spxextra{IntType method}, \hyperpage{7}
+  \item \spxentry{\_\_add\_\_()}\spxextra{NilType method}, \hyperpage{8}
+  \item \spxentry{\_\_add\_\_()}\spxextra{PolyFracType method}, \hyperpage{10}
+  \item \spxentry{\_\_add\_\_()}\spxextra{PolyType method}, \hyperpage{14}
+  \item \spxentry{\_\_add\_\_()}\spxextra{RatCplxType method}, \hyperpage{15}
+  \item \spxentry{\_\_add\_\_()}\spxextra{RatType method}, \hyperpage{16}
+  \item \spxentry{\_\_add\_\_()}\spxextra{Ring method}, \hyperpage{20}
+  \item \spxentry{\_\_add\_\_()}\spxextra{RingType method}, \hyperpage{26}
+  \item \spxentry{\_\_bool\_\_()}\spxextra{GaussianInt method}, \hyperpage{6}
+  \item \spxentry{\_\_bool\_\_()}\spxextra{IntType method}, \hyperpage{7}
+  \item \spxentry{\_\_bool\_\_()}\spxextra{NilType method}, \hyperpage{8}
+  \item \spxentry{\_\_bool\_\_()}\spxextra{PolyFracType method}, \hyperpage{10}
+  \item \spxentry{\_\_bool\_\_()}\spxextra{PolyMath.IterList method}, \hyperpage{11}
+  \item \spxentry{\_\_bool\_\_()}\spxextra{PolyType method}, \hyperpage{14}
+  \item \spxentry{\_\_bool\_\_()}\spxextra{RatCplxType method}, \hyperpage{16}
+  \item \spxentry{\_\_bool\_\_()}\spxextra{RatType method}, \hyperpage{17}
+  \item \spxentry{\_\_bool\_\_()}\spxextra{Ring method}, \hyperpage{20}
+  \item \spxentry{\_\_bool\_\_()}\spxextra{RingType method}, \hyperpage{26}
+  \item \spxentry{\_\_bool\_\_()}\spxextra{special\_cache method}, \hyperpage{27}
+  \item \spxentry{\_\_divmod\_\_()}\spxextra{EuclideanRing method}, \hyperpage{24}
+  \item \spxentry{\_\_divmod\_\_()}\spxextra{EuclideanTrait method}, \hyperpage{25}
+  \item \spxentry{\_\_divmod\_\_()}\spxextra{GaussianInt method}, \hyperpage{6}
+  \item \spxentry{\_\_divmod\_\_()}\spxextra{IntType method}, \hyperpage{7}
+  \item \spxentry{\_\_divmod\_\_()}\spxextra{PolyType method}, \hyperpage{14}
+  \item \spxentry{\_\_divmod\_\_()}\spxextra{Reduction.IntReductor method}, \hyperpage{18}
+  \item \spxentry{\_\_divmod\_\_()}\spxextra{Reduction.Reductor method}, \hyperpage{19}
+  \item \spxentry{\_\_eq\_\_()}\spxextra{BaseList method}, \hyperpage{4}
+  \item \spxentry{\_\_eq\_\_()}\spxextra{GaussianInt method}, \hyperpage{6}
+  \item \spxentry{\_\_eq\_\_()}\spxextra{IntType method}, \hyperpage{7}
+  \item \spxentry{\_\_eq\_\_()}\spxextra{NilType method}, \hyperpage{8}
+  \item \spxentry{\_\_eq\_\_()}\spxextra{PolyFracType method}, \hyperpage{10}
+  \item \spxentry{\_\_eq\_\_()}\spxextra{PolyType method}, \hyperpage{14}
+  \item \spxentry{\_\_eq\_\_()}\spxextra{RatCplxType method}, \hyperpage{16}
+  \item \spxentry{\_\_eq\_\_()}\spxextra{RatType method}, \hyperpage{17}
+  \item \spxentry{\_\_eq\_\_()}\spxextra{Ring method}, \hyperpage{20}
+  \item \spxentry{\_\_eq\_\_()}\spxextra{RingType method}, \hyperpage{26}
+  \item \spxentry{\_\_mul\_\_()}\spxextra{GaussianInt method}, \hyperpage{6}
+  \item \spxentry{\_\_mul\_\_()}\spxextra{IntType method}, \hyperpage{7}
+  \item \spxentry{\_\_mul\_\_()}\spxextra{NilType method}, \hyperpage{8}
+  \item \spxentry{\_\_mul\_\_()}\spxextra{PolyFracType method}, \hyperpage{10}
+  \item \spxentry{\_\_mul\_\_()}\spxextra{PolyType method}, \hyperpage{14}
+  \item \spxentry{\_\_mul\_\_()}\spxextra{RatCplxType method}, \hyperpage{16}
+  \item \spxentry{\_\_mul\_\_()}\spxextra{RatType method}, \hyperpage{17}
+  \item \spxentry{\_\_mul\_\_()}\spxextra{Ring method}, \hyperpage{21}
+  \item \spxentry{\_\_mul\_\_()}\spxextra{RingType method}, \hyperpage{26}
+  \item \spxentry{\_\_neg\_\_()}\spxextra{GaussianInt method}, \hyperpage{6}
+  \item \spxentry{\_\_neg\_\_()}\spxextra{IntType method}, \hyperpage{7}
+  \item \spxentry{\_\_neg\_\_()}\spxextra{NilType method}, \hyperpage{8}
+  \item \spxentry{\_\_neg\_\_()}\spxextra{PolyFracType method}, \hyperpage{10}
+  \item \spxentry{\_\_neg\_\_()}\spxextra{PolyType method}, \hyperpage{14}
+  \item \spxentry{\_\_neg\_\_()}\spxextra{RatCplxType method}, \hyperpage{16}
+  \item \spxentry{\_\_neg\_\_()}\spxextra{RatType method}, \hyperpage{17}
+  \item \spxentry{\_\_neg\_\_()}\spxextra{Ring method}, \hyperpage{21}
+  \item \spxentry{\_\_neg\_\_()}\spxextra{RingType method}, \hyperpage{26}
+  \item \spxentry{\_\_sub\_\_()}\spxextra{GaussianInt method}, \hyperpage{6}
+  \item \spxentry{\_\_sub\_\_()}\spxextra{IntType method}, \hyperpage{7}
+  \item \spxentry{\_\_sub\_\_()}\spxextra{NilType method}, \hyperpage{8}
+  \item \spxentry{\_\_sub\_\_()}\spxextra{PolyFracType method}, \hyperpage{10}
+  \item \spxentry{\_\_sub\_\_()}\spxextra{PolyType method}, \hyperpage{14}
+  \item \spxentry{\_\_sub\_\_()}\spxextra{RatCplxType method}, \hyperpage{16}
+  \item \spxentry{\_\_sub\_\_()}\spxextra{RatType method}, \hyperpage{17}
+  \item \spxentry{\_\_sub\_\_()}\spxextra{Ring method}, \hyperpage{21}
+  \item \spxentry{\_\_sub\_\_()}\spxextra{RingType method}, \hyperpage{26}
+  \item \spxentry{\_\_truediv\_\_()}\spxextra{DivisionRing method}, \hyperpage{24}
+  \item \spxentry{\_\_truediv\_\_()}\spxextra{DivisionTrait method}, \hyperpage{25}
+  \item \spxentry{\_\_truediv\_\_()}\spxextra{PolyFracType method}, \hyperpage{10}
+  \item \spxentry{\_\_truediv\_\_()}\spxextra{RatCplxType method}, \hyperpage{16}
+  \item \spxentry{\_\_truediv\_\_()}\spxextra{RatType method}, \hyperpage{17}
+  \item \spxentry{\_can\_transfer\_to\_level\_()}\spxextra{CompRing method}, \hyperpage{22}
+  \item \spxentry{\_can\_transfer\_to\_level\_()}\spxextra{Ring method}, \hyperpage{21}
+  \item \spxentry{\_CANONICAL\_INT\_ONE}\spxextra{Ring attribute}, \hyperpage{20}
+  \item \spxentry{\_check\_and\_promote\_()}\spxextra{Ring static method}, \hyperpage{21}
+  \item \spxentry{\_dispatch\_fallback\_()}\spxextra{AlgebraicWrapper static method}, \hyperpage{3}
+  \item \spxentry{\_dispatch\_promotion\_()}\spxextra{AlgebraicWrapper static method}, \hyperpage{3}
+  \item \spxentry{\_extract\_coeff\_factors\_()}\spxextra{Reduction static method}, \hyperpage{19}
+  \item \spxentry{\_fill\_cache\_with\_full\_chain\_()}\spxextra{CompRing method}, \hyperpage{23}
+  \item \spxentry{\_fill\_cache\_with\_full\_chain\_()}\spxextra{Ring method}, \hyperpage{21}
+  \item \spxentry{\_gen\_one\_node\_()}\spxextra{PolyType method}, \hyperpage{15}
+  \item \spxentry{\_gen\_remapped\_pow\_tuple\_()}\spxextra{PolyMath static method}, \hyperpage{13}
+  \item \spxentry{\_gen\_ring\_()}\spxextra{CompRing method}, \hyperpage{23}
+  \item \spxentry{\_gen\_ring\_()}\spxextra{DivisionCompRing method}, \hyperpage{23}
+  \item \spxentry{\_gen\_ring\_()}\spxextra{DivisionRing method}, \hyperpage{24}
+  \item \spxentry{\_gen\_ring\_()}\spxextra{EuclideanCompRing method}, \hyperpage{24}
+  \item \spxentry{\_gen\_ring\_()}\spxextra{EuclideanRing method}, \hyperpage{25}
+  \item \spxentry{\_gen\_ring\_()}\spxextra{Ring method}, \hyperpage{21}
+  \item \spxentry{\_gen\_zero\_node\_()}\spxextra{PolyType method}, \hyperpage{15}
+  \item \spxentry{\_get\_canonical\_int\_one\_()}\spxextra{Ring class method}, \hyperpage{21}
+  \item \spxentry{\_get\_div\_struct\_()}\spxextra{GaussianInt method}, \hyperpage{6}
+  \item \spxentry{\_get\_div\_struct\_()}\spxextra{IntType method}, \hyperpage{7}
+  \item \spxentry{\_get\_div\_struct\_()}\spxextra{PolyFracType method}, \hyperpage{10}
+  \item \spxentry{\_get\_div\_struct\_()}\spxextra{PolyType method}, \hyperpage{15}
+  \item \spxentry{\_get\_div\_struct\_()}\spxextra{RatCplxType method}, \hyperpage{16}
+  \item \spxentry{\_get\_div\_struct\_()}\spxextra{RatType method}, \hyperpage{17}
+  \item \spxentry{\_get\_div\_struct\_()}\spxextra{ReductionIntf method}, \hyperpage{26}
+  \item \spxentry{\_get\_div\_struct\_()}\spxextra{Ring method}, \hyperpage{21}
+  \item \spxentry{\_get\_div\_struct\_()}\spxextra{RingType method}, \hyperpage{26}
+  \item \spxentry{\_get\_num\_den\_()}\spxextra{GaussianInt method}, \hyperpage{6}
+  \item \spxentry{\_get\_num\_den\_()}\spxextra{IntType method}, \hyperpage{7}
+  \item \spxentry{\_get\_num\_den\_()}\spxextra{PolyFracType method}, \hyperpage{11}
+  \item \spxentry{\_get\_num\_den\_()}\spxextra{PolyType method}, \hyperpage{15}
+  \item \spxentry{\_get\_num\_den\_()}\spxextra{RatCplxType method}, \hyperpage{16}
+  \item \spxentry{\_get\_num\_den\_()}\spxextra{RatType method}, \hyperpage{17}
+  \item \spxentry{\_get\_num\_den\_()}\spxextra{ReductionIntf method}, \hyperpage{26}
+  \item \spxentry{\_get\_num\_den\_()}\spxextra{Ring method}, \hyperpage{21}
+  \item \spxentry{\_get\_num\_den\_()}\spxextra{RingType method}, \hyperpage{26}
+  \item \spxentry{\_get\_real\_level\_()}\spxextra{Ring method}, \hyperpage{21}
+  \item \spxentry{\_handle\_mcd\_result\_()}\spxextra{Reduction static method}, \hyperpage{19}
+  \item \spxentry{\_handle\_post\_reduction\_()}\spxextra{Reduction static method}, \hyperpage{19}
+  \item \spxentry{\_handle\_zero\_mcd\_result\_()}\spxextra{Reduction static method}, \hyperpage{19}
+  \item \spxentry{\_idivmod\_nearest\_()}\spxextra{GaussianInt static method}, \hyperpage{6}
+  \item \spxentry{\_init\_cache\_()}\spxextra{CompRing method}, \hyperpage{23}
+  \item \spxentry{\_init\_cache\_()}\spxextra{Ring method}, \hyperpage{21}
+  \item \spxentry{\_init\_comcache\_for\_unary\_op\_()}\spxextra{CompRing method}, \hyperpage{23}
+  \item \spxentry{\_init\_comcache\_for\_unary\_op\_()}\spxextra{Ring method}, \hyperpage{21}
+  \item \spxentry{\_init\_promote\_cache\_()}\spxextra{CompRing method}, \hyperpage{23}
+  \item \spxentry{\_init\_promote\_cache\_()}\spxextra{Ring method}, \hyperpage{21}
+  \item \spxentry{\_initialized}\spxextra{NilType attribute}, \hyperpage{8}
+  \item \spxentry{\_initialized}\spxextra{TypeGraph attribute}, \hyperpage{29}
+  \item \spxentry{\_instance}\spxextra{NilType attribute}, \hyperpage{8}
+  \item \spxentry{\_mul\_combine\_pow\_tuple\_()}\spxextra{PolyMath static method}, \hyperpage{13}
+  \item \spxentry{\_pop\_back\_stack\_()}\spxextra{in module algebra.PolyEngine}, \hyperpage{9}
+  \item \spxentry{\_pre\_check\_promote\_()}\spxextra{CompRing method}, \hyperpage{23}
+  \item \spxentry{\_pre\_check\_promote\_()}\spxextra{Ring method}, \hyperpage{21}
+  \item \spxentry{\_push\_in\_stack\_()}\spxextra{in module algebra.PolyEngine}, \hyperpage{9}
+  \item \spxentry{\_reduce\_poly\_coeffs\_()}\spxextra{Reduction static method}, \hyperpage{19}
+  \item \spxentry{\_remapped\_pred\_key\_()}\spxextra{PolyMath static method}, \hyperpage{13}
+  \item \spxentry{\_specified\_check\_()}\spxextra{CompRing method}, \hyperpage{23}
+  \item \spxentry{\_specified\_check\_()}\spxextra{DivisionCompRing method}, \hyperpage{23}
+  \item \spxentry{\_specified\_check\_()}\spxextra{DivisionRing method}, \hyperpage{24}
+  \item \spxentry{\_specified\_check\_()}\spxextra{EuclideanCompRing method}, \hyperpage{24}
+  \item \spxentry{\_specified\_check\_()}\spxextra{EuclideanRing method}, \hyperpage{25}
+  \item \spxentry{\_specified\_check\_()}\spxextra{Ring method}, \hyperpage{22}
+  \item \spxentry{\_sub\_verify\_tree\_()}\spxextra{in module algebra.PolyEngine}, \hyperpage{9}
+  \item \spxentry{\_TOP\_LEVEL\_PROMOTE\_CACHE}\spxextra{Ring attribute}, \hyperpage{20}
+  \item \spxentry{\_transfer\_domain\_level\_()}\spxextra{CompRing method}, \hyperpage{23}
+  \item \spxentry{\_transfer\_domain\_level\_()}\spxextra{Ring method}, \hyperpage{22}
+  \item \spxentry{\_wrap\_up\_with\_container\_()}\spxextra{in module algebra.RingUtils}, \hyperpage{27}
+
+  \indexspace
+
+  \lettergroup{A}
+  \item \spxentry{ALERT}\spxextra{WarningLevel attribute}, \hyperpage{31}
+  \item \spxentry{ALGEBRA\_OBJ\_NOT\_STRICTLY\_ALIGNED}\spxextra{SpecialCacheStatus attribute}, \hyperpage{27}
+  \item \spxentry{algebra.AlgebraError}
+    \subitem \spxentry{module}, \hyperpage{2}
+  \item \spxentry{algebra.AlgebraicWrapper}
+    \subitem \spxentry{module}, \hyperpage{3}
+  \item \spxentry{algebra.BaseList}
+    \subitem \spxentry{module}, \hyperpage{4}
+  \item \spxentry{algebra.CommStruct}
+    \subitem \spxentry{module}, \hyperpage{5}
+  \item \spxentry{algebra.DomainLevel}
+    \subitem \spxentry{module}, \hyperpage{5}
+  \item \spxentry{AlgebraError}\spxextra{class in algebra.AlgebraError}, \hyperpage{2}
+  \item \spxentry{algebra.FlagsEnum}
+    \subitem \spxentry{module}, \hyperpage{6}
+  \item \spxentry{algebra.GaussianInt}
+    \subitem \spxentry{module}, \hyperpage{6}
+  \item \spxentry{AlgebraicWrapper}\spxextra{class in algebra.AlgebraicWrapper}, \hyperpage{3}
+  \item \spxentry{algebra.IntType}
+    \subitem \spxentry{module}, \hyperpage{7}
+  \item \spxentry{algebra.MCD}
+    \subitem \spxentry{module}, \hyperpage{8}
+  \item \spxentry{algebra.NilType}
+    \subitem \spxentry{module}, \hyperpage{8}
+  \item \spxentry{algebra.PolyEngine}
+    \subitem \spxentry{module}, \hyperpage{9}
+  \item \spxentry{algebra.PolyFracType}
+    \subitem \spxentry{module}, \hyperpage{10}
+  \item \spxentry{algebra.PolyMath}
+    \subitem \spxentry{module}, \hyperpage{11}
+  \item \spxentry{algebra.PolyType}
+    \subitem \spxentry{module}, \hyperpage{14}
+  \item \spxentry{algebra.RatCplxType}
+    \subitem \spxentry{module}, \hyperpage{15}
+  \item \spxentry{algebra.RatType}
+    \subitem \spxentry{module}, \hyperpage{16}
+  \item \spxentry{algebra.Reduction}
+    \subitem \spxentry{module}, \hyperpage{18}
+  \item \spxentry{algebra.Ring}
+    \subitem \spxentry{module}, \hyperpage{20}
+  \item \spxentry{algebra.RingEx}
+    \subitem \spxentry{module}, \hyperpage{22}
+  \item \spxentry{algebra.RingType}
+    \subitem \spxentry{module}, \hyperpage{25}
+  \item \spxentry{algebra.RingUtils}
+    \subitem \spxentry{module}, \hyperpage{27}
+  \item \spxentry{algebra.SpecialCache}
+    \subitem \spxentry{module}, \hyperpage{27}
+  \item \spxentry{algebra.TraitFlags}
+    \subitem \spxentry{module}, \hyperpage{28}
+  \item \spxentry{algebra.TypeFactory}
+    \subitem \spxentry{module}, \hyperpage{28}
+  \item \spxentry{algebra.TypeGraph}
+    \subitem \spxentry{module}, \hyperpage{29}
+  \item \spxentry{algebra.Utility}
+    \subitem \spxentry{module}, \hyperpage{30}
+  \item \spxentry{AlgebraVerifyFail}, \hyperpage{30}
+  \item \spxentry{algebra.WrapperEx}
+    \subitem \spxentry{module}, \hyperpage{31}
+  \item \spxentry{algebra.WrapperFlags}
+    \subitem \spxentry{module}, \hyperpage{32}
+  \item \spxentry{align\_var\_map()}\spxextra{PolyType method}, \hyperpage{15}
+  \item \spxentry{aquire\_trait()}\spxextra{in module algebra.DomainLevel}, \hyperpage{5}
+
+  \indexspace
+
+  \lettergroup{B}
+  \item \spxentry{BAD\_DEMOTION}\spxextra{AlgebraError attribute}, \hyperpage{2}
+  \item \spxentry{BAD\_PROMOTION}\spxextra{AlgebraError attribute}, \hyperpage{2}
+  \item \spxentry{BAD\_REDUCTION}\spxextra{AlgebraError attribute}, \hyperpage{2}
+  \item \spxentry{BaseList}\spxextra{class in algebra.BaseList}, \hyperpage{4}
+  \item \spxentry{bootstrap\_type\_graph()}\spxextra{in module algebra.TypeGraph}, \hyperpage{30}
+  \item \spxentry{BUILD\_VMAP\_FAILED}\spxextra{AlgebraError attribute}, \hyperpage{2}
+  \item \spxentry{BuildTransientMap()}\spxextra{VarMgr static method}, \hyperpage{13}
+  \item \spxentry{BuildVarMap()}\spxextra{VarMgr static method}, \hyperpage{13}
+
+  \indexspace
+
+  \lettergroup{C}
+  \item \spxentry{CALC\_BEZUR\_COEFF}\spxextra{ReductionType attribute}, \hyperpage{20}
+  \item \spxentry{CALC\_L\_REM}\spxextra{ReductionType attribute}, \hyperpage{20}
+  \item \spxentry{CALC\_LCM}\spxextra{ReductionType attribute}, \hyperpage{20}
+  \item \spxentry{CALC\_MCD}\spxextra{ReductionType attribute}, \hyperpage{20}
+  \item \spxentry{CALC\_R\_REM}\spxextra{ReductionType attribute}, \hyperpage{20}
+  \item \spxentry{CalcFullBaseChain()}\spxextra{in module algebra.PolyEngine}, \hyperpage{9}
+  \item \spxentry{CalcFullBaseChainOnRing()}\spxextra{in module algebra.PolyEngine}, \hyperpage{9}
+  \item \spxentry{clear()}\spxextra{IdentityLRUCache method}, \hyperpage{5}
+  \item \spxentry{code}\spxextra{AlgebraError property}, \hyperpage{3}
+  \item \spxentry{CombineTerms()}\spxextra{PolyMath static method}, \hyperpage{11}
+  \item \spxentry{COMPOSITE}\spxextra{TraitFlags attribute}, \hyperpage{28}
+  \item \spxentry{CompRing}\spxextra{class in algebra.RingEx}, \hyperpage{22}
+  \item \spxentry{CompWrapper}\spxextra{class in algebra.WrapperEx}, \hyperpage{31}
+  \item \spxentry{CPLX}\spxextra{DomainLevel attribute}, \hyperpage{5}
+  \item \spxentry{create()}\spxextra{TypeFactory class method}, \hyperpage{28}
+  \item \spxentry{CriticalElementIntf}\spxextra{class in algebra.RingType}, \hyperpage{25}
+
+  \indexspace
+
+  \lettergroup{D}
+  \item \spxentry{DEBUG\_CRITICAL}\spxextra{RuntimeConfig attribute}, \hyperpage{30}
+  \item \spxentry{DEBUG\_FULL}\spxextra{DebugLevel attribute}, \hyperpage{30}
+  \item \spxentry{DEBUG\_LEVEL}\spxextra{RuntimeConfig attribute}, \hyperpage{31}
+  \item \spxentry{DEBUG\_REPORT}\spxextra{DebugLevel attribute}, \hyperpage{30}
+  \item \spxentry{DEBUG\_VERBOSE}\spxextra{DebugLevel attribute}, \hyperpage{30}
+  \item \spxentry{DebugLevel}\spxextra{class in algebra.Utility}, \hyperpage{30}
+  \item \spxentry{default\_fallback()}\spxextra{in module algebra.TypeGraph}, \hyperpage{30}
+  \item \spxentry{default\_promote()}\spxextra{in module algebra.TypeGraph}, \hyperpage{30}
+  \item \spxentry{div\_num\_den}\spxextra{class in algebra.RingType}, \hyperpage{27}
+  \item \spxentry{div\_struct}\spxextra{class in algebra.RingType}, \hyperpage{27}
+  \item \spxentry{DIVIDE\_BY\_ZERO}\spxextra{AlgebraError attribute}, \hyperpage{2}
+  \item \spxentry{DIVISION}\spxextra{TraitFlags attribute}, \hyperpage{28}
+  \item \spxentry{DivisionCompRing}\spxextra{class in algebra.RingEx}, \hyperpage{23}
+  \item \spxentry{DivisionCompWrapper}\spxextra{class in algebra.WrapperEx}, \hyperpage{31}
+  \item \spxentry{DivisionRing}\spxextra{class in algebra.RingEx}, \hyperpage{23}
+  \item \spxentry{DivisionTrait}\spxextra{class in algebra.RingType}, \hyperpage{25}
+  \item \spxentry{DivisionWrapper}\spxextra{class in algebra.WrapperEx}, \hyperpage{31}
+  \item \spxentry{DOMAIN\_CONFLICT}\spxextra{AlgebraError attribute}, \hyperpage{2}
+  \item \spxentry{DOMAIN\_NOT\_ALIGNED}\spxextra{AlgebraError attribute}, \hyperpage{2}
+  \item \spxentry{DomainLevel}\spxextra{class in algebra.DomainLevel}, \hyperpage{5}
+
+  \indexspace
+
+  \lettergroup{E}
+  \item \spxentry{equal\_list()}\spxextra{BaseList static method}, \hyperpage{4}
+  \item \spxentry{EUCLIDEAN}\spxextra{TraitFlags attribute}, \hyperpage{28}
+  \item \spxentry{EuclideanCompRing}\spxextra{class in algebra.RingEx}, \hyperpage{24}
+  \item \spxentry{EuclideanCompWrapper}\spxextra{class in algebra.WrapperEx}, \hyperpage{31}
+  \item \spxentry{EuclideanRing}\spxextra{class in algebra.RingEx}, \hyperpage{24}
+  \item \spxentry{EuclideanTrait}\spxextra{class in algebra.RingType}, \hyperpage{25}
+  \item \spxentry{EuclideanWrapper}\spxextra{class in algebra.WrapperEx}, \hyperpage{31}
+  \item \spxentry{ExecuteIntReduction()}\spxextra{Reduction static method}, \hyperpage{18}
+  \item \spxentry{ExecutePolyReduction()}\spxextra{Reduction static method}, \hyperpage{18}
+
+  \indexspace
+
+  \lettergroup{F}
+  \item \spxentry{fake\_create\_var\_map()}\spxextra{PolyFracType method}, \hyperpage{11}
+  \item \spxentry{fallback()}\spxextra{AlgebraicWrapper method}, \hyperpage{3}
+  \item \spxentry{fallback()}\spxextra{IntType method}, \hyperpage{7}
+  \item \spxentry{fallback()}\spxextra{NilType method}, \hyperpage{8}
+  \item \spxentry{fallback()}\spxextra{PolyFracType method}, \hyperpage{11}
+  \item \spxentry{fallback()}\spxextra{PolyType method}, \hyperpage{15}
+  \item \spxentry{fallback()}\spxextra{RatCplxType method}, \hyperpage{16}
+  \item \spxentry{fallback()}\spxextra{RatType method}, \hyperpage{17}
+  \item \spxentry{FALLBACK\_FLAG\_NOT\_ALIGNED}\spxextra{AlgebraError attribute}, \hyperpage{2}
+  \item \spxentry{FATAL}\spxextra{WarningLevel attribute}, \hyperpage{31}
+  \item \spxentry{fetch()}\spxextra{PolyMath.IterList method}, \hyperpage{12}
+  \item \spxentry{final\_adjust\_den()}\spxextra{PolyFracType method}, \hyperpage{11}
+  \item \spxentry{FlagsEnum}\spxextra{class in algebra.FlagsEnum}, \hyperpage{6}
+  \item \spxentry{FRAC}\spxextra{DomainLevel attribute}, \hyperpage{5}
+  \item \spxentry{FromCode()}\spxextra{AlgebraError static method}, \hyperpage{2}
+
+  \indexspace
+
+  \lettergroup{G}
+  \item \spxentry{GaussianInt}\spxextra{class in algebra.GaussianInt}, \hyperpage{6}
+  \item \spxentry{get()}\spxextra{IdentityLRUCache method}, \hyperpage{5}
+  \item \spxentry{get\_copy()}\spxextra{BaseList static method}, \hyperpage{4}
+  \item \spxentry{get\_domain\_with\_trait()}\spxextra{in module algebra.DomainLevel}, \hyperpage{5}
+  \item \spxentry{get\_fallback\_route()}\spxextra{TypeGraph class method}, \hyperpage{29}
+  \item \spxentry{get\_promote\_route()}\spxextra{TypeGraph class method}, \hyperpage{29}
+  \item \spxentry{get\_trait\_with\_domain()}\spxextra{in module algebra.DomainLevel}, \hyperpage{5}
+
+  \indexspace
+
+  \lettergroup{H}
+  \item \spxentry{has\_div\_element()}\spxextra{in module algebra.DomainLevel}, \hyperpage{5}
+  \item \spxentry{hinge()}\spxextra{BaseList static method}, \hyperpage{4}
+
+  \indexspace
+
+  \lettergroup{I}
+  \item \spxentry{IdentityLRUCache}\spxextra{class in algebra.CommStruct}, \hyperpage{5}
+  \item \spxentry{INFO}\spxextra{WarningLevel attribute}, \hyperpage{31}
+  \item \spxentry{initialize()}\spxextra{TypeGraph class method}, \hyperpage{29}
+  \item \spxentry{INT}\spxextra{DomainLevel attribute}, \hyperpage{5}
+  \item \spxentry{IntersectMap()}\spxextra{VarMgr static method}, \hyperpage{14}
+  \item \spxentry{IntType}\spxextra{class in algebra.IntType}, \hyperpage{7}
+  \item \spxentry{is\_one()}\spxextra{CriticalElementIntf method}, \hyperpage{25}
+  \item \spxentry{is\_one()}\spxextra{IntType method}, \hyperpage{7}
+  \item \spxentry{is\_one()}\spxextra{PolyFracType method}, \hyperpage{11}
+  \item \spxentry{is\_one()}\spxextra{PolyType method}, \hyperpage{15}
+  \item \spxentry{is\_one()}\spxextra{RatCplxType method}, \hyperpage{16}
+  \item \spxentry{is\_one()}\spxextra{RatType method}, \hyperpage{17}
+  \item \spxentry{is\_one()}\spxextra{Ring method}, \hyperpage{22}
+  \item \spxentry{is\_one()}\spxextra{RingType method}, \hyperpage{26}
+  \item \spxentry{is\_unit()}\spxextra{GaussianInt method}, \hyperpage{7}
+  \item \spxentry{is\_unit()}\spxextra{IntType method}, \hyperpage{7}
+  \item \spxentry{is\_unit()}\spxextra{PolyFracType method}, \hyperpage{11}
+  \item \spxentry{is\_unit()}\spxextra{PolyType method}, \hyperpage{15}
+  \item \spxentry{is\_unit()}\spxextra{RatCplxType method}, \hyperpage{16}
+  \item \spxentry{is\_unit()}\spxextra{RatType method}, \hyperpage{17}
+  \item \spxentry{is\_unit()}\spxextra{ReductionIntf method}, \hyperpage{26}
+  \item \spxentry{is\_unit()}\spxextra{Ring method}, \hyperpage{22}
+  \item \spxentry{is\_unit()}\spxextra{RingType method}, \hyperpage{26}
+  \item \spxentry{IterExpandMul()}\spxextra{PolyMath static method}, \hyperpage{11}
+
+  \indexspace
+
+  \lettergroup{L}
+  \item \spxentry{lcm()}\spxextra{in module algebra.MCD}, \hyperpage{8}
+  \item \spxentry{length()}\spxextra{PolyMath.IterList method}, \hyperpage{12}
+  \item \spxentry{link()}\spxextra{special\_cache method}, \hyperpage{28}
+
+  \indexspace
+
+  \lettergroup{M}
+  \item \spxentry{MAX\_FLAT\_MUL\_ITER\_ITEM\_CNT}\spxextra{PolyMath attribute}, \hyperpage{12}
+  \item \spxentry{mcd()}\spxextra{in module algebra.MCD}, \hyperpage{8}
+  \item \spxentry{MergeTerms()}\spxextra{PolyMath static method}, \hyperpage{12}
+  \item \spxentry{MergingAddition()}\spxextra{PolyMath static method}, \hyperpage{12}
+  \item \spxentry{MergingSubtraction()}\spxextra{PolyMath static method}, \hyperpage{12}
+  \item \spxentry{module}
+    \subitem \spxentry{algebra.AlgebraError}, \hyperpage{2}
+    \subitem \spxentry{algebra.AlgebraicWrapper}, \hyperpage{3}
+    \subitem \spxentry{algebra.BaseList}, \hyperpage{4}
+    \subitem \spxentry{algebra.CommStruct}, \hyperpage{5}
+    \subitem \spxentry{algebra.DomainLevel}, \hyperpage{5}
+    \subitem \spxentry{algebra.FlagsEnum}, \hyperpage{6}
+    \subitem \spxentry{algebra.GaussianInt}, \hyperpage{6}
+    \subitem \spxentry{algebra.IntType}, \hyperpage{7}
+    \subitem \spxentry{algebra.MCD}, \hyperpage{8}
+    \subitem \spxentry{algebra.NilType}, \hyperpage{8}
+    \subitem \spxentry{algebra.PolyEngine}, \hyperpage{9}
+    \subitem \spxentry{algebra.PolyFracType}, \hyperpage{10}
+    \subitem \spxentry{algebra.PolyMath}, \hyperpage{11}
+    \subitem \spxentry{algebra.PolyType}, \hyperpage{14}
+    \subitem \spxentry{algebra.RatCplxType}, \hyperpage{15}
+    \subitem \spxentry{algebra.RatType}, \hyperpage{16}
+    \subitem \spxentry{algebra.Reduction}, \hyperpage{18}
+    \subitem \spxentry{algebra.Ring}, \hyperpage{20}
+    \subitem \spxentry{algebra.RingEx}, \hyperpage{22}
+    \subitem \spxentry{algebra.RingType}, \hyperpage{25}
+    \subitem \spxentry{algebra.RingUtils}, \hyperpage{27}
+    \subitem \spxentry{algebra.SpecialCache}, \hyperpage{27}
+    \subitem \spxentry{algebra.TraitFlags}, \hyperpage{28}
+    \subitem \spxentry{algebra.TypeFactory}, \hyperpage{28}
+    \subitem \spxentry{algebra.TypeGraph}, \hyperpage{29}
+    \subitem \spxentry{algebra.Utility}, \hyperpage{30}
+    \subitem \spxentry{algebra.WrapperEx}, \hyperpage{31}
+    \subitem \spxentry{algebra.WrapperFlags}, \hyperpage{32}
+  \item \spxentry{msg}\spxextra{AlgebraError property}, \hyperpage{3}
+
+  \indexspace
+
+  \lettergroup{N}
+  \item \spxentry{NIL}\spxextra{DomainLevel attribute}, \hyperpage{5}
+  \item \spxentry{NilType}\spxextra{class in algebra.NilType}, \hyperpage{8}
+  \item \spxentry{NO\_ERROR}\spxextra{AlgebraError attribute}, \hyperpage{2}
+  \item \spxentry{NODEBUG}\spxextra{DebugLevel attribute}, \hyperpage{30}
+  \item \spxentry{normalize()}\spxextra{AlgebraicWrapper method}, \hyperpage{3}
+  \item \spxentry{normalize()}\spxextra{IntType method}, \hyperpage{7}
+  \item \spxentry{normalize()}\spxextra{NilType method}, \hyperpage{8}
+  \item \spxentry{normalize()}\spxextra{PolyFracType method}, \hyperpage{11}
+  \item \spxentry{normalize()}\spxextra{PolyType method}, \hyperpage{15}
+  \item \spxentry{normalize()}\spxextra{RatCplxType method}, \hyperpage{16}
+  \item \spxentry{normalize()}\spxextra{RatType method}, \hyperpage{17}
+  \item \spxentry{NORMALIZE\_FLAG\_NOT\_ALIGNED}\spxextra{AlgebraError attribute}, \hyperpage{2}
+
+  \indexspace
+
+  \lettergroup{O}
+  \item \spxentry{one()}\spxextra{CriticalElementIntf method}, \hyperpage{25}
+  \item \spxentry{one()}\spxextra{Ring method}, \hyperpage{22}
+  \item \spxentry{one()}\spxextra{RingType method}, \hyperpage{27}
+  \item \spxentry{output\_err\_info()}\spxextra{AlgebraVerifyFail method}, \hyperpage{30}
+
+  \indexspace
+
+  \lettergroup{P}
+  \item \spxentry{PARAM\_CONSISTENCY\_CHECK\_FAILED}\spxextra{AlgebraError attribute}, \hyperpage{2}
+  \item \spxentry{POLY}\spxextra{DomainLevel attribute}, \hyperpage{5}
+  \item \spxentry{PolyDemoteNonMainVars()}\spxextra{Reduction static method}, \hyperpage{18}
+  \item \spxentry{PolyFracInitStructure}\spxextra{class in algebra.PolyFracType}, \hyperpage{10}
+  \item \spxentry{PolyFracType}\spxextra{class in algebra.PolyFracType}, \hyperpage{10}
+  \item \spxentry{PolyLiftLowerVars()}\spxextra{Reduction static method}, \hyperpage{18}
+  \item \spxentry{PolyMath}\spxextra{class in algebra.PolyMath}, \hyperpage{11}
+  \item \spxentry{PolyMath.IterList}\spxextra{class in algebra.PolyMath}, \hyperpage{11}
+  \item \spxentry{PolyMath.NilTermContainer}\spxextra{class in algebra.PolyMath}, \hyperpage{12}
+  \item \spxentry{PolyReduceMultiVar()}\spxextra{Reduction static method}, \hyperpage{18}
+  \item \spxentry{PolyReduceSingleVar()}\spxextra{Reduction static method}, \hyperpage{18}
+  \item \spxentry{PolyReduceSingleVarBaseInt()}\spxextra{Reduction static method}, \hyperpage{19}
+  \item \spxentry{PolyType}\spxextra{class in algebra.PolyType}, \hyperpage{14}
+  \item \spxentry{PreStream()}\spxextra{PolyMath static method}, \hyperpage{12}
+  \item \spxentry{print\_full\_stack()}\spxextra{AlgebraVerifyFail method}, \hyperpage{30}
+  \item \spxentry{promote()}\spxextra{AlgebraicWrapper method}, \hyperpage{3}
+  \item \spxentry{promote()}\spxextra{IntType method}, \hyperpage{8}
+  \item \spxentry{promote()}\spxextra{NilType method}, \hyperpage{9}
+  \item \spxentry{promote()}\spxextra{PolyFracType method}, \hyperpage{11}
+  \item \spxentry{promote()}\spxextra{PolyType method}, \hyperpage{15}
+  \item \spxentry{promote()}\spxextra{RatCplxType method}, \hyperpage{16}
+  \item \spxentry{promote()}\spxextra{RatType method}, \hyperpage{17}
+  \item \spxentry{promote\_to\_top\_level()}\spxextra{Ring method}, \hyperpage{22}
+  \item \spxentry{PROMOTE\_WITH\_TRAIT}\spxextra{RingCheckFlags attribute}, \hyperpage{22}
+  \item \spxentry{put()}\spxextra{IdentityLRUCache method}, \hyperpage{5}
+
+  \indexspace
+
+  \lettergroup{R}
+  \item \spxentry{RAT}\spxextra{DomainLevel attribute}, \hyperpage{5}
+  \item \spxentry{RatCplxType}\spxextra{class in algebra.RatCplxType}, \hyperpage{15}
+  \item \spxentry{RatType}\spxextra{class in algebra.RatType}, \hyperpage{16}
+  \item \spxentry{reduce\_result}\spxextra{class in algebra.Reduction}, \hyperpage{20}
+  \item \spxentry{ReduceVarMap()}\spxextra{VarMgr static method}, \hyperpage{14}
+  \item \spxentry{Reduction}\spxextra{class in algebra.Reduction}, \hyperpage{18}
+  \item \spxentry{ReductionIntf}\spxextra{class in algebra.RingType}, \hyperpage{26}
+  \item \spxentry{Reduction.IntReductor}\spxextra{class in algebra.Reduction}, \hyperpage{18}
+  \item \spxentry{Reduction.Reductor}\spxextra{class in algebra.Reduction}, \hyperpage{19}
+  \item \spxentry{ReductionTarget}\spxextra{class in algebra.Reduction}, \hyperpage{20}
+  \item \spxentry{ReductionType}\spxextra{class in algebra.Reduction}, \hyperpage{20}
+  \item \spxentry{register()}\spxextra{TypeFactory class method}, \hyperpage{28}
+  \item \spxentry{register\_fallback\_route()}\spxextra{TypeGraph class method}, \hyperpage{29}
+  \item \spxentry{register\_promote\_route()}\spxextra{TypeGraph class method}, \hyperpage{29}
+  \item \spxentry{Ring}\spxextra{class in algebra.Ring}, \hyperpage{20}
+  \item \spxentry{RING\_COMPUTE\_CHECK\_FAILED}\spxextra{AlgebraError attribute}, \hyperpage{2}
+  \item \spxentry{RING\_COMPUTE\_FAILED}\spxextra{AlgebraError attribute}, \hyperpage{2}
+  \item \spxentry{RingCheckFlags}\spxextra{class in algebra.Ring}, \hyperpage{22}
+  \item \spxentry{RingType}\spxextra{class in algebra.RingType}, \hyperpage{26}
+  \item \spxentry{RouteFallback()}\spxextra{TypeGraph class method}, \hyperpage{29}
+  \item \spxentry{RoutePromote()}\spxextra{TypeGraph class method}, \hyperpage{29}
+  \item \spxentry{RuntimeConfig}\spxextra{class in algebra.Utility}, \hyperpage{30}
+
+  \indexspace
+
+  \lettergroup{S}
+  \item \spxentry{set\_param()}\spxextra{PolyMath.IterList method}, \hyperpage{12}
+  \item \spxentry{SetDebugLevel()}\spxextra{in module algebra.Utility}, \hyperpage{31}
+  \item \spxentry{SetMulWindowSize()}\spxextra{PolyMath static method}, \hyperpage{12}
+  \item \spxentry{setup\_div\_struct\_map()}\spxextra{in module algebra.DomainLevel}, \hyperpage{5}
+  \item \spxentry{setup\_trait\_list()}\spxextra{in module algebra.DomainLevel}, \hyperpage{6}
+  \item \spxentry{setup\_trait\_map()}\spxextra{in module algebra.DomainLevel}, \hyperpage{6}
+  \item \spxentry{SetWarningLevel()}\spxextra{in module algebra.Utility}, \hyperpage{31}
+  \item \spxentry{sort\_and\_combine\_terms()}\spxextra{PolyType method}, \hyperpage{15}
+  \item \spxentry{SortPolynomialTerms()}\spxextra{PolyMath static method}, \hyperpage{12}
+  \item \spxentry{special\_cache}\spxextra{class in algebra.SpecialCache}, \hyperpage{27}
+  \item \spxentry{SpecialCacheStatus}\spxextra{class in algebra.SpecialCache}, \hyperpage{27}
+  \item \spxentry{StreamingDivision()}\spxextra{PolyMath static method}, \hyperpage{13}
+  \item \spxentry{StreamingMultiplication()}\spxextra{PolyMath static method}, \hyperpage{13}
+  \item \spxentry{STRICT\_ALIGNMENT}\spxextra{RingCheckFlags attribute}, \hyperpage{22}
+
+  \indexspace
+
+  \lettergroup{T}
+  \item \spxentry{tail()}\spxextra{BaseList static method}, \hyperpage{4}
+  \item \spxentry{TRACE\_LOG()}\spxextra{in module algebra.Utility}, \hyperpage{31}
+  \item \spxentry{TRAIT\_NOT\_ALIGNED}\spxextra{AlgebraError attribute}, \hyperpage{2}
+  \item \spxentry{TraitFlags}\spxextra{class in algebra.TraitFlags}, \hyperpage{28}
+  \item \spxentry{TREE\_CONSISTENCY\_CHECK\_FAILED}\spxextra{AlgebraError attribute}, \hyperpage{2}
+  \item \spxentry{TYPE\_GRAPH\_INIT\_FAILED}\spxextra{AlgebraError attribute}, \hyperpage{2}
+  \item \spxentry{TYPE\_GRAPH\_REG\_FAILED}\spxextra{AlgebraError attribute}, \hyperpage{3}
+  \item \spxentry{TYPE\_GRAPH\_ROUTE\_FAILED}\spxextra{AlgebraError attribute}, \hyperpage{3}
+  \item \spxentry{TypeFactory}\spxextra{class in algebra.TypeFactory}, \hyperpage{28}
+  \item \spxentry{TypeGraph}\spxextra{class in algebra.TypeGraph}, \hyperpage{29}
+
+  \indexspace
+
+  \lettergroup{U}
+  \item \spxentry{UNALIGNED\_FOR\_VARMAP}\spxextra{WrapperFlags attribute}, \hyperpage{32}
+  \item \spxentry{UNFALLBACK}\spxextra{WrapperFlags attribute}, \hyperpage{32}
+  \item \spxentry{UnionMap()}\spxextra{VarMgr static method}, \hyperpage{14}
+  \item \spxentry{UNIT\_REMAINDER}\spxextra{ReductionTarget attribute}, \hyperpage{20}
+  \item \spxentry{UNNORMALIZED}\spxextra{WrapperFlags attribute}, \hyperpage{32}
+  \item \spxentry{UNSORTED}\spxextra{WrapperFlags attribute}, \hyperpage{32}
+
+  \indexspace
+
+  \lettergroup{V}
+  \item \spxentry{VAR\_MAP\_NOT\_SORTED}\spxextra{AlgebraError attribute}, \hyperpage{3}
+  \item \spxentry{VarMgr}\spxextra{class in algebra.PolyMath}, \hyperpage{13}
+  \item \spxentry{verify()}\spxextra{in module algebra.Utility}, \hyperpage{31}
+  \item \spxentry{VerifyAlgebraTree()}\spxextra{in module algebra.PolyEngine}, \hyperpage{9}
+  \item \spxentry{VerifyAlgebraTreeOnRing()}\spxextra{in module algebra.PolyEngine}, \hyperpage{9}
+
+  \indexspace
+
+  \lettergroup{W}
+  \item \spxentry{WARNING}\spxextra{WarningLevel attribute}, \hyperpage{31}
+  \item \spxentry{WARNING\_LEVEL}\spxextra{RuntimeConfig attribute}, \hyperpage{31}
+  \item \spxentry{WarningLevel}\spxextra{class in algebra.Utility}, \hyperpage{31}
+  \item \spxentry{wrap\_up\_with\_container()}\spxextra{in module algebra.RingUtils}, \hyperpage{27}
+  \item \spxentry{WrapperFlags}\spxextra{class in algebra.WrapperFlags}, \hyperpage{32}
+
+  \indexspace
+
+  \lettergroup{Z}
+  \item \spxentry{zero()}\spxextra{CriticalElementIntf method}, \hyperpage{25}
+  \item \spxentry{zero()}\spxextra{Ring method}, \hyperpage{22}
+  \item \spxentry{zero()}\spxextra{RingType method}, \hyperpage{27}
+  \item \spxentry{ZERO\_REMAINDER}\spxextra{ReductionTarget attribute}, \hyperpage{20}
+  \item \spxentry{zip()}\spxextra{BaseList static method}, \hyperpage{4}
+
+\end{sphinxtheindex}

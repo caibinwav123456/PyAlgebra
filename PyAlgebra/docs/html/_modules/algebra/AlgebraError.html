@@ -1,0 +1,244 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>algebra.AlgebraError &mdash; Algebra CAS Kernel 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=f2a433a1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Algebra CAS Kernel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../algebra.html">algebra package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Algebra CAS Kernel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">algebra.AlgebraError</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for algebra.AlgebraError</h1><div class="highlight"><pre>
+<span></span><span class="c1"># ==============================================================================</span>
+<span class="c1"># FILE: AlgebraError.py (Exception Matrix - Flawless Global Register Specs)</span>
+<span class="c1"># ==============================================================================</span>
+<span class="c1"># DESCRIPTION:</span>
+<span class="c1"># High-performance deterministic error matrix built on 100% public, standardized</span>
+<span class="c1"># Enum contracts. Fully optimized for cross-language alignment with native C++ </span>
+<span class="c1"># static routing topologies. Resolves the load-time temporal deadlock completely </span>
+<span class="c1"># by relocating the active compilation counter to the global scope as an isolated </span>
+<span class="c1"># static module register, bypassing all premature class-name references.</span>
+<span class="c1"># Ensure strict compliance with standard 7-bit ANSI/ASCII character encoding.</span>
+<span class="c1"># ==============================================================================</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span><span class="p">,</span> <span class="n">auto</span>
+
+<span class="n">_ALGEBRA_BOOT_LOAD_COUNTER</span> <span class="o">=</span> <span class="mi">0</span>
+
+<div class="viewcode-block" id="AlgebraError">
+<a class="viewcode-back" href="../../algebra.html#algebra.AlgebraError.AlgebraError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AlgebraError</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	[Specification - Self-Naming Token Exception Matrix - Production Certified]</span>
+<span class="sd">	Binds continuous, zero-based hardware-aligned integer error codes with matching </span>
+<span class="sd">	token name string payloads seamlessly within standard, frozen Enum contracts.</span>
+<span class="sd">	Guarantees 100% deterministic O(1) error state resolution across language boundaries.</span>
+<span class="sd">	All generated members operate as immutable thread-safe singletons. Standard </span>
+<span class="sd">	duplication pathways (__copy__, __deepcopy__) return the identical memory-managed </span>
+<span class="sd">	singleton instance without reference leakage or duplicate allocation overhead.</span>
+<span class="sd">	"""</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_generate_next_value_</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">last_values</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Invoked natively by the EnumMetaclass processing loop BEFORE executing __new__.</span>
+<span class="sd">		Acts as a guaranteed, public API pipeline hook resilient across runtime updates.</span>
+<span class="sd">		Intercepts the standard auto() placeholder and echoes the literal token string </span>
+<span class="sd">		identifier to drive the downstream dual-register raw memory assignment.</span>
+<span class="sd">		"""</span>
+		<span class="k">return</span> <span class="n">name</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">assigned_token_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+		<span class="c1"># Declare global linkage to access the thread-safe external counter</span>
+		<span class="k">global</span> <span class="n">_ALGEBRA_BOOT_LOAD_COUNTER</span>
+
+		<span class="c1"># 1. Forceful allocation of the core typed instance block inside the Heap</span>
+		<span class="n">obj</span> <span class="o">=</span> <span class="nb">object</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
+
+		<span class="c1"># 2. Dual-Register Assignment: Read the external counter register directly!</span>
+		<span class="c1"># This guarantees that index position == integer_code exactly!</span>
+		<span class="n">obj</span><span class="o">.</span><span class="n">integer_code</span> <span class="o">=</span> <span class="n">_ALGEBRA_BOOT_LOAD_COUNTER</span>
+		<span class="n">obj</span><span class="o">.</span><span class="n">string_msg</span> <span class="o">=</span> <span class="n">assigned_token_name</span>
+
+		<span class="n">_ALGEBRA_BOOT_LOAD_COUNTER</span> <span class="o">+=</span> <span class="mi">1</span>
+
+		<span class="c1"># Enforce the internal Enum value registry alignment</span>
+		<span class="n">obj</span><span class="o">.</span><span class="n">_value_</span> <span class="o">=</span> <span class="n">obj</span><span class="o">.</span><span class="n">integer_code</span>
+
+		<span class="k">return</span> <span class="n">obj</span>
+
+	<span class="nd">@property</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">code</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Gateway to extract the continuous underlying hardware integer error code."""</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">integer_code</span>
+
+	<span class="nd">@property</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">msg</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Gateway to extract the self-naming string token variable payload."""</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">string_msg</span>
+
+<div class="viewcode-block" id="AlgebraError.FromCode">
+<a class="viewcode-back" href="../../algebra.html#algebra.AlgebraError.AlgebraError.FromCode">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">FromCode</span><span class="p">(</span><span class="n">raw_int_code</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+		<span class="k">if</span> <span class="n">raw_int_code</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+			<span class="k">return</span> <span class="sa">f</span><span class="s2">"[UNKNOWN_FAULT_CODE_</span><span class="si">{</span><span class="n">raw_int_code</span><span class="si">}</span><span class="s2">]"</span>
+		<span class="k">try</span><span class="p">:</span>
+			<span class="k">return</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">_INTEGER_LOOKUP_BUS</span><span class="p">[</span><span class="n">raw_int_code</span><span class="p">]</span>
+		<span class="k">except</span> <span class="ne">IndexError</span><span class="p">:</span>
+			<span class="k">return</span> <span class="sa">f</span><span class="s2">"[UNKNOWN_FAULT_CODE_</span><span class="si">{</span><span class="n">raw_int_code</span><span class="si">}</span><span class="s2">]"</span></div>
+
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Returns the strict diagnostic print format for the O(1) error bus."""</span>
+		<span class="k">return</span> <span class="sa">f</span><span class="s2">"Code </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">code</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">msg</span><span class="si">}</span><span class="s2">"</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Returns the strict diagnostic print format for the O(1) error bus."""</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__repr__</span><span class="p">()</span>
+
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	Strict error codes mapping directly to specific invariant violations within the </span>
+<span class="sd">	type coercion (promotion/fallback) and topological verification pipelines.</span>
+<span class="sd">	Why: Provides deterministic, O(1) error state resolution for the CAS engine, </span>
+<span class="sd">	avoiding expensive string-based exception parsing during deep AST traversal.</span>
+<span class="sd">	"""</span>
+	<span class="n">NO_ERROR</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when algebraic capability bitmasks diverge during a maximal collapse (fallback)</span>
+	<span class="n">FALLBACK_FLAG_NOT_ALIGNED</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when canonical reduction constraints are breached across shared memory nodes</span>
+	<span class="n">NORMALIZE_FLAG_NOT_ALIGNED</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when a binary operation intercepts operands from topologically incompatible domains</span>
+	<span class="n">DOMAIN_NOT_ALIGNED</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered upon a hard boundary breach between uncoercible structural domains (e.g., disjoint rings)</span>
+	<span class="n">DOMAIN_CONFLICT</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when operands violate mathematical characteristic constraints (e.g., Euclidean vs. Division traits)</span>
+	<span class="n">TRAIT_NOT_ALIGNED</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when a division operation intercepts an algebraic annihilator (Nil) or literal zero</span>
+	<span class="n">DIVIDE_BY_ZERO</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when an in-place canonical fallback produces an invalid or corrupted memory state</span>
+	<span class="n">BAD_DEMOTION</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when upward type coercion fails to resolve a valid topological target</span>
+	<span class="n">BAD_PROMOTION</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when an in-place canonical algebraic reduction produces an invalid or corrupted state</span>
+	<span class="n">BAD_REDUCTION</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when the outer Ring shell detects an internal capability mismatch during dynamic dispatch</span>
+	<span class="n">RING_COMPUTE_CHECK_FAILED</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when an active binary or multi-variant calculation within the designated Ring domain fails</span>
+	<span class="n">RING_COMPUTE_FAILED</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when input arguments passed to an algebraic routine fail precondition or consistency checks</span>
+	<span class="n">PARAM_CONSISTENCY_CHECK_FAILED</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when the Directed Acyclic Graph (DAG) of a composite expression loses structural integrity</span>
+	<span class="n">TREE_CONSISTENCY_CHECK_FAILED</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when the TypeGraph 2D Adjacency Matrix fails to bootstrap safely</span>
+	<span class="n">TYPE_GRAPH_INIT_FAILED</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when a coercion functor fails to register into the TypeGraph DAG</span>
+	<span class="n">TYPE_GRAPH_REG_FAILED</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when an O(1) matrix lookup yields a null pointer (unmapped coercion route)</span>
+	<span class="n">TYPE_GRAPH_ROUTE_FAILED</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when the virtual variable allocation map fails to bind linear AST symbol registers</span>
+	<span class="n">BUILD_VMAP_FAILED</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+	<span class="c1"># Triggered when a PolyType variable map violates strict ascending lexicographical ordering</span>
+	<span class="n">VAR_MAP_NOT_SORTED</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span></div>
+
+
+<span class="n">AlgebraError</span><span class="o">.</span><span class="n">_INTEGER_LOOKUP_BUS</span> <span class="o">=</span> <span class="p">[</span><span class="n">member</span> <span class="k">for</span> <span class="n">member</span> <span class="ow">in</span> <span class="n">AlgebraError</span><span class="p">]</span>
+
+<span class="k">del</span> <span class="n">_ALGEBRA_BOOT_LOAD_COUNTER</span>
+
+<span class="c1"># ==============================================================================</span>
+<span class="c1"># Runtime Verification Harness (Single-threaded Interface Call)</span>
+<span class="c1"># ==============================================================================</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+	<span class="nb">print</span><span class="p">(</span><span class="s2">"Test values of AlgebraError..."</span><span class="p">)</span>
+
+	<span class="k">for</span> <span class="n">fault</span> <span class="ow">in</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">_INTEGER_LOOKUP_BUS</span><span class="p">:</span>
+		<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fault</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Abel Tsai.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
