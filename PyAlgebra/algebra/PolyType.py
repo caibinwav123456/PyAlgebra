@@ -41,7 +41,7 @@ class PolyType(EuclideanCompWrapper):
 			VerifyAlgebraTree(self)
 
 	def __repr__(self) -> str:
-		"""Returns the canonical string representation of the R[x]."""
+		"""Returns the canonical string representation of R[x]."""
 		repr_str = ""
 		for c, p in self.coeff_list:
 			item_str = f"[{c!r},{p!r}]"
@@ -108,20 +108,20 @@ class PolyType(EuclideanCompWrapper):
 		return PolyType(self.base_d, coeffs, vmap, WrapperFlags.UNSORTED if combined else 0)
 
 	def __neg__(self) -> PolyType:
-		"""Computes the exact additive inverse (-R[x]) of the poly extension."""
+		"""Computes the exact additive inverse (-R[x]) of the polynomial extension."""
 		if not self:
 			return self
 		coeffs = [[-c, p] for c, p in self.coeff_list]
 		return PolyType(self.base_d, coeffs, self.var_map, WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP)
 
 	def __eq__(self, other: PolyType) -> bool:
-		"""Verifies strict value equality between two R[x]."""
+		"""Verifies strict value equality between two canonical R[x] elements."""
 		return (self is other) or (self.var_map == other.var_map and len(self.coeff_list) == len(other.coeff_list) and all(p1 == p2 and c1 == c2 for (c1, p1), (c2, p2) in zip(self.coeff_list, other.coeff_list)))
 
 	def __divmod__(self, other: PolyType) -> tuple[PolyType, PolyType]:
 		"""
 		The primary calculation engine for simultaneous quotient and remainder extraction over R[x].
-		Why: Evaluates both targets in a single CPU instruction loop to minimize algebraic 
+		Why: Evaluates both targets in a single streaming pass to minimize algebraic 
 		allocation overhead and prevent redundant AST traversals.
 		"""
 		if not self:
@@ -156,8 +156,9 @@ class PolyType(EuclideanCompWrapper):
 
 	def _get_div_struct_(self) -> div_struct:
 		"""
-		Get the inner algebraic fractional structure of this ring type,
-		includes numerator and denominator
+		Provides the fractional decomposition blueprint for polynomials used as coefficients.
+		Why: Enables nested multivariate polynomial reduction to extract common polynomial 
+		content factors via PolyReduceMultiVar.
 		"""
 		def comb_num(num1, num2):
 			res = reduce_result(ReductionType.CALC_MCD)
@@ -169,10 +170,7 @@ class PolyType(EuclideanCompWrapper):
 		return div_struct(create_poly_type, comb_num, None, self.coeff_list[0][0].one(), None)
 
 	def _get_num_den_(self) -> div_num_den:
-		"""
-		Get the inner algebraic fractional structure of this ring type,
-		includes numerator and denominator
-		"""
+		"""Exposes the polynomial itself as the integral numerator with no denominator."""
 		return div_num_den(self, None)
 
 	def sort_and_combine_terms(self) -> None:
@@ -201,15 +199,15 @@ class PolyType(EuclideanCompWrapper):
 
 	def promote(self, d: DomainLevel, cache: special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""
-		Escalates the R[x] element up the algebraic coercion tower (e.g., toward polynomials).
-		Delegates class instantiation to the factory registry to maintain decoupling.
+		Escalates the R[x] element up the algebraic coercion tower (e.g., toward higher-dimensional POLY or FRAC).
+		Delegates routing and instantiation to TypeGraph to maintain decoupling.
 		"""
 		return TypeGraph.RoutePromote(DomainLevel.POLY, d, self, cache)
 
 	def fallback(self, cache: special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""
-		Collapses the R[x] element down to a pure rational field element if the imaginary component nullifies.
-		Bypasses allocations by returning the raw underlying real node directly.
+		Collapses a constant polynomial (zero degree across all variables) down to its base coefficient kernel.
+		Bypasses redundant allocations by unwrapping the underlying constant wrappernode directly.
 		"""
 		return TypeGraph.RouteFallback(DomainLevel.POLY, self, cache)
 

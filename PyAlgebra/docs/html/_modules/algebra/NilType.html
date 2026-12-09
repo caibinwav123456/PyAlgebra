@@ -1,0 +1,217 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>algebra.NilType &mdash; Algebra CAS Kernel 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=f2a433a1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Algebra CAS Kernel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../algebra.html">algebra package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Algebra CAS Kernel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">algebra.NilType</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for algebra.NilType</h1><div class="highlight"><pre>
+<span></span><span class="c1"># =========================================================</span>
+<span class="c1"># FILE: NilType.py</span>
+<span class="c1"># =========================================================</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.AlgebraError</span><span class="w"> </span><span class="kn">import</span> <span class="n">AlgebraError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.Utility</span><span class="w"> </span><span class="kn">import</span> <span class="n">verify</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.AlgebraicWrapper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AlgebraicWrapper</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.DomainLevel</span><span class="w"> </span><span class="kn">import</span> <span class="n">DomainLevel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.TypeFactory</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeFactory</span>
+
+<div class="viewcode-block" id="NilType">
+<a class="viewcode-back" href="../../algebra.html#algebra.NilType.NilType">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NilType</span><span class="p">(</span><span class="n">AlgebraicWrapper</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	The universal zero element (annihilator) representing the Trivial Ring.</span>
+<span class="sd">	Why: Implements the Singleton pattern to ensure system-wide uniqueness. This allows </span>
+<span class="sd">	the CAS engine to perform ultra-fast O(1) identity checks (`is` operator) instead of </span>
+<span class="sd">	deep value comparisons when evaluating mathematical zeros across the DAG.</span>
+<span class="sd">	"""</span>
+	<span class="n">_instance</span> <span class="o">=</span> <span class="kc">None</span>
+	<span class="n">_initialized</span> <span class="o">=</span> <span class="kc">False</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Guards instance initialization to preserve strict immutable state properties."""</span>
+		<span class="k">if</span> <span class="n">NilType</span><span class="o">.</span><span class="n">_initialized</span><span class="p">:</span>
+			<span class="k">return</span>
+		<span class="n">NilType</span><span class="o">.</span><span class="n">_initialized</span> <span class="o">=</span> <span class="kc">True</span>
+		<span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">domain</span> <span class="o">=</span> <span class="n">DomainLevel</span><span class="o">.</span><span class="n">NIL</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Enforces the Singleton memory layout to guarantee pointer-level equality."""</span>
+		<span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
+		<span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Returns the canonical string representation of the universal zero element."""</span>
+		<span class="k">return</span> <span class="s2">"0"</span>
+
+<div class="viewcode-block" id="NilType.__add__">
+<a class="viewcode-back" href="../../algebra.html#algebra.NilType.NilType.__add__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__add__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Evaluates the additive identity axiom: 0 + x = x over any algebraic domain."""</span>
+		<span class="k">return</span> <span class="n">other</span></div>
+
+
+<div class="viewcode-block" id="NilType.__sub__">
+<a class="viewcode-back" href="../../algebra.html#algebra.NilType.NilType.__sub__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__sub__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Evaluates the subtraction axiom against the zero identity: 0 - x = -x."""</span>
+		<span class="k">return</span> <span class="o">-</span><span class="n">other</span></div>
+
+
+<div class="viewcode-block" id="NilType.__mul__">
+<a class="viewcode-back" href="../../algebra.html#algebra.NilType.NilType.__mul__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__mul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Evaluates the multiplicative annihilator axiom: 0 * x = 0 across all structural tiers."""</span>
+		<span class="k">return</span> <span class="bp">self</span></div>
+
+
+<div class="viewcode-block" id="NilType.__neg__">
+<a class="viewcode-back" href="../../algebra.html#algebra.NilType.NilType.__neg__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__neg__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""The additive inverse of zero is structurally symmetric and maps to itself."""</span>
+		<span class="k">return</span> <span class="bp">self</span></div>
+
+
+<div class="viewcode-block" id="NilType.__eq__">
+<a class="viewcode-back" href="../../algebra.html#algebra.NilType.NilType.__eq__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Evaluates semantic truthiness.</span>
+<span class="sd">		Why: Any element that mathematically reduces to zero is considered equal to Nil.</span>
+<span class="sd">		"""</span>
+		<span class="k">if</span> <span class="bp">self</span> <span class="ow">is</span> <span class="n">other</span><span class="p">:</span>
+			<span class="k">return</span> <span class="kc">True</span>
+		<span class="k">return</span> <span class="ow">not</span> <span class="n">other</span></div>
+
+
+<div class="viewcode-block" id="NilType.__bool__">
+<a class="viewcode-back" href="../../algebra.html#algebra.NilType.NilType.__bool__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__bool__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Marks this specific node as the global logical zero representation."""</span>
+		<span class="k">return</span> <span class="kc">False</span></div>
+
+
+<div class="viewcode-block" id="NilType.normalize">
+<a class="viewcode-back" href="../../algebra.html#algebra.NilType.NilType.normalize">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">normalize</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Nil is structurally irreducible; asserts clean flag states in O(1) time."""</span>
+		<span class="n">verify</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">flags</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">NORMALIZE_FLAG_NOT_ALIGNED</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NilType.promote">
+<a class="viewcode-back" href="../../algebra.html#algebra.NilType.NilType.promote">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">promote</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d</span><span class="p">:</span> <span class="n">DomainLevel</span><span class="p">,</span> <span class="n">cache</span><span class="p">:</span> <span class="n">special_cache</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">AlgebraicWrapper</span><span class="p">,</span> <span class="n">special_cache</span><span class="p">]:</span>
+<span class="w">		</span><span class="sd">"""Acts as a topological sink; escalation rules are completely bypassed by the outer Ring."""</span>
+		<span class="n">verify</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">flags</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">FALLBACK_FLAG_NOT_ALIGNED</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+		<span class="kn">from</span><span class="w"> </span><span class="nn">.TypeGraph</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeGraph</span>
+		<span class="k">return</span> <span class="n">TypeGraph</span><span class="o">.</span><span class="n">RoutePromote</span><span class="p">(</span><span class="n">DomainLevel</span><span class="o">.</span><span class="n">NIL</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NilType.fallback">
+<a class="viewcode-back" href="../../algebra.html#algebra.NilType.NilType.fallback">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">fallback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cache</span><span class="p">:</span> <span class="n">special_cache</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">AlgebraicWrapper</span><span class="p">,</span> <span class="n">special_cache</span><span class="p">]:</span>
+<span class="w">		</span><span class="sd">"""Nil sits at the absolute base of the coercion tower and cannot undergo further demotion."""</span>
+		<span class="n">verify</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">flags</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">FALLBACK_FLAG_NOT_ALIGNED</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">cache</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="n">cache</span><span class="o">.</span><span class="n">ok</span> <span class="o">=</span> <span class="kc">True</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="p">,</span> <span class="n">cache</span></div>
+</div>
+
+
+<span class="c1"># Self-registration hook invoked instantly upon module loading</span>
+<span class="n">TypeFactory</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">DomainLevel</span><span class="o">.</span><span class="n">NIL</span><span class="p">,</span> <span class="n">NilType</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Abel Tsai.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

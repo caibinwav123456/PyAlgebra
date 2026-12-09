@@ -1,0 +1,141 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>algebra.FlagsEnum &mdash; Algebra CAS Kernel 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=f2a433a1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Algebra CAS Kernel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../algebra.html">algebra package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Algebra CAS Kernel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">algebra.FlagsEnum</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for algebra.FlagsEnum</h1><div class="highlight"><pre>
+<span></span><span class="c1"># =========================================================</span>
+<span class="c1"># FILE: FlagsEnum.py</span>
+<span class="c1"># =========================================================</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntEnum</span><span class="p">,</span> <span class="n">auto</span>
+
+<div class="viewcode-block" id="FlagsEnum">
+<a class="viewcode-back" href="../../algebra.html#algebra.FlagsEnum.FlagsEnum">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FlagsEnum</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	An abstract IntEnum variant generating strictly orthogonal power-of-two bitmasks.</span>
+<span class="sd">	Why: Enables highly efficient, lock-free bitwise state tracking (AND, OR, NOT) </span>
+<span class="sd">	for algebraic pipelines, optimizing memory footprint and CPU cache line utilization.</span>
+<span class="sd">	"""</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_generate_next_value_</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">count</span><span class="p">,</span> <span class="n">last_values</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Custom value generator invoked automatically by the Enum metaclass.</span>
+<span class="sd">		Computes orthogonal bitmasks sequentially via left bit-shifting.</span>
+<span class="sd">		"""</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">last_values</span><span class="p">:</span>
+			<span class="k">return</span> <span class="mi">1</span>
+		<span class="k">return</span> <span class="n">last_values</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">1</span></div>
+
+
+<span class="c1"># Verification logic</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+	<span class="k">class</span><span class="w"> </span><span class="nc">TestEnum</span><span class="p">(</span><span class="n">FlagsEnum</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Temporary test enum to verify orthogonal bitmask auto-generation logic."""</span>
+		<span class="n">E1</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>  <span class="c1"># Expected: 1  (1 &lt;&lt; 0)</span>
+		<span class="n">E2</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>  <span class="c1"># Expected: 2  (1 &lt;&lt; 1)</span>
+		<span class="n">E3</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>  <span class="c1"># Expected: 4  (1 &lt;&lt; 2)</span>
+		<span class="n">E4</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>  <span class="c1"># Expected: 8  (1 &lt;&lt; 3)</span>
+		<span class="n">E5</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>  <span class="c1"># Expected: 16 (1 &lt;&lt; 4)</span>
+		<span class="n">E6</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>  <span class="c1"># Expected: 32 (1 &lt;&lt; 5)</span>
+	<span class="nb">print</span><span class="p">(</span><span class="s2">"Test values of Enum Flags..."</span><span class="p">)</span>
+	<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"E1: </span><span class="si">{</span><span class="n">TestEnum</span><span class="o">.</span><span class="n">E1</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+	<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"E2: </span><span class="si">{</span><span class="n">TestEnum</span><span class="o">.</span><span class="n">E2</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+	<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"E3: </span><span class="si">{</span><span class="n">TestEnum</span><span class="o">.</span><span class="n">E3</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+	<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"E4: </span><span class="si">{</span><span class="n">TestEnum</span><span class="o">.</span><span class="n">E4</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+	<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"E5: </span><span class="si">{</span><span class="n">TestEnum</span><span class="o">.</span><span class="n">E5</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+	<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"E6: </span><span class="si">{</span><span class="n">TestEnum</span><span class="o">.</span><span class="n">E6</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Abel Tsai.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -41,6 +41,12 @@ def _wrap_up_with_container_(node, d: DomainLevel, *args, **kargs) -> Ring:
 			return Ring(node, d, *args, **kargs)
 
 def wrap_up_with_container(node, d: DomainLevel, *args, **kargs) -> Ring:
+	"""
+	Public container-wrapping entry point that optionally executes maximal structural collapse (fallback)
+	before sealing the raw kernel inside its polymorphic Ring shell.
+	Invariant: When `do_fallback=True`, guarantees the resulting shell strictly holds a maximally 
+	collapsed wrappernode with the `UNFALLBACK` flag cleared.
+	"""
 	from .AlgebraicWrapper import AlgebraicWrapper
 	from .AlgebraError import AlgebraError
 	from .Utility import verify

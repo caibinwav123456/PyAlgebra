@@ -3,7 +3,7 @@
 # =========================================================
 from __future__ import annotations
 from .AlgebraError import AlgebraError
-from .Utility import verify, WarningLevel, TRACE_LOG, RuntimeConfig, DebugLevel
+from .Utility import verify, RuntimeConfig, DebugLevel
 from .AlgebraicWrapper import AlgebraicWrapper
 from .WrapperEx import DivisionCompWrapper
 from .RingType import div_struct, div_num_den
@@ -19,8 +19,9 @@ from .TypeGraph import TypeGraph
 
 class PolyFracInitStructure:
 	"""
-	Usage: Polynomial factor part composing num and den of a POLY type, with an index-pair list indicating
-	between which pair of factor should carry out a reduction procedure. Used for simplifying reduction complexity
+	Transient initialization descriptor pairing factor lists for numerator and denominator
+	with scheduled index pairs for targeted pairwise GCD cancellation prior to expansion.
+	Why: Prevents intermediate polynomial degree swell by cancelling common factors early.
 	"""
 	def __init__(self, num_list: list[CompRing], den_list: list[CompRing], reduce_idx_pair_list: list[tuple[int, int]]):
 		self.num_list = num_list
@@ -75,7 +76,7 @@ class PolyFracType(DivisionCompWrapper):
 			VerifyAlgebraTree(self)
 
 	def __repr__(self) -> str:
-		"""Returns the canonical string formatting of the R(x)."""
+		"""Returns the canonical string formatting of R(x)."""
 		return f"~F({self.num!r}, {self.den!r})"
 
 	def __iter__(self):
@@ -88,7 +89,7 @@ class PolyFracType(DivisionCompWrapper):
 		yield self.den, ItemTag(None, 2)
 
 	def __add__(self, other: PolyFracType) -> PolyFracType:
-		"""Implements component-wise addition over the R(x)."""
+		"""Implements rational function addition with scheduled cross-denominator GCD reductions."""
 		if not self:
 			return other
 		elif not other:
@@ -96,7 +97,7 @@ class PolyFracType(DivisionCompWrapper):
 		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num*other.den+self.den*other.num], [self.den, other.den], [[0,0], [0,1]]))
 
 	def __sub__(self, other: PolyFracType) -> PolyFracType:
-		"""Implements component-wise subtraction over the R(x)."""
+		"""Implements rational function subtraction with scheduled cross-denominator GCD reductions."""
 		if not other:
 			return self
 		elif not self:
@@ -106,7 +107,7 @@ class PolyFracType(DivisionCompWrapper):
 		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num*other.den-self.den*other.num], [self.den, other.den], [[0,0], [0,1]]))
 
 	def __mul__(self, other: PolyFracType) -> PolyFracType:
-		"""Implements stream multiplication over the R(x)."""
+		"""Implements rational function multiplication with cross-pair GCD cancellation."""
 		if not self:
 			return self
 		elif not other:
@@ -124,7 +125,7 @@ class PolyFracType(DivisionCompWrapper):
 		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([-self.num], [self.den], []))
 
 	def __eq__(self, other: PolyFracType) -> bool:
-		"""Verifies structural and semantic value equality across R(x)."""
+		"""Verifies structural and semantic value equality across canonical R(x) elements."""
 		return (self is other) or self.num*other.den == self.den*other.num
 
 	def __truediv__(self, other: PolyFracType) -> PolyFracType:
@@ -158,8 +159,9 @@ class PolyFracType(DivisionCompWrapper):
 
 	def _get_div_struct_(self) -> div_struct:
 		"""
-		Get the inner algebraic fractional structure of this ring type,
-		includes numerator and denominator
+		Provides the fractional decomposition blueprint for rational functions used as coefficients.
+		Why: Enables nested multivariate polynomial reduction to extract common numerator/denominator 
+		polynomial factors across coefficient towers.
 		"""
 		def comb_part(part1, part2):
 			res = reduce_result(ReductionType.CALC_MCD)
@@ -175,10 +177,7 @@ class PolyFracType(DivisionCompWrapper):
 		return div_struct(create_polyfrac_type, comb_part, comb_part, part_one, part_one)
 
 	def _get_num_den_(self) -> div_num_den:
-		"""
-		Get the inner algebraic fractional structure of this ring type,
-		includes numerator and denominator
-		"""
+		"""Exposes the promoted polynomial numerator and denominator kernels of this rational function."""
 		return div_num_den(self.num.promote_to_top_level(), self.den.promote_to_top_level())
 
 	def fake_create_var_map(self):
@@ -240,15 +239,15 @@ class PolyFracType(DivisionCompWrapper):
 
 	def promote(self, d: DomainLevel, cache: special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""
-		Escalates the R(x) element up the algebraic coercion tower (e.g., toward polynomials).
-		Delegates class instantiation to the factory registry to maintain decoupling.
+		Escalates the R(x) element up the algebraic coercion tower (e.g., embedding into a higher POLY or FRAC tier).
+		Delegates routing and instantiation to TypeGraph to maintain decoupling.
 		"""
 		return TypeGraph.RoutePromote(DomainLevel.FRAC, d, self, cache)
 
 	def fallback(self, cache: special_cache) -> tuple[AlgebraicWrapper, special_cache]:
 		"""
-		Collapses the R(x) element down to a pure rational field element if the imaginary component nullifies.
-		Bypasses allocations by returning the raw underlying real node directly.
+		Collapses the rational function down to a pure polynomial (POLY) when the denominator reduces to unity.
+		Bypasses allocations by returning the underlying numerator wrappernode directly.
 		"""
 		return TypeGraph.RouteFallback(DomainLevel.FRAC, self, cache)
 

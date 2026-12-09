@@ -1,0 +1,283 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>algebra.RatType &mdash; Algebra CAS Kernel 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=f2a433a1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Algebra CAS Kernel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../algebra.html">algebra package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Algebra CAS Kernel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">algebra.RatType</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for algebra.RatType</h1><div class="highlight"><pre>
+<span></span><span class="c1"># =========================================================</span>
+<span class="c1"># FILE: RatType.py</span>
+<span class="c1"># =========================================================</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.AlgebraError</span><span class="w"> </span><span class="kn">import</span> <span class="n">AlgebraError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.Utility</span><span class="w"> </span><span class="kn">import</span> <span class="n">verify</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.RingType</span><span class="w"> </span><span class="kn">import</span> <span class="n">div_struct</span><span class="p">,</span> <span class="n">div_num_den</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.AlgebraicWrapper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AlgebraicWrapper</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.WrapperEx</span><span class="w"> </span><span class="kn">import</span> <span class="n">DivisionWrapper</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.DomainLevel</span><span class="w"> </span><span class="kn">import</span> <span class="n">DomainLevel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.WrapperFlags</span><span class="w"> </span><span class="kn">import</span> <span class="n">WrapperFlags</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.MCD</span><span class="w"> </span><span class="kn">import</span> <span class="n">mcd</span><span class="p">,</span> <span class="n">lcm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.TypeFactory</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeFactory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.TypeGraph</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeGraph</span>
+
+<div class="viewcode-block" id="RatType">
+<a class="viewcode-back" href="../../algebra.html#algebra.RatType.RatType">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RatType</span><span class="p">(</span><span class="n">DivisionWrapper</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	Concrete representation of rational numbers (Q) at Level 2 (RAT).</span>
+<span class="sd">	Why: Establishes the foundational Field of Fractions. Manages exact division </span>
+<span class="sd">	by maintaining immutable, coprime arbitrary-precision integer components.</span>
+<span class="sd">	"""</span>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">d</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+		<span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">domain</span> <span class="o">=</span> <span class="n">DomainLevel</span><span class="o">.</span><span class="n">RAT</span>
+		<span class="n">verify</span><span class="p">(</span><span class="n">d</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">DIVIDE_BY_ZERO</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">num</span> <span class="o">=</span> <span class="n">n</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">den</span> <span class="o">=</span> <span class="n">d</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">flags</span> <span class="o">|=</span> <span class="p">(</span><span class="n">WrapperFlags</span><span class="o">.</span><span class="n">UNNORMALIZED</span> <span class="o">|</span> <span class="n">WrapperFlags</span><span class="o">.</span><span class="n">UNFALLBACK</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">normalize</span><span class="p">()</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Returns the canonical fraction string format with standardized negative sign localization."""</span>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">num</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+			<span class="n">signstr</span> <span class="o">=</span> <span class="s2">"-"</span>
+			<span class="n">absolute</span> <span class="o">=</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">num</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">signstr</span> <span class="o">=</span> <span class="s2">""</span>
+			<span class="n">absolute</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">num</span>
+		<span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">signstr</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="n">absolute</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">den</span><span class="si">}</span><span class="s2">)"</span>
+
+<div class="viewcode-block" id="RatType.__add__">
+<a class="viewcode-back" href="../../algebra.html#algebra.RatType.RatType.__add__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__add__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">RatType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RatType</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Implements exact rational addition by finding a common denominator."""</span>
+		<span class="k">return</span> <span class="n">RatType</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num</span> <span class="o">*</span> <span class="n">other</span><span class="o">.</span><span class="n">den</span> <span class="o">+</span> <span class="n">other</span><span class="o">.</span><span class="n">num</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">den</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">den</span> <span class="o">*</span> <span class="n">other</span><span class="o">.</span><span class="n">den</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RatType.__sub__">
+<a class="viewcode-back" href="../../algebra.html#algebra.RatType.RatType.__sub__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__sub__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">RatType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RatType</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Implements exact rational subtraction by finding a common denominator."""</span>
+		<span class="k">return</span> <span class="n">RatType</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num</span> <span class="o">*</span> <span class="n">other</span><span class="o">.</span><span class="n">den</span> <span class="o">-</span> <span class="n">other</span><span class="o">.</span><span class="n">num</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">den</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">den</span> <span class="o">*</span> <span class="n">other</span><span class="o">.</span><span class="n">den</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RatType.__mul__">
+<a class="viewcode-back" href="../../algebra.html#algebra.RatType.RatType.__mul__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__mul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">RatType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RatType</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Implements exact rational multiplication via component-wise product."""</span>
+		<span class="k">return</span> <span class="n">RatType</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num</span> <span class="o">*</span> <span class="n">other</span><span class="o">.</span><span class="n">num</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">den</span> <span class="o">*</span> <span class="n">other</span><span class="o">.</span><span class="n">den</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RatType.__neg__">
+<a class="viewcode-back" href="../../algebra.html#algebra.RatType.RatType.__neg__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__neg__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RatType</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Computes the exact additive inverse (-p/q) of the rational fraction."""</span>
+		<span class="k">return</span> <span class="n">RatType</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">num</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">den</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RatType.__eq__">
+<a class="viewcode-back" href="../../algebra.html#algebra.RatType.RatType.__eq__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">RatType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Verifies semantic value equality.</span>
+<span class="sd">		Why: Enforces canonical normalization on both operands prior to comparison </span>
+<span class="sd">		to prevent false negatives (e.g., 1/2 vs 2/4).</span>
+<span class="sd">		"""</span>
+		<span class="k">if</span> <span class="bp">self</span> <span class="ow">is</span> <span class="n">other</span><span class="p">:</span>
+			<span class="k">return</span> <span class="kc">True</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">num</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">num</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">den</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">den</span></div>
+
+
+<div class="viewcode-block" id="RatType.__truediv__">
+<a class="viewcode-back" href="../../algebra.html#algebra.RatType.RatType.__truediv__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__truediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">RatType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RatType</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Executes exact field-wise rational division via reciprocal multiplication."""</span>
+		<span class="c1"># Zero-denominator check is bypassed here; safely intercepted by the outer RingEx container firewall.</span>
+		<span class="c1"># verify(other.num!=0,AlgebraError.DIVIDE_BY_ZERO,self,other)</span>
+		<span class="k">return</span> <span class="n">RatType</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num</span> <span class="o">*</span> <span class="n">other</span><span class="o">.</span><span class="n">den</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">den</span> <span class="o">*</span> <span class="n">other</span><span class="o">.</span><span class="n">num</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RatType.__bool__">
+<a class="viewcode-back" href="../../algebra.html#algebra.RatType.RatType.__bool__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__bool__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Evaluates to False if the rational element represents the core mathematical zero."""</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">num</span> <span class="o">!=</span> <span class="mi">0</span></div>
+
+
+	<span class="c1"># --- Special Ring Element ---</span>
+
+<div class="viewcode-block" id="RatType.is_one">
+<a class="viewcode-back" href="../../algebra.html#algebra.RatType.RatType.is_one">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">is_one</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">num</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">den</span> <span class="o">==</span> <span class="mi">1</span></div>
+
+
+	<span class="c1"># --- Algebraic Reduction Support ---</span>
+
+<div class="viewcode-block" id="RatType.is_unit">
+<a class="viewcode-back" href="../../algebra.html#algebra.RatType.RatType.is_unit">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">is_unit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+		<span class="k">return</span> <span class="nb">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">den</span> <span class="o">==</span> <span class="mi">1</span></div>
+
+
+<div class="viewcode-block" id="RatType._get_div_struct_">
+<a class="viewcode-back" href="../../algebra.html#algebra.RatType.RatType._get_div_struct_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_get_div_struct_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">div_struct</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Get the inner algebraic fractional structure of this ring type,</span>
+<span class="sd">		includes numerator and denominator</span>
+<span class="sd">		"""</span>
+		<span class="k">def</span><span class="w"> </span><span class="nf">comb_den</span><span class="p">(</span><span class="n">den1</span><span class="p">,</span> <span class="n">den2</span><span class="p">):</span>
+			<span class="k">return</span> <span class="n">lcm</span><span class="p">(</span><span class="n">den1</span><span class="p">,</span> <span class="n">den2</span><span class="p">)</span>
+		<span class="k">def</span><span class="w"> </span><span class="nf">create_rat_type</span><span class="p">(</span><span class="n">num</span><span class="p">,</span> <span class="n">den</span><span class="p">):</span>
+			<span class="kn">from</span><span class="w"> </span><span class="nn">.RingUtils</span><span class="w"> </span><span class="kn">import</span> <span class="n">wrap_up_with_container</span>
+			<span class="k">return</span> <span class="n">wrap_up_with_container</span><span class="p">(</span><span class="n">RatType</span><span class="p">(</span><span class="n">num</span><span class="p">,</span> <span class="n">den</span><span class="p">),</span> <span class="n">DomainLevel</span><span class="o">.</span><span class="n">RAT</span><span class="p">,</span> <span class="n">do_fallback</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">div_struct</span><span class="p">(</span><span class="n">create_rat_type</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">comb_den</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RatType._get_num_den_">
+<a class="viewcode-back" href="../../algebra.html#algebra.RatType.RatType._get_num_den_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_get_num_den_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">div_num_den</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Get the inner algebraic fractional structure of this ring type,</span>
+<span class="sd">		includes numerator and denominator</span>
+<span class="sd">		"""</span>
+		<span class="k">return</span> <span class="n">div_num_den</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">den</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">den</span><span class="p">)</span><span class="o">!=</span><span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RatType.normalize">
+<a class="viewcode-back" href="../../algebra.html#algebra.RatType.RatType.normalize">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">normalize</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Reduces the rational fraction into its canonical form.</span>
+<span class="sd">		Why: Ensures coprime components and a strictly positive denominator via the </span>
+<span class="sd">		generalized Euclidean algorithm (MCD), preventing integer overflow in deep DAGs.</span>
+<span class="sd">		"""</span>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">flags</span> <span class="o">&amp;</span> <span class="n">WrapperFlags</span><span class="o">.</span><span class="n">UNNORMALIZED</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">flags</span> <span class="o">&amp;=</span> <span class="o">~</span><span class="n">WrapperFlags</span><span class="o">.</span><span class="n">UNNORMALIZED</span>
+			<span class="n">common_div</span> <span class="o">=</span> <span class="n">mcd</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">den</span><span class="p">)</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">num</span><span class="p">,</span> <span class="n">rn</span> <span class="o">=</span> <span class="nb">divmod</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num</span><span class="p">,</span> <span class="n">common_div</span><span class="p">)</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">den</span><span class="p">,</span> <span class="n">rd</span> <span class="o">=</span> <span class="nb">divmod</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">den</span><span class="p">,</span> <span class="n">common_div</span><span class="p">)</span>
+			<span class="n">verify</span><span class="p">(</span><span class="n">rn</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">rd</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">BAD_DEMOTION</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">den</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">den</span> <span class="o">=</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">den</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">num</span> <span class="o">=</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">num</span></div>
+
+
+<div class="viewcode-block" id="RatType.promote">
+<a class="viewcode-back" href="../../algebra.html#algebra.RatType.RatType.promote">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">promote</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d</span><span class="p">:</span> <span class="n">DomainLevel</span><span class="p">,</span> <span class="n">cache</span><span class="p">:</span> <span class="n">special_cache</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">AlgebraicWrapper</span><span class="p">,</span> <span class="n">special_cache</span><span class="p">]:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Escalates the rational element up the algebraic coercion tower.</span>
+<span class="sd">		Delegates object generation to an external factory module to bypass circular loops.</span>
+<span class="sd">		"""</span>
+		<span class="k">return</span> <span class="n">TypeGraph</span><span class="o">.</span><span class="n">RoutePromote</span><span class="p">(</span><span class="n">DomainLevel</span><span class="o">.</span><span class="n">RAT</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RatType.fallback">
+<a class="viewcode-back" href="../../algebra.html#algebra.RatType.RatType.fallback">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">fallback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cache</span><span class="p">:</span> <span class="n">special_cache</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">AlgebraicWrapper</span><span class="p">,</span> <span class="n">special_cache</span><span class="p">]:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Demotes the rational number down to a pure integer if the denominator reduces to unity.</span>
+<span class="sd">		Invokes the registry factory lookup to eliminate cross-module circular dependencies.</span>
+<span class="sd">		"""</span>
+		<span class="k">return</span> <span class="n">TypeGraph</span><span class="o">.</span><span class="n">RouteFallback</span><span class="p">(</span><span class="n">DomainLevel</span><span class="o">.</span><span class="n">RAT</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span></div>
+</div>
+
+
+<span class="c1"># Self-registration hook invoked instantly upon module loading</span>
+<span class="n">TypeFactory</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">DomainLevel</span><span class="o">.</span><span class="n">RAT</span><span class="p">,</span> <span class="n">RatType</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Abel Tsai.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

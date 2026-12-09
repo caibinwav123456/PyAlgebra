@@ -1,3 +1,7 @@
+# ==============================================================================
+# FILE: CommStruct.py (Common structure for container templates, etc.)
+# ==============================================================================
+
 from collections import OrderedDict
 from typing import TypeVar, Generic, Optional, Any
 
@@ -10,6 +14,7 @@ class IdentityLRUCache(Generic[K, V]):
 	Directly maps to C++ template: template <typename Key, typename Value> class IdentityLRUCache.
 
 	Why:
+
 	1. Pure Duck-Typing: Agnostic to concrete types; bypasses __hash__ and __eq__ completely.
 	2. Safe Memory Anchoring: Strongly references `key` inside the entry tuple (key, value)
 	   to permanently eliminate CPython's memory ID reuse / allocator aliasing hazards.

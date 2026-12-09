@@ -1,0 +1,383 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>algebra.RingType &mdash; Algebra CAS Kernel 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=f2a433a1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Algebra CAS Kernel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../algebra.html">algebra package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Algebra CAS Kernel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">algebra.RingType</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for algebra.RingType</h1><div class="highlight"><pre>
+<span></span><span class="c1"># =========================================================</span>
+<span class="c1"># FILE: RingType.py</span>
+<span class="c1"># =========================================================</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+
+<div class="viewcode-block" id="div_struct">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.div_struct">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">div_struct</span><span class="p">:</span>
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	Blueprint descriptor encapsulating factory callbacks and reduction combinators</span>
+<span class="sd">	for decomposing ring coefficients into fractional numerator/denominator pairs.</span>
+<span class="sd">	Why: Decouples multivariate polynomial GCD content extraction from concrete coefficient types.</span>
+<span class="sd">	"""</span>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cb</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">cb_num_comb</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">cb_den_comb</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">ref_one_num</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">ref_one_den</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">cb_gen_ring</span> <span class="o">=</span> <span class="n">cb</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">cb_num_comb</span> <span class="o">=</span> <span class="n">cb_num_comb</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">cb_den_comb</span> <span class="o">=</span> <span class="n">cb_den_comb</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">ref_one_num</span> <span class="o">=</span> <span class="n">ref_one_num</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">ref_one_den</span> <span class="o">=</span> <span class="n">ref_one_den</span></div>
+
+
+<div class="viewcode-block" id="div_num_den">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.div_num_den">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">div_num_den</span><span class="p">:</span>
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	Container pairing the extracted integral numerator and denominator components</span>
+<span class="sd">	of an algebraic element for content reduction.</span>
+<span class="sd">	"""</span>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">num</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">den</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">num</span> <span class="o">=</span> <span class="n">num</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">den</span> <span class="o">=</span> <span class="n">den</span></div>
+
+
+<span class="c1"># --- Special Ring Element Interface ---</span>
+<div class="viewcode-block" id="CriticalElementIntf">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.CriticalElementIntf">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CriticalElementIntf</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	Abstract interface defining identity element generators and predicates for algebraic structures.</span>
+<span class="sd">	Why: Standardizes access to additive (0) and multiplicative (1) identities across </span>
+<span class="sd">	both raw kernels and polymorphic Ring shells without hardcoding concrete types.</span>
+<span class="sd">	"""</span>
+<div class="viewcode-block" id="CriticalElementIntf.zero">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.CriticalElementIntf.zero">[docs]</a>
+	<span class="nd">@abstractmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">zero</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RingType</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Constructs and returns the canonical additive identity element (0) within the current algebraic domain.</span>
+<span class="sd">		"""</span>
+		<span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="CriticalElementIntf.one">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.CriticalElementIntf.one">[docs]</a>
+	<span class="nd">@abstractmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">one</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RingType</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Constructs and returns the canonical multiplicative identity element (1) within the current algebraic domain.</span>
+<span class="sd">		"""</span>
+		<span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="CriticalElementIntf.is_one">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.CriticalElementIntf.is_one">[docs]</a>
+	<span class="nd">@abstractmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">is_one</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Evaluates whether this element is strictly equal to the multiplicative identity (1) of its domain.</span>
+<span class="sd">		"""</span>
+		<span class="k">pass</span></div>
+</div>
+
+
+<span class="c1"># --- Algebraic Reduction Interface ---</span>
+<div class="viewcode-block" id="ReductionIntf">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.ReductionIntf">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReductionIntf</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	Abstract interface exposing algebraic invertibility and fractional decomposition hooks.</span>
+<span class="sd">	Why: Enables generic GCD, LCM, and primitive-part reduction algorithms to extract </span>
+<span class="sd">	common content factors uniformly across Z, Q, Q(i), R[x], and R(x).</span>
+<span class="sd">	"""</span>
+<div class="viewcode-block" id="ReductionIntf.is_unit">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.ReductionIntf.is_unit">[docs]</a>
+	<span class="nd">@abstractmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">is_unit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Evaluates whether this element is a multiplicative unit (possesses a multiplicative inverse within its ring).</span>
+<span class="sd">		"""</span>
+		<span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ReductionIntf._get_div_struct_">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.ReductionIntf._get_div_struct_">[docs]</a>
+	<span class="nd">@abstractmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_get_div_struct_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">div_struct</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Retrieves the fractional decomposition blueprint for this ring type,</span>
+<span class="sd">		providing constructor callbacks and GCD/LCM combinators for numerators and denominators.</span>
+<span class="sd">		"""</span>
+		<span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ReductionIntf._get_num_den_">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.ReductionIntf._get_num_den_">[docs]</a>
+	<span class="nd">@abstractmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_get_num_den_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">div_num_den</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Decomposes this element into an integral numerator and denominator pair (`div_num_den`)</span>
+<span class="sd">		for content extraction during polynomial reduction.</span>
+<span class="sd">		"""</span>
+		<span class="k">pass</span></div>
+</div>
+
+
+<div class="viewcode-block" id="RingType">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.RingType">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RingType</span><span class="p">(</span><span class="n">CriticalElementIntf</span><span class="p">,</span> <span class="n">ReductionIntf</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	The root mathematical interface establishing abstract ring axioms.</span>
+<span class="sd">	Why: Mandates the strict structural contracts required for valid algebraic operations, </span>
+<span class="sd">	ensuring all derived kernels adhere to homomorphic evaluation rules.</span>
+<span class="sd">	"""</span>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+		<span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+
+	<span class="c1"># --- Fundamental Operators ---</span>
+
+<div class="viewcode-block" id="RingType.__add__">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.RingType.__add__">[docs]</a>
+	<span class="nd">@abstractmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__add__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span> <span class="p">:</span> <span class="n">RingType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RingType</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Executes exact ring addition, preserving topological alignment."""</span>
+		<span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="RingType.__sub__">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.RingType.__sub__">[docs]</a>
+	<span class="nd">@abstractmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__sub__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span> <span class="p">:</span> <span class="n">RingType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RingType</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Executes exact ring subtraction via the additive inverse."""</span>
+		<span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="RingType.__mul__">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.RingType.__mul__">[docs]</a>
+	<span class="nd">@abstractmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__mul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span> <span class="p">:</span> <span class="n">RingType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RingType</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Executes exact ring multiplication across the algebraic domain."""</span>
+		<span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="RingType.__neg__">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.RingType.__neg__">[docs]</a>
+	<span class="nd">@abstractmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__neg__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RingType</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Computes the unique additive inverse element such that a + (-a) = 0."""</span>
+		<span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="RingType.__eq__">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.RingType.__eq__">[docs]</a>
+	<span class="nd">@abstractmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">RingType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Verifies strict mathematical equality between two ring elements.</span>
+<span class="sd">		Why: Requires both operands to occupy the identical topological domain and </span>
+<span class="sd">		represent semantically identical values post-canonical reduction.</span>
+<span class="sd">		"""</span>
+		<span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="RingType.__bool__">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.RingType.__bool__">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__bool__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Evaluates the non-triviality of the element.</span>
+<span class="sd">		Returns False strictly if the element is a verified mathematical zero or the Nil annihilator.</span>
+<span class="sd">		"""</span>
+		<span class="k">return</span> <span class="kc">True</span></div>
+
+
+	<span class="c1"># --- Special Ring Element ---</span>
+
+<div class="viewcode-block" id="RingType.zero">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.RingType.zero">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">zero</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RingType</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Default fallback returning None to signal that the outer Ring shell should bind the universal Nil annihilator."""</span>
+		<span class="k">return</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="RingType.one">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.RingType.one">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">one</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RingType</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Default fallback returning None to signal that the outer Ring shell should bind canonical integer unity (1)."""</span>
+		<span class="k">return</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="RingType.is_one">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.RingType.is_one">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">is_one</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Default predicate returning False unless overridden by a domain-specific unity check."""</span>
+		<span class="k">return</span> <span class="kc">False</span></div>
+
+
+	<span class="c1"># --- Algebraic Reduction Support ---</span>
+
+<div class="viewcode-block" id="RingType.is_unit">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.RingType.is_unit">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">is_unit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Default predicate returning False unless overridden by a domain-specific unit check."""</span>
+		<span class="k">return</span> <span class="kc">False</span></div>
+
+
+<div class="viewcode-block" id="RingType._get_div_struct_">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.RingType._get_div_struct_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_get_div_struct_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">div_struct</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Default hook returning None for domains that do not support fractional content decomposition."""</span>
+		<span class="k">return</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="RingType._get_num_den_">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.RingType._get_num_den_">[docs]</a>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_get_num_den_</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""Default hook returning None when no numerator/denominator decomposition is defined."""</span>
+		<span class="k">return</span> <span class="kc">None</span></div>
+</div>
+
+
+<div class="viewcode-block" id="DivisionTrait">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.DivisionTrait">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DivisionTrait</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	An independent root trait enabling precise algebraic field division (/).</span>
+<span class="sd">	Why: Segregates field-specific axioms from general rings, guaranteeing that </span>
+<span class="sd">	components can safely undergo evaluation of multiplicative inverses.</span>
+<span class="sd">	"""</span>
+
+<div class="viewcode-block" id="DivisionTrait.__truediv__">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.DivisionTrait.__truediv__">[docs]</a>
+	<span class="nd">@abstractmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__truediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">DivisionTrait</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DivisionTrait</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Executes exact field division.</span>
+<span class="sd">		Contract: Must raise an AlgebraError if the denominator evaluates to a mathematical zero.</span>
+<span class="sd">		"""</span>
+		<span class="k">pass</span></div>
+</div>
+
+
+<div class="viewcode-block" id="EuclideanTrait">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.EuclideanTrait">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">EuclideanTrait</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	An independent root trait enabling algorithmic division with remainder.</span>
+<span class="sd">	Why: Establishes the base contract for Euclidean domains (e.g., Integers, Polynomials), </span>
+<span class="sd">	providing default routing for floor division and modulo operations.</span>
+<span class="sd">	"""</span>
+
+<div class="viewcode-block" id="EuclideanTrait.__divmod__">
+<a class="viewcode-back" href="../../algebra.html#algebra.RingType.EuclideanTrait.__divmod__">[docs]</a>
+	<span class="nd">@abstractmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="fm">__divmod__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">EuclideanTrait</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">EuclideanTrait</span><span class="p">,</span> <span class="n">EuclideanTrait</span><span class="p">]:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		The primary calculation engine for simultaneous quotient and remainder extraction.</span>
+<span class="sd">		Why: Evaluates both targets in a single passive loop to minimize pipeline </span>
+<span class="sd">		allocation weight and prevent redundant AST traversals.</span>
+<span class="sd">		"""</span>
+		<span class="k">pass</span></div>
+
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__floordiv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">EuclideanTrait</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EuclideanTrait</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Extracts the quotient by explicitly invoking the core __divmod__ contract."""</span>
+		<span class="n">quotient</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__divmod__</span><span class="p">(</span><span class="n">other</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">quotient</span>
+
+	<span class="k">def</span><span class="w"> </span><span class="fm">__mod__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">EuclideanTrait</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EuclideanTrait</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Extracts the remainder by explicitly invoking the core __divmod__ contract."""</span>
+		<span class="n">_</span><span class="p">,</span> <span class="n">remainder</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__divmod__</span><span class="p">(</span><span class="n">other</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">remainder</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Abel Tsai.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

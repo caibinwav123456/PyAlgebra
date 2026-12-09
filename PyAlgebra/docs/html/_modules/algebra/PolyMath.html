@@ -1,0 +1,643 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>algebra.PolyMath &mdash; Algebra CAS Kernel 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=f2a433a1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Algebra CAS Kernel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../algebra.html">algebra package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Algebra CAS Kernel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">algebra.PolyMath</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for algebra.PolyMath</h1><div class="highlight"><pre>
+<span></span><span class="c1"># ==============================================================================</span>
+<span class="c1"># FILE: PolyMath.py (ALU Math Core - Fully Standardized)</span>
+<span class="c1"># ==============================================================================</span>
+<span class="c1"># DESCRIPTION:</span>
+<span class="c1"># Central Arithmetic Logic Unit (ALU) for the single-threaded CAS engine.</span>
+<span class="c1"># Highly optimized with Kronecker index shifting and post-order predication keys.</span>
+<span class="c1"># Acts as the primary execution pipeline for high-dimensional DAG reductions.</span>
+<span class="c1"># ==============================================================================</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Tuple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.AlgebraError</span><span class="w"> </span><span class="kn">import</span> <span class="n">AlgebraError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.Utility</span><span class="w"> </span><span class="kn">import</span> <span class="n">verify</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.DomainLevel</span><span class="w"> </span><span class="kn">import</span> <span class="n">DomainLevel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.TraitFlags</span><span class="w"> </span><span class="kn">import</span> <span class="n">TraitFlags</span>
+
+<div class="viewcode-block" id="VarMgr">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.VarMgr">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">VarMgr</span><span class="p">:</span>
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	Hardware-like variable topology manager.</span>
+<span class="sd">	Orchestrates symbol layer synchronization and memory slot allocation.</span>
+<span class="sd">	"""</span>
+<div class="viewcode-block" id="VarMgr.UnionMap">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.VarMgr.UnionMap">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">UnionMap</span><span class="p">(</span><span class="n">vmap1</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">vmap2</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">		</span><span class="sd">"""Computes the sorted union of unique variable symbols in O(N log N) time."""</span>
+		<span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">vmap1</span><span class="p">)</span> <span class="o">|</span> <span class="nb">set</span><span class="p">(</span><span class="n">vmap2</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="VarMgr.IntersectMap">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.VarMgr.IntersectMap">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">IntersectMap</span><span class="p">(</span><span class="n">vmap1</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">vmap2</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">		</span><span class="sd">"""Computes the sorted intersection of overlapping variable symbols in O(N log N) time."""</span>
+		<span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">vmap1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">vmap2</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="VarMgr.BuildTransientMap">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.VarMgr.BuildTransientMap">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">BuildTransientMap</span><span class="p">(</span><span class="n">from_map</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">to_map</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">		</span><span class="sd">"""Pre-computes a flat integer look-up table mapping old indices to the new aligned bus."""</span>
+		<span class="n">trans_map</span> <span class="o">=</span> <span class="p">[]</span>
+		<span class="k">for</span> <span class="n">var_name</span> <span class="ow">in</span> <span class="n">from_map</span><span class="p">:</span>
+			<span class="n">new_position_idx</span> <span class="o">=</span> <span class="n">to_map</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">var_name</span><span class="p">)</span> <span class="k">if</span> <span class="n">var_name</span> <span class="ow">in</span> <span class="n">to_map</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
+			<span class="n">trans_map</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">new_position_idx</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">trans_map</span></div>
+
+
+<div class="viewcode-block" id="VarMgr.BuildVarMap">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.VarMgr.BuildVarMap">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">BuildVarMap</span><span class="p">(</span><span class="n">varmap1</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">varmap2</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
+<span class="w">		</span><span class="sd">"""Establishes full variable alignment by binding transient jumpers together."""</span>
+		<span class="n">verify</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">varmap1</span><span class="p">))</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">varmap1</span><span class="p">),</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">BUILD_VMAP_FAILED</span><span class="p">,</span> <span class="n">varmap1</span><span class="p">,</span> <span class="n">varmap2</span><span class="p">)</span>
+		<span class="n">verify</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">varmap2</span><span class="p">))</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">varmap2</span><span class="p">),</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">BUILD_VMAP_FAILED</span><span class="p">,</span> <span class="n">varmap1</span><span class="p">,</span> <span class="n">varmap2</span><span class="p">)</span>
+		<span class="n">varmap</span> <span class="o">=</span> <span class="n">VarMgr</span><span class="o">.</span><span class="n">UnionMap</span><span class="p">(</span><span class="n">varmap1</span><span class="p">,</span> <span class="n">varmap2</span><span class="p">)</span>
+		<span class="n">map1</span> <span class="o">=</span> <span class="n">VarMgr</span><span class="o">.</span><span class="n">BuildTransientMap</span><span class="p">(</span><span class="n">varmap1</span><span class="p">,</span> <span class="n">varmap</span><span class="p">)</span>
+		<span class="n">map2</span> <span class="o">=</span> <span class="n">VarMgr</span><span class="o">.</span><span class="n">BuildTransientMap</span><span class="p">(</span><span class="n">varmap2</span><span class="p">,</span> <span class="n">varmap</span><span class="p">)</span>
+		<span class="n">verify</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">map1</span> <span class="ow">and</span> <span class="o">-</span><span class="mi">1</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">map2</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">BUILD_VMAP_FAILED</span><span class="p">,</span> <span class="n">varmap1</span><span class="p">,</span> <span class="n">varmap2</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">varmap</span><span class="p">,</span> <span class="n">map1</span><span class="p">,</span> <span class="n">map2</span></div>
+
+
+<div class="viewcode-block" id="VarMgr.ReduceVarMap">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.VarMgr.ReduceVarMap">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">ReduceVarMap</span><span class="p">(</span><span class="n">poly</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">varmap</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">		</span><span class="sd">"""Returns a boolean mask indicating which variables in varmap have non-zero exponents."""</span>
+		<span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">any</span><span class="p">(</span><span class="n">term</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">and</span> <span class="n">term</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">i</span><span class="p">]</span><span class="o">!=</span><span class="mi">0</span> <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="n">poly</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">varmap</span><span class="p">)))</span></div>
+</div>
+
+
+<div class="viewcode-block" id="PolyMath">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PolyMath</span><span class="p">:</span>
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	Central processing array managing multidimensional algebraic reductions.</span>
+<span class="sd">	Enforces strict data cache boundary limits to protect single-threaded memory lanes.</span>
+<span class="sd">	"""</span>
+	<span class="n">MAX_FLAT_MUL_ITER_ITEM_CNT</span> <span class="o">=</span> <span class="mi">256</span>
+
+<div class="viewcode-block" id="PolyMath.SetMulWindowSize">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.SetMulWindowSize">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">SetMulWindowSize</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Dynamically recalibrates the sliding window size for chunked batching."""</span>
+		<span class="n">PolyMath</span><span class="o">.</span><span class="n">MAX_FLAT_MUL_ITER_ITEM_CNT</span> <span class="o">=</span> <span class="n">n</span> <span class="k">if</span> <span class="n">n</span> <span class="o">&gt;=</span> <span class="mi">16</span> <span class="k">else</span> <span class="mi">16</span></div>
+
+
+<div class="viewcode-block" id="PolyMath.IterExpandMul">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.IterExpandMul">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">IterExpandMul</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">List</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">List</span><span class="p">):</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		SPECIFICATION - Adaptive Performance Gate:</span>
+<span class="sd">		Bypasses heavy bounding loops for standard operations under the 256 threshold.</span>
+<span class="sd">		Triggers a deterministic Cauchy diagonal sliding window for combinatorial safety.</span>
+<span class="sd">		"""</span>
+		<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">MAX_FLAT_MUL_ITER_ITEM_CNT</span><span class="p">:</span>
+			<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">a</span><span class="p">:</span>
+				<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">b</span><span class="p">:</span>
+					<span class="k">yield</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">copow_item</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+			<span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">copow_item</span><span class="p">):</span>
+				<span class="n">start</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">item</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+				<span class="n">end</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">item</span><span class="p">)</span>
+				<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">):</span>
+					<span class="k">yield</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="n">item</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">i</span><span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="PolyMath._gen_remapped_pow_tuple_">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath._gen_remapped_pow_tuple_">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_gen_remapped_pow_tuple_</span><span class="p">(</span><span class="n">pow_tuple</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">maplist</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">remap_cnt</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Projects old low-dimensional power tuples onto the high-dimensional synchronized bus."""</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">pow_tuple</span><span class="p">:</span>
+			<span class="k">return</span> <span class="nb">tuple</span><span class="p">()</span>
+		<span class="k">if</span> <span class="n">maplist</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="c1"># Identical mapping</span>
+			<span class="k">return</span> <span class="n">pow_tuple</span>
+		<span class="n">pow_res</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">remap_cnt</span>
+		<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">pow_tuple</span><span class="p">)):</span>
+			<span class="n">pow_res</span><span class="p">[</span><span class="n">maplist</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span> <span class="o">=</span> <span class="n">pow_tuple</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+		<span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">pow_res</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="PolyMath._mul_combine_pow_tuple_">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath._mul_combine_pow_tuple_">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_mul_combine_pow_tuple_</span><span class="p">(</span><span class="n">pow1</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">pow2</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">map1</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">map2</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">map_cnt</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Collapses multidimensional vector fields into unified Kronecker index reflections."""</span>
+		<span class="n">repow1</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">_gen_remapped_pow_tuple_</span><span class="p">(</span><span class="n">pow1</span><span class="p">,</span> <span class="n">map1</span><span class="p">,</span> <span class="n">map_cnt</span><span class="p">)</span>
+		<span class="n">repow2</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">_gen_remapped_pow_tuple_</span><span class="p">(</span><span class="n">pow2</span><span class="p">,</span> <span class="n">map2</span><span class="p">,</span> <span class="n">map_cnt</span><span class="p">)</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">repow1</span><span class="p">:</span>
+			<span class="k">return</span> <span class="n">repow2</span>
+		<span class="k">elif</span> <span class="ow">not</span> <span class="n">repow2</span><span class="p">:</span>
+			<span class="k">return</span> <span class="n">repow1</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="k">return</span> <span class="nb">tuple</span><span class="p">([</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">repow1</span><span class="p">,</span> <span class="n">repow2</span><span class="p">)])</span></div>
+
+
+<div class="viewcode-block" id="PolyMath._remapped_pred_key_">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath._remapped_pred_key_">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">_remapped_pred_key_</span><span class="p">(</span><span class="n">m</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">inverted</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">chk_like_terms</span> <span class="o">=</span> <span class="kc">True</span><span class="p">):</span>
+		<span class="n">_map</span> <span class="o">=</span> <span class="n">m</span>
+		<span class="n">_n</span> <span class="o">=</span> <span class="n">n</span>
+		<span class="n">_inv</span> <span class="o">=</span> <span class="n">inverted</span>
+		<span class="n">_chk_lvl</span> <span class="o">=</span> <span class="n">chk_like_terms</span>
+
+		<span class="k">def</span><span class="w"> </span><span class="nf">generate_predication_key</span><span class="p">(</span><span class="n">term</span><span class="p">:</span> <span class="n">List</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">:</span>
+			<span class="n">coeff</span><span class="p">,</span> <span class="n">pow_tuple</span> <span class="o">=</span> <span class="n">term</span>
+
+			<span class="n">none_constterm</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="k">if</span> <span class="n">_inv</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span> <span class="k">if</span> <span class="n">pow_tuple</span> <span class="k">else</span> <span class="mi">0</span><span class="p">)</span>
+			<span class="n">extpow</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">_gen_remapped_pow_tuple_</span><span class="p">(</span><span class="n">pow_tuple</span><span class="p">,</span> <span class="n">_map</span><span class="p">,</span> <span class="n">_n</span><span class="p">)</span> <span class="k">if</span> <span class="n">_map</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">pow_tuple</span>
+
+			<span class="n">inverted_pow</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="o">-</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">extpow</span><span class="p">)</span> <span class="k">if</span> <span class="n">_inv</span> <span class="k">else</span> <span class="n">extpow</span>
+
+			<span class="n">real_domain_level</span> <span class="o">=</span> <span class="n">coeff</span><span class="o">.</span><span class="n">_get_real_level_</span><span class="p">()</span> <span class="k">if</span> <span class="n">_chk_lvl</span> <span class="k">else</span> <span class="mi">0</span>
+
+			<span class="k">return</span> <span class="p">(</span><span class="n">none_constterm</span><span class="p">,</span> <span class="n">inverted_pow</span><span class="p">,</span> <span class="n">real_domain_level</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">generate_predication_key</span></div>
+
+
+<div class="viewcode-block" id="PolyMath.SortPolynomialTerms">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.SortPolynomialTerms">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">SortPolynomialTerms</span><span class="p">(</span><span class="n">term_list</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">maplist</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">remap_cnt</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">chk_like_terms</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">]:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		SPECIFICATION - Hierarchical Predication Sorter:</span>
+<span class="sd">		Orders polynomial terms into a rigid layout using a 3-tiered dominance key.</span>
+<span class="sd">		Forces constant zero terms to automatically settle at the absolute tail of the vector array.</span>
+<span class="sd">		"""</span>
+		<span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">term_list</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">PolyMath</span><span class="o">.</span><span class="n">_remapped_pred_key_</span><span class="p">(</span><span class="n">maplist</span><span class="p">,</span> <span class="n">remap_cnt</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">chk_like_terms</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="PolyMath.NilTermContainer">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.NilTermContainer">[docs]</a>
+	<span class="k">class</span><span class="w"> </span><span class="nc">NilTermContainer</span><span class="p">:</span>
+		<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">nil_term</span><span class="o">=</span><span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="PolyMath.IterList">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.IterList">[docs]</a>
+	<span class="k">class</span><span class="w"> </span><span class="nc">IterList</span><span class="p">:</span>
+		<span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">poly</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="nb">map</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">map_cnt</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">_pow</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">leading_coeff</span><span class="p">):</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">set_param</span><span class="p">(</span><span class="n">poly</span><span class="p">,</span> <span class="nb">map</span><span class="p">,</span> <span class="n">map_cnt</span><span class="p">,</span> <span class="n">_pow</span><span class="p">,</span> <span class="n">leading_coeff</span><span class="p">)</span>
+
+<div class="viewcode-block" id="PolyMath.IterList.set_param">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.IterList.set_param">[docs]</a>
+		<span class="k">def</span><span class="w"> </span><span class="nf">set_param</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">poly</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="nb">map</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">map_cnt</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">_pow</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">leading_coeff</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">poly</span> <span class="o">=</span> <span class="n">poly</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">map</span> <span class="o">=</span> <span class="nb">map</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">map_cnt</span> <span class="o">=</span> <span class="n">map_cnt</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_pow</span> <span class="o">=</span> <span class="n">_pow</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">leading_coeff</span> <span class="o">=</span> <span class="n">leading_coeff</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">origin</span> <span class="o">=</span> <span class="p">(</span><span class="n">_pow</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">leading_coeff</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span></div>
+
+
+<div class="viewcode-block" id="PolyMath.IterList.length">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.IterList.length">[docs]</a>
+		<span class="k">def</span><span class="w"> </span><span class="nf">length</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+			<span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">poly</span><span class="p">)</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">index</span><span class="o">-</span><span class="mi">1</span></div>
+
+
+<div class="viewcode-block" id="PolyMath.IterList.__bool__">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.IterList.__bool__">[docs]</a>
+		<span class="k">def</span><span class="w"> </span><span class="fm">__bool__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+			<span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">poly</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">index</span><span class="o">+</span><span class="mi">1</span></div>
+
+
+		<span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+			<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">poly</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">index</span><span class="o">+</span><span class="mi">1</span><span class="o">+</span><span class="n">i</span><span class="p">]</span>
+
+<div class="viewcode-block" id="PolyMath.IterList.fetch">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.IterList.fetch">[docs]</a>
+		<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">index</span> <span class="o">+=</span> <span class="mi">1</span>
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">index</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">poly</span><span class="p">):</span>
+				<span class="k">return</span> <span class="kc">None</span>
+			<span class="n">coeff</span><span class="p">,</span> <span class="n">_pow</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">poly</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
+			<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">origin</span><span class="p">:</span>
+				<span class="n">_pow</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">_gen_remapped_pow_tuple_</span><span class="p">(</span><span class="n">_pow</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">map</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">map_cnt</span><span class="p">)</span>
+			<span class="k">else</span><span class="p">:</span>
+				<span class="n">_pow</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">_mul_combine_pow_tuple_</span><span class="p">(</span><span class="n">_pow</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pow</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">map</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">map_cnt</span><span class="p">)</span>
+			<span class="k">return</span> <span class="n">coeff</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">origin</span> <span class="k">else</span> <span class="n">coeff</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">leading_coeff</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span> <span class="k">if</span> <span class="n">_pow</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span> <span class="n">_pow</span><span class="p">]</span></div>
+</div>
+
+
+<span class="w">	</span><span class="sd">"""</span>
+<span class="sd">	UNIFORMED: Zero-termed Nil polynomial term list</span>
+<span class="sd">	UNUNIFORMED: Empty term list</span>
+<span class="sd">	For UNIFORMED case, the output is UNIFORMED;</span>
+<span class="sd">	For UNUNIFORMED case, the output may not be UNIFORMED.</span>
+<span class="sd">	"""</span>
+<div class="viewcode-block" id="PolyMath.MergeTerms">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.MergeTerms">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">MergeTerms</span><span class="p">(</span><span class="n">poly1</span><span class="p">:</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">IterList</span><span class="p">,</span> <span class="n">poly2</span><span class="p">:</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">IterList</span><span class="p">,</span> <span class="n">add_sub</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">]:</span>
+		<span class="n">verify</span><span class="p">(</span><span class="n">poly1</span><span class="o">.</span><span class="n">origin</span> <span class="ow">or</span> <span class="n">poly1</span><span class="o">.</span><span class="n">leading_coeff</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">PARAM_CONSISTENCY_CHECK_FAILED</span><span class="p">,</span> <span class="n">poly1</span><span class="p">)</span>
+		<span class="n">verify</span><span class="p">(</span><span class="n">poly2</span><span class="o">.</span><span class="n">origin</span> <span class="ow">or</span> <span class="n">poly2</span><span class="o">.</span><span class="n">leading_coeff</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">PARAM_CONSISTENCY_CHECK_FAILED</span><span class="p">,</span> <span class="n">poly2</span><span class="p">)</span>
+
+		<span class="n">res</span> <span class="o">=</span> <span class="p">[]</span>
+
+		<span class="k">if</span> <span class="n">poly1</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">poly1</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]:</span>
+			<span class="n">verify</span><span class="p">(</span><span class="n">poly1</span><span class="o">.</span><span class="n">length</span><span class="p">()</span><span class="o">==</span><span class="mi">1</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">RING_COMPUTE_FAILED</span><span class="p">,</span> <span class="n">poly1</span><span class="o">.</span><span class="n">poly</span><span class="p">)</span>
+			<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+				<span class="n">term2</span> <span class="o">=</span> <span class="n">poly2</span><span class="o">.</span><span class="n">fetch</span><span class="p">()</span>
+				<span class="k">if</span> <span class="n">term2</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+					<span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">term2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">add_sub</span> <span class="k">else</span> <span class="o">-</span><span class="n">term2</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">term2</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]])</span>
+				<span class="k">else</span><span class="p">:</span>
+					<span class="k">return</span> <span class="n">res</span>
+		<span class="k">if</span> <span class="n">poly2</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">poly2</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]:</span>
+			<span class="n">verify</span><span class="p">(</span><span class="n">poly2</span><span class="o">.</span><span class="n">length</span><span class="p">()</span><span class="o">==</span><span class="mi">1</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">RING_COMPUTE_FAILED</span><span class="p">,</span> <span class="n">poly2</span><span class="o">.</span><span class="n">poly</span><span class="p">)</span>
+			<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+				<span class="n">term1</span> <span class="o">=</span> <span class="n">poly1</span><span class="o">.</span><span class="n">fetch</span><span class="p">()</span>
+				<span class="k">if</span> <span class="n">term1</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+					<span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">term1</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">term1</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]])</span>
+				<span class="k">else</span><span class="p">:</span>
+					<span class="k">return</span> <span class="n">res</span>
+
+		<span class="n">detained_nil_term</span> <span class="o">=</span> <span class="kc">None</span>
+		<span class="n">container</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"nilcontainer"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+		<span class="n">term1</span> <span class="o">=</span> <span class="n">poly1</span><span class="o">.</span><span class="n">fetch</span><span class="p">()</span>
+
+		<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+			<span class="c1"># Phase 1: handle term1</span>
+			<span class="k">if</span> <span class="n">term1</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+				<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+					<span class="n">term2</span> <span class="o">=</span> <span class="n">poly2</span><span class="o">.</span><span class="n">fetch</span><span class="p">()</span>
+					<span class="k">if</span> <span class="n">term2</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+						<span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">term2</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+							<span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">term2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">add_sub</span> <span class="k">else</span> <span class="o">-</span><span class="n">term2</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">term2</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]])</span>
+					<span class="k">else</span><span class="p">:</span>
+						<span class="k">if</span> <span class="ow">not</span> <span class="nb">bool</span><span class="p">(</span><span class="n">res</span><span class="p">):</span>
+							<span class="k">if</span> <span class="n">container</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+								<span class="c1"># Update nil terms</span>
+								<span class="k">if</span> <span class="n">container</span><span class="o">.</span><span class="n">nil_term</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+									<span class="n">container</span><span class="o">.</span><span class="n">nil_term</span> <span class="o">=</span> <span class="n">detained_nil_term</span>
+								<span class="k">else</span><span class="p">:</span>
+									<span class="n">detained_nil_term</span> <span class="o">=</span> <span class="n">container</span><span class="o">.</span><span class="n">nil_term</span>
+							<span class="k">if</span> <span class="n">detained_nil_term</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+								<span class="n">res</span> <span class="o">=</span> <span class="p">[[</span><span class="n">detained_nil_term</span><span class="p">,()]]</span>
+						<span class="k">return</span> <span class="n">res</span>
+			<span class="k">else</span><span class="p">:</span>
+				<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+					<span class="n">term2</span> <span class="o">=</span> <span class="n">poly2</span><span class="o">.</span><span class="n">fetch</span><span class="p">()</span>
+					<span class="k">if</span> <span class="n">term2</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">term2</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">term1</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+						<span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">term1</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">term1</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]])</span>
+						<span class="k">break</span>
+					<span class="k">elif</span> <span class="n">term2</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">term1</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+						<span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">term2</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+							<span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">term2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">add_sub</span> <span class="k">else</span> <span class="o">-</span><span class="n">term2</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">term2</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]])</span>
+					<span class="k">else</span><span class="p">:</span> <span class="c1"># if term2[1] == term1[1]:</span>
+						<span class="n">csum</span> <span class="o">=</span> <span class="n">term1</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">term2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">add_sub</span> <span class="k">else</span> <span class="n">term1</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">-</span><span class="n">term2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+						<span class="k">if</span> <span class="n">csum</span><span class="p">:</span>
+							<span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">csum</span><span class="p">,</span> <span class="n">term1</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]])</span>
+						<span class="k">else</span><span class="p">:</span>
+							<span class="n">detained_nil_term</span> <span class="o">=</span> <span class="n">csum</span>
+						<span class="n">term2</span> <span class="o">=</span> <span class="n">poly2</span><span class="o">.</span><span class="n">fetch</span><span class="p">()</span>
+						<span class="k">break</span>
+
+			<span class="c1"># Phase 2: Symmetric phase for term2</span>
+			<span class="k">if</span> <span class="n">term2</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+				<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+					<span class="n">term1</span> <span class="o">=</span> <span class="n">poly1</span><span class="o">.</span><span class="n">fetch</span><span class="p">()</span>
+					<span class="k">if</span> <span class="n">term1</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+						<span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">term1</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+							<span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">term1</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">term1</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]])</span>
+					<span class="k">else</span><span class="p">:</span>
+						<span class="k">if</span> <span class="ow">not</span> <span class="nb">bool</span><span class="p">(</span><span class="n">res</span><span class="p">):</span>
+							<span class="k">if</span> <span class="n">container</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+								<span class="c1"># Update nil terms</span>
+								<span class="k">if</span> <span class="n">container</span><span class="o">.</span><span class="n">nil_term</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+									<span class="n">container</span><span class="o">.</span><span class="n">nil_term</span> <span class="o">=</span> <span class="n">detained_nil_term</span>
+								<span class="k">else</span><span class="p">:</span>
+									<span class="n">detained_nil_term</span> <span class="o">=</span> <span class="n">container</span><span class="o">.</span><span class="n">nil_term</span>
+							<span class="k">if</span> <span class="n">detained_nil_term</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+								<span class="n">res</span> <span class="o">=</span> <span class="p">[[</span><span class="n">detained_nil_term</span><span class="p">,()]]</span>
+						<span class="k">return</span> <span class="n">res</span>
+			<span class="k">else</span><span class="p">:</span>
+				<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+					<span class="n">term1</span> <span class="o">=</span> <span class="n">poly1</span><span class="o">.</span><span class="n">fetch</span><span class="p">()</span>
+					<span class="k">if</span> <span class="n">term1</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">term1</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">term2</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+						<span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">term2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">add_sub</span> <span class="k">else</span> <span class="o">-</span><span class="n">term2</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">term2</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]])</span>
+						<span class="k">break</span>
+					<span class="k">elif</span> <span class="n">term1</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">term2</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+						<span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">term1</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+							<span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">term1</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">term1</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]])</span>
+					<span class="k">else</span><span class="p">:</span> <span class="c1"># if term2[1] == term1[1]:</span>
+						<span class="n">csum</span> <span class="o">=</span> <span class="n">term1</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="n">term2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">add_sub</span> <span class="k">else</span> <span class="n">term1</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">-</span><span class="n">term2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+						<span class="k">if</span> <span class="n">csum</span><span class="p">:</span>
+							<span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">csum</span><span class="p">,</span> <span class="n">term1</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]])</span>
+						<span class="k">else</span><span class="p">:</span>
+							<span class="n">detained_nil_term</span> <span class="o">=</span> <span class="n">csum</span>
+						<span class="n">term1</span> <span class="o">=</span> <span class="n">poly1</span><span class="o">.</span><span class="n">fetch</span><span class="p">()</span>
+						<span class="k">break</span></div>
+
+
+<div class="viewcode-block" id="PolyMath.CombineTerms">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.CombineTerms">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">CombineTerms</span><span class="p">(</span><span class="n">poly</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		SPECIFICATION - Half-Open Interval Slice Assignment Pipeline:</span>
+<span class="sd">		Collapses sequential identical exponents using an adaptive start-offset summation gate.</span>
+<span class="sd">		Aggressively wipes out mathematical zeroes while ensuring zero-polynomial anchors.</span>
+<span class="sd">		"""</span>
+		<span class="n">verify</span><span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="n">poly</span><span class="p">),</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">RING_COMPUTE_CHECK_FAILED</span><span class="p">,</span> <span class="n">poly</span><span class="p">)</span>
+		<span class="n">l</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">poly</span><span class="p">)</span>
+		<span class="n">term</span> <span class="o">=</span> <span class="n">poly</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+		<span class="n">start</span> <span class="o">=</span> <span class="mi">0</span>
+		<span class="n">end</span> <span class="o">=</span> <span class="mi">0</span>
+		<span class="n">i</span> <span class="o">=</span> <span class="mi">1</span>
+		<span class="n">detained_nil_term</span> <span class="o">=</span> <span class="kc">None</span>
+		<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+			<span class="c1"># CRITICAL_PATH: Compare exponent tuples (term[1]) across the synchronized vector bus</span>
+			<span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="n">l</span> <span class="ow">or</span> <span class="n">term</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">poly</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]:</span>
+				<span class="n">end</span> <span class="o">=</span> <span class="n">i</span>
+				<span class="c1"># CRITICAL_PIPELINE: Execute pure algebraic sum over the outer Ring shells (t[0])</span>
+				<span class="c1"># Utilizes the exact half-open interval slot [start+1 : end] and injects start=term[0]</span>
+				<span class="k">if</span> <span class="n">end</span><span class="o">-</span><span class="n">start</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+					<span class="n">poly</span><span class="p">[</span><span class="n">start</span> <span class="p">:</span> <span class="n">end</span><span class="p">]</span> <span class="o">=</span> <span class="p">[[</span><span class="nb">sum</span><span class="p">((</span><span class="n">poly</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span> <span class="n">end</span><span class="p">)),</span> <span class="n">start</span> <span class="o">=</span> <span class="n">term</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">term</span><span class="p">[</span><span class="mi">1</span><span class="p">]]]</span>
+				<span class="n">eliminate</span> <span class="o">=</span> <span class="kc">False</span>
+
+				<span class="c1"># Check if the newly collapsed Ring shell coefficient evaluates to a mathematical zero</span>
+				<span class="k">if</span> <span class="ow">not</span> <span class="n">poly</span><span class="p">[</span><span class="n">start</span><span class="p">][</span><span class="mi">0</span><span class="p">]:</span>
+					<span class="k">if</span> <span class="n">detained_nil_term</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+						<span class="n">detained_nil_term</span> <span class="o">=</span> <span class="n">poly</span><span class="p">[</span><span class="n">start</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+					<span class="c1"># Atomic extraction: Delete the zero term placeholder from the contiguous memory block</span>
+					<span class="n">poly</span><span class="p">[</span><span class="n">start</span> <span class="p">:</span> <span class="n">start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+					<span class="n">eliminate</span> <span class="o">=</span> <span class="kc">True</span>
+
+				<span class="c1"># Recalibrate the sliding window offsets based on the dynamic memory mutation footprint</span>
+				<span class="n">cut_len</span> <span class="o">=</span> <span class="n">end</span> <span class="o">-</span> <span class="n">start</span> <span class="o">-</span> <span class="p">(</span><span class="mi">0</span> <span class="k">if</span> <span class="n">eliminate</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span>
+				<span class="n">i</span> <span class="o">-=</span> <span class="n">cut_len</span>
+				<span class="n">l</span> <span class="o">-=</span> <span class="n">cut_len</span>
+
+				<span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="n">l</span><span class="p">:</span>
+					<span class="k">break</span>
+				<span class="n">start</span> <span class="o">=</span> <span class="n">i</span>
+				<span class="n">term</span> <span class="o">=</span> <span class="n">poly</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+			<span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">poly</span><span class="p">:</span>
+			<span class="c1"># INVARIANT_GUARD: Inject the Eternal Constant Zero Anchor if fully nullified</span>
+			<span class="n">verify</span><span class="p">(</span><span class="n">detained_nil_term</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">RING_COMPUTE_FAILED</span><span class="p">)</span>
+			<span class="n">poly</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">detained_nil_term</span><span class="p">,</span> <span class="p">()])</span></div>
+
+
+<div class="viewcode-block" id="PolyMath.PreStream">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.PreStream">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">PreStream</span><span class="p">(</span><span class="n">termlst1</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">termlst2</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">varmap1</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">varmap2</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">sort_list</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">:</span>
+<span class="w">		</span><span class="sd">"""Aligns variable maps for two polynomials and optionally re-sorts terms under the unified bus."""</span>
+		<span class="n">vmap</span><span class="p">,</span> <span class="n">map1</span><span class="p">,</span> <span class="n">map2</span> <span class="o">=</span> <span class="n">VarMgr</span><span class="o">.</span><span class="n">BuildVarMap</span><span class="p">(</span><span class="n">varmap1</span><span class="p">,</span> <span class="n">varmap2</span><span class="p">)</span>
+		<span class="n">lv</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">vmap</span><span class="p">)</span>
+		<span class="n">remapped_terms1</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">SortPolynomialTerms</span><span class="p">(</span><span class="n">termlst1</span><span class="p">,</span> <span class="n">map1</span><span class="p">,</span> <span class="n">lv</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="k">if</span> <span class="n">sort_list</span> <span class="k">else</span> <span class="n">termlst1</span>
+		<span class="n">remapped_terms2</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">SortPolynomialTerms</span><span class="p">(</span><span class="n">termlst2</span><span class="p">,</span> <span class="n">map2</span><span class="p">,</span> <span class="n">lv</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="k">if</span> <span class="n">sort_list</span> <span class="k">else</span> <span class="n">termlst2</span>
+		<span class="k">return</span> <span class="n">vmap</span><span class="p">,</span> <span class="n">map1</span><span class="p">,</span> <span class="n">map2</span><span class="p">,</span> <span class="n">lv</span><span class="p">,</span> <span class="n">remapped_terms1</span><span class="p">,</span> <span class="n">remapped_terms2</span></div>
+
+
+<div class="viewcode-block" id="PolyMath.MergingAddition">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.MergingAddition">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">MergingAddition</span><span class="p">(</span><span class="n">termlst1</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">termlst2</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">varmap1</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">varmap2</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">sort_list</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">]]:</span>
+<span class="w">		</span><span class="sd">"""Executes O(N + M) two-way merge addition over aligned polynomial term streams."""</span>
+		<span class="n">vmap</span><span class="p">,</span> <span class="n">map1</span><span class="p">,</span> <span class="n">map2</span><span class="p">,</span> <span class="n">lv</span><span class="p">,</span> <span class="n">remapped_terms1</span><span class="p">,</span> <span class="n">remapped_terms2</span><span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">PreStream</span><span class="p">(</span><span class="n">termlst1</span><span class="p">,</span> <span class="n">termlst2</span><span class="p">,</span> <span class="n">varmap1</span><span class="p">,</span> <span class="n">varmap2</span><span class="p">,</span> <span class="n">sort_list</span><span class="p">)</span>
+		<span class="n">iter1</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">IterList</span><span class="p">(</span><span class="n">remapped_terms1</span><span class="p">,</span> <span class="n">map1</span><span class="p">,</span> <span class="n">lv</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+		<span class="n">iter2</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">IterList</span><span class="p">(</span><span class="n">remapped_terms2</span><span class="p">,</span> <span class="n">map2</span><span class="p">,</span> <span class="n">lv</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">MergeTerms</span><span class="p">(</span><span class="n">iter1</span><span class="p">,</span> <span class="n">iter2</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span> <span class="n">vmap</span></div>
+
+
+<div class="viewcode-block" id="PolyMath.MergingSubtraction">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.MergingSubtraction">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">MergingSubtraction</span><span class="p">(</span><span class="n">termlst1</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">termlst2</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">varmap1</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">varmap2</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">sort_list</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">]]:</span>
+<span class="w">		</span><span class="sd">"""Executes O(N + M) two-way merge subtraction over aligned polynomial term streams."""</span>
+		<span class="n">vmap</span><span class="p">,</span> <span class="n">map1</span><span class="p">,</span> <span class="n">map2</span><span class="p">,</span> <span class="n">lv</span><span class="p">,</span> <span class="n">remapped_terms1</span><span class="p">,</span> <span class="n">remapped_terms2</span><span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">PreStream</span><span class="p">(</span><span class="n">termlst1</span><span class="p">,</span> <span class="n">termlst2</span><span class="p">,</span> <span class="n">varmap1</span><span class="p">,</span> <span class="n">varmap2</span><span class="p">,</span> <span class="n">sort_list</span><span class="p">)</span>
+		<span class="n">iter1</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">IterList</span><span class="p">(</span><span class="n">remapped_terms1</span><span class="p">,</span> <span class="n">map1</span><span class="p">,</span> <span class="n">lv</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+		<span class="n">iter2</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">IterList</span><span class="p">(</span><span class="n">remapped_terms2</span><span class="p">,</span> <span class="n">map2</span><span class="p">,</span> <span class="n">lv</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">MergeTerms</span><span class="p">(</span><span class="n">iter1</span><span class="p">,</span> <span class="n">iter2</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="n">vmap</span></div>
+
+
+<div class="viewcode-block" id="PolyMath.StreamingMultiplication">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.StreamingMultiplication">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">StreamingMultiplication</span><span class="p">(</span><span class="n">termlst1</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">termlst2</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">varmap1</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">varmap2</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">sort_list</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">bool</span><span class="p">]:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		SPECIFICATION - Chunked Batching Stream Multiplexor:</span>
+<span class="sd">		Executes high-density polynomial multiplication under a bounded intermediate buffer ceiling.</span>
+<span class="sd">		Flushes sorted/combined half-products periodically to bound intermediate memory overhead.</span>
+<span class="sd">		Decouples the final normalization pass back to PolyType constructor via the `combined` flag.</span>
+<span class="sd">		"""</span>
+		<span class="n">vmap</span><span class="p">,</span> <span class="n">map1</span><span class="p">,</span> <span class="n">map2</span><span class="p">,</span> <span class="n">lv</span><span class="p">,</span> <span class="n">remapped_terms1</span><span class="p">,</span> <span class="n">remapped_terms2</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">PreStream</span><span class="p">(</span><span class="n">termlst1</span><span class="p">,</span> <span class="n">termlst2</span><span class="p">,</span> <span class="n">varmap1</span><span class="p">,</span> <span class="n">varmap2</span><span class="p">,</span> <span class="n">sort_list</span><span class="p">)</span>
+
+		<span class="n">res</span> <span class="o">=</span> <span class="p">[]</span>
+		<span class="n">stream</span> <span class="o">=</span> <span class="n">res</span>
+		<span class="n">left_cnt</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">PolyMath</span><span class="o">.</span><span class="n">MAX_FLAT_MUL_ITER_ITEM_CNT</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">remapped_terms1</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">remapped_terms2</span><span class="p">))</span>
+		<span class="n">intercept_cnt</span> <span class="o">=</span> <span class="n">left_cnt</span> <span class="o">*</span> <span class="mi">2</span>
+		<span class="n">combined</span> <span class="o">=</span> <span class="mi">0</span>
+
+		<span class="c1"># CRITICAL_PATH: Dual-vector serialization stream loop mapping Tx pipeline into Rx block buffer</span>
+		<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">IterExpandMul</span><span class="p">(</span><span class="n">remapped_terms1</span><span class="p">,</span> <span class="n">remapped_terms2</span><span class="p">):</span>
+			<span class="n">combined</span> <span class="o">=</span> <span class="mi">0</span>
+			<span class="c1"># PIPELINE_CORE: Unpack outer Ring shells and exponent tuples to execute scalar multiplication</span>
+			<span class="n">stream</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">i</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">j</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">_mul_combine_pow_tuple_</span><span class="p">(</span><span class="n">i</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">j</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">map1</span><span class="p">,</span> <span class="n">map2</span><span class="p">,</span> <span class="n">lv</span><span class="p">)])</span>
+			<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">intercept_cnt</span><span class="p">:</span>
+				<span class="n">stream</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">SortPolynomialTerms</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+				<span class="n">PolyMath</span><span class="o">.</span><span class="n">CombineTerms</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+				<span class="k">if</span> <span class="n">res</span> <span class="ow">is</span> <span class="n">stream</span><span class="p">:</span>
+					<span class="n">combined</span> <span class="o">=</span> <span class="mi">1</span>
+				<span class="n">trunclen</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span> <span class="o">-</span> <span class="n">left_cnt</span><span class="p">)</span>
+				<span class="k">if</span> <span class="n">trunclen</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+					<span class="k">if</span> <span class="n">res</span> <span class="ow">is</span> <span class="n">stream</span><span class="p">:</span>
+						<span class="n">res</span> <span class="o">=</span> <span class="n">stream</span><span class="p">[</span><span class="mi">0</span> <span class="p">:</span> <span class="n">trunclen</span><span class="p">]</span>
+					<span class="k">else</span><span class="p">:</span>
+						<span class="n">res</span> <span class="o">+=</span> <span class="n">stream</span><span class="p">[</span><span class="mi">0</span> <span class="p">:</span> <span class="n">trunclen</span><span class="p">]</span>
+					<span class="n">stream</span> <span class="o">=</span> <span class="n">stream</span><span class="p">[</span><span class="n">trunclen</span> <span class="p">:</span> <span class="p">]</span>
+
+		<span class="k">if</span> <span class="n">res</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">stream</span><span class="p">:</span>
+			<span class="n">res</span> <span class="o">+=</span> <span class="n">stream</span>
+
+		<span class="k">return</span> <span class="n">res</span><span class="p">,</span> <span class="n">vmap</span><span class="p">,</span> <span class="n">combined</span></div>
+
+
+<div class="viewcode-block" id="PolyMath.StreamingDivision">
+<a class="viewcode-back" href="../../algebra.html#algebra.PolyMath.PolyMath.StreamingDivision">[docs]</a>
+	<span class="nd">@staticmethod</span>
+	<span class="k">def</span><span class="w"> </span><span class="nf">StreamingDivision</span><span class="p">(</span><span class="n">base_trait</span><span class="p">:</span> <span class="n">TraitFlags</span><span class="p">,</span> <span class="n">termlst1</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">termlst2</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">varmap1</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">varmap2</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">sort_list</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">		</span><span class="sd">"""</span>
+<span class="sd">		Executes multivariate polynomial division with remainder over either a Field (DIVISION)</span>
+<span class="sd">		or a Euclidean Domain (EUCLIDEAN) base ring, returning (quotient, remainder, unified_var_map).</span>
+<span class="sd">		"""</span>
+		<span class="n">vmap</span><span class="p">,</span> <span class="n">map1</span><span class="p">,</span> <span class="n">map2</span><span class="p">,</span> <span class="n">lv</span><span class="p">,</span> <span class="n">remapped_terms1</span><span class="p">,</span> <span class="n">remapped_terms2</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">PreStream</span><span class="p">(</span><span class="n">termlst1</span><span class="p">,</span> <span class="n">termlst2</span><span class="p">,</span> <span class="n">varmap1</span><span class="p">,</span> <span class="n">varmap2</span><span class="p">,</span> <span class="n">sort_list</span><span class="p">)</span>
+
+		<span class="n">verify</span><span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="n">remapped_terms1</span><span class="p">),</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">RING_COMPUTE_CHECK_FAILED</span><span class="p">,</span> <span class="n">remapped_terms1</span><span class="p">)</span>
+		<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">remapped_terms1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">bool</span><span class="p">(</span><span class="n">remapped_terms1</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]):</span>
+			<span class="k">return</span> <span class="p">[[</span><span class="n">remapped_terms1</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">],()]],</span> <span class="p">[[</span><span class="n">remapped_terms1</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">],()]],</span> <span class="n">vmap</span>
+
+		<span class="n">verify</span><span class="p">(</span><span class="n">base_trait</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">TraitFlags</span><span class="o">.</span><span class="n">EUCLIDEAN</span> <span class="o">|</span> <span class="n">TraitFlags</span><span class="o">.</span><span class="n">DIVISION</span><span class="p">),</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">TRAIT_NOT_ALIGNED</span><span class="p">)</span>
+		<span class="c1"># euc_trait = bool(base_trait &amp; TraitFlags.EUCLIDEAN)</span>
+		<span class="n">div_trait</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">base_trait</span> <span class="o">&amp;</span> <span class="n">TraitFlags</span><span class="o">.</span><span class="n">DIVISION</span><span class="p">)</span>
+		<span class="n">verify</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">remapped_terms2</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="n">remapped_terms2</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]),</span> <span class="n">AlgebraError</span><span class="o">.</span><span class="n">DIVIDE_BY_ZERO</span><span class="p">)</span>
+		<span class="n">lc_divisor</span><span class="p">,</span> <span class="n">lc_pow</span> <span class="o">=</span> <span class="n">remapped_terms2</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">_gen_remapped_pow_tuple_</span><span class="p">(</span><span class="n">remapped_terms2</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">map2</span><span class="p">,</span> <span class="n">lv</span><span class="p">)</span>
+
+		<span class="n">detained_nil_term</span> <span class="o">=</span> <span class="kc">None</span>
+		<span class="n">div_rem_lst</span> <span class="o">=</span> <span class="n">remapped_terms2</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+		<span class="n">remainder</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">IterList</span><span class="p">(</span><span class="n">remapped_terms1</span><span class="p">,</span> <span class="n">map1</span><span class="p">,</span> <span class="n">lv</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+		<span class="n">collector</span> <span class="o">=</span> <span class="p">[]</span>
+		<span class="n">quotient</span> <span class="o">=</span> <span class="p">[]</span>
+		<span class="n">first_merge</span> <span class="o">=</span> <span class="kc">True</span>
+		<span class="n">container</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">NilTermContainer</span><span class="p">()</span>
+		<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+			<span class="n">leading_rem</span> <span class="o">=</span> <span class="n">remainder</span><span class="o">.</span><span class="n">fetch</span><span class="p">()</span>
+			<span class="k">if</span> <span class="n">leading_rem</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+				<span class="k">break</span>
+			<span class="n">lc_rem</span><span class="p">,</span> <span class="p">[</span><span class="n">_</span><span class="p">,</span> <span class="n">lc_rem_pow</span><span class="p">]</span> <span class="o">=</span> <span class="n">leading_rem</span>
+			<span class="k">if</span> <span class="ow">not</span> <span class="nb">bool</span><span class="p">(</span><span class="n">lc_rem</span><span class="p">):</span>
+				<span class="n">detained_nil_term</span> <span class="o">=</span> <span class="n">lc_rem</span>
+				<span class="k">continue</span>
+			<span class="n">brk</span> <span class="o">=</span> <span class="p">(</span><span class="n">lc_pow</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">lc_rem_pow</span><span class="p">)</span>
+			<span class="n">quotient_pow</span> <span class="o">=</span> <span class="n">lc_rem_pow</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">lc_pow</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">lc_rem_pow</span> <span class="k">else</span> <span class="p">[</span><span class="n">a</span><span class="o">-</span><span class="n">b</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">lc_rem_pow</span><span class="p">,</span> <span class="n">lc_pow</span><span class="p">)]</span>
+			<span class="k">if</span> <span class="n">brk</span> <span class="ow">or</span> <span class="p">(</span><span class="n">quotient_pow</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">a</span><span class="o">&lt;</span><span class="mi">0</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">quotient_pow</span><span class="p">)):</span>
+				<span class="n">collector</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">lc_rem</span><span class="p">,</span> <span class="n">lc_rem_pow</span><span class="p">])</span>
+				<span class="k">continue</span>
+			<span class="n">quotient_pow</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">quotient_pow</span><span class="p">)</span> <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">quotient_pow</span><span class="p">)</span> <span class="k">else</span> <span class="p">()</span>
+			<span class="k">if</span> <span class="n">div_trait</span><span class="p">:</span>
+				<span class="n">coeff_quo</span> <span class="o">=</span> <span class="n">lc_rem</span> <span class="o">/</span> <span class="n">lc_divisor</span>
+			<span class="k">else</span><span class="p">:</span> <span class="c1"># euc_trait</span>
+				<span class="n">coeff_quo</span><span class="p">,</span> <span class="n">coeff_rem</span> <span class="o">=</span> <span class="n">lc_rem</span><span class="o">.</span><span class="fm">__divmod__</span><span class="p">(</span><span class="n">lc_divisor</span><span class="p">)</span>
+				<span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">coeff_rem</span><span class="p">):</span>
+					<span class="n">collector</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">coeff_rem</span><span class="p">,</span> <span class="n">lc_rem_pow</span><span class="p">])</span>
+				<span class="k">else</span><span class="p">:</span>
+					<span class="n">detained_nil_term</span> <span class="o">=</span> <span class="n">coeff_rem</span>
+			<span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">coeff_quo</span><span class="p">):</span>
+				<span class="n">quotient</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">coeff_quo</span><span class="p">,</span> <span class="n">quotient_pow</span><span class="p">])</span>
+				<span class="k">if</span> <span class="n">div_rem_lst</span> <span class="ow">or</span> <span class="n">first_merge</span><span class="p">:</span>
+					<span class="n">divisor_rem</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">IterList</span><span class="p">(</span><span class="n">div_rem_lst</span><span class="p">,</span> <span class="n">map2</span><span class="p">,</span> <span class="n">lv</span><span class="p">,</span> <span class="n">quotient_pow</span><span class="p">,</span> <span class="n">coeff_quo</span><span class="p">)</span>
+					<span class="n">remainder</span> <span class="o">=</span> <span class="n">PolyMath</span><span class="o">.</span><span class="n">IterList</span><span class="p">(</span><span class="n">PolyMath</span><span class="o">.</span><span class="n">MergeTerms</span><span class="p">(</span><span class="n">remainder</span><span class="p">,</span> <span class="n">divisor_rem</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">nilcontainer</span> <span class="o">=</span> <span class="n">container</span><span class="p">),</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+					<span class="n">first_merge</span> <span class="o">=</span> <span class="kc">False</span>
+			<span class="k">else</span><span class="p">:</span>
+				<span class="n">detained_nil_term</span> <span class="o">=</span> <span class="n">coeff_quo</span>
+
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">quotient</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">collector</span><span class="p">:</span>
+			<span class="k">if</span> <span class="n">container</span><span class="o">.</span><span class="n">nil_term</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+				<span class="n">detained_nil_term</span> <span class="o">=</span> <span class="n">container</span><span class="o">.</span><span class="n">nil_term</span>
+			<span class="k">elif</span> <span class="n">detained_nil_term</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+				<span class="n">detained_nil_term</span> <span class="o">=</span> <span class="n">lc_divisor</span><span class="o">.</span><span class="n">zero</span><span class="p">()</span>
+
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">quotient</span><span class="p">:</span>
+			<span class="n">quotient</span> <span class="o">=</span> <span class="p">[[</span><span class="n">detained_nil_term</span><span class="p">,()]]</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">collector</span><span class="p">:</span>
+			<span class="n">collector</span> <span class="o">=</span> <span class="p">[[</span><span class="n">detained_nil_term</span><span class="p">,()]]</span>
+
+		<span class="k">return</span> <span class="n">quotient</span><span class="p">,</span> <span class="n">collector</span><span class="p">,</span> <span class="n">vmap</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Abel Tsai.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

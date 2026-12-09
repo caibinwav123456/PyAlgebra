@@ -26,7 +26,7 @@ class Ring(RingType):
 	"""
 
 	# Directly instantiate the generic template cache (zero circular imports!)
-	_TOP_LEVEL_PROMOTE_CACHE = IdentityLRUCache(capacity=10)
+	_TOP_LEVEL_PROMOTE_CACHE = IdentityLRUCache(capacity=16)
 
 	# Class-level canonical constant register (Flyweight Singleton)
 	_CANONICAL_INT_ONE: AlgebraicWrapper = None
@@ -178,24 +178,29 @@ class Ring(RingType):
 
 	def _get_div_struct_(self) -> div_struct:
 		"""
-		Get the inner algebraic fractional structure of this ring type,
-		includes numerator and denominator
+		Retrieves the fractional decomposition descriptor (numerator/denominator builders and combinators)
+		for the underlying algebraic domain, promoting the inner node to the shell's target level first.
 		"""
 		return self.promote_to_top_level()._get_div_struct_() if has_div_element(self.domain) else None
 
 	def _get_num_den_(self) -> div_num_den:
 		"""
-		Get the inner algebraic fractional structure of this ring type,
-		includes numerator and denominator
+		Extracts the canonical numerator and denominator components from the promoted inner kernel
+		to support content extraction and GCD reduction across nested polynomial rings.
 		"""
 		return self.promote_to_top_level()._get_num_den_() if has_div_element(self.domain) else None
 
 	def is_unit(self) -> bool:
+		"""Delegates multiplicative unit verification (invertibility in the base ring) to the inner kernel."""
 		return self.wrappernode.is_unit()
 
 	# --- Special Ring Element ---
 
 	def zero(self) -> Ring:
+		"""
+		Constructs the canonical additive identity element (0) wrapped inside a matching Ring shell.
+		Preserves the current domain boundary and topological `BaseList` chain.
+		"""
 		node = self.wrappernode.zero()
 		if node is None:
 			node = NilType()
@@ -203,6 +208,10 @@ class Ring(RingType):
 		return self._gen_ring_(node, self.domain, cache)
 
 	def one(self) -> Ring:
+		"""
+		Constructs the canonical multiplicative identity element (1) wrapped inside a matching Ring shell.
+		Binds the globally shared canonical integer unity singleton when no custom kernel unity is defined.
+		"""
 		node = self.wrappernode.one()
 		if node is None:
 			# Directly bind the sealed, zero-overhead canonical integer unity singleton
@@ -211,6 +220,10 @@ class Ring(RingType):
 		return self._gen_ring_(node, self.domain, cache)
 
 	def is_one(self) -> bool:
+		"""
+		Evaluates whether the wrapped algebraic element is strictly equal to multiplicative unity (1).
+		Delegates directly to the inner maximally collapsed `wrappernode`.
+		"""
 		return self.wrappernode.is_one()
 
 	# --- Transformation and Demotion ---
@@ -248,6 +261,7 @@ class Ring(RingType):
 		"""
 		cached_node = Ring._TOP_LEVEL_PROMOTE_CACHE.get(self)
 		if cached_node is not None:
+			# TRACE_LOG(WarningLevel.INFO, "cache hit in _TOP_LEVEL_PROMOTE_CACHE: Ring.promote_to_top_level")
 			return cached_node
 		# Cache miss: compute and anchor into the LRU pool
 		pro_node = AlgebraicWrapper._dispatch_promotion_(self.wrappernode, self.domain, self._init_promote_cache_())
