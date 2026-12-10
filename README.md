@@ -1,6 +1,9 @@
 # PyAlgebra
 A CAS (Computer Algebra System) system in Python
 
+# Documentation
+[Algebra CAS Kernel Manual (PDF)](PyAlgebra/docs/latex/algebracaskernel.pdf)
+
 # Table of Contents
 
 * [algebra](#algebra)
