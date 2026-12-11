@@ -104,28 +104,30 @@ class BaseList:
 		# Should never reach here
 
 	@staticmethod
-	def zip(l1: BaseList, l2: BaseList, traits: DomainLevel=0) -> tuple[BaseList, BaseList]:
+	def zip(l1: BaseList, l2: BaseList, traits: DomainLevel=0, find_last_with_trait: bool=False) -> tuple[BaseList, BaseList]:
 		"""
 		Executes a topological zip operation to align two multi-variable base chains.
-		Why: Identifies the Lowest Common Ancestor (LCA) in the dimensional hierarchy, 
+		Why: Identifies the Lowest Common Ancestor (LCA) in the dimensional hierarchy,
 		ensuring that binary operations (like addition) correctly align variables (e.g., x with x).
+		When `find_last_with_trait` is True, locates the deepest common node satisfying `traits`.
 		"""
-		cur1 = l1
-		cur2 = l2
-		f1 = None
-		f2 = None
+		cur1, f1 = l1, None
+		cur2, f2 = l2, None
+		if find_last_with_trait:
+			last1, last2 = cur1, cur2
 		while True:
-			if cur1 is None or cur2 is None:
-				return f1, f2
-			if cur1.domain != cur2.domain:
-				return f1, f2
+			if cur1 is None or cur2 is None or cur1.domain != cur2.domain:
+				return (f1, f2) if not find_last_with_trait else (last1, last2)
 			d = cur1.domain
-			if traits != 0 and not get_trait_with_domain(d, traits):
-				return f1, f2
-			f1 = cur1
-			f2 = cur2
-			cur1 = cur1.next
-			cur2 = cur2.next
+			if traits != 0:
+				if find_last_with_trait:
+					if get_trait_with_domain(d, traits):
+						last1, last2 = cur1, cur2
+				else:
+					if not get_trait_with_domain(d, traits):
+						return f1, f2
+			f1, cur1 = cur1, cur1.next
+			f2, cur2 = cur2, cur2.next
 		# Should never reach here
 
 	@staticmethod

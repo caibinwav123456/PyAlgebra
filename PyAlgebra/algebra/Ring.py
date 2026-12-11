@@ -64,7 +64,7 @@ class Ring(RingType):
 		operands. Post-calculation, it triggers a maximal collapse (fallback) to reclaim 
 		memory and maintain the lowest possible structural complexity.
 		"""
-		r1_pro, r2_pro, cache = Ring._check_and_promote_(self, other)
+		r1_pro, r2_pro, cache, _ = Ring._check_and_promote_(self, other)
 		if not r2_pro:
 			return self
 		elif not r1_pro:
@@ -84,16 +84,12 @@ class Ring(RingType):
 		triggering O(1) identity shortcuts when interacting with Nil annihilators.
 		"""
 		if self is other:
-			verify(self.domain == other.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self, other)
-			verify(self.trait_flags == other.trait_flags, AlgebraError.TRAIT_NOT_ALIGNED, self, other)
-			verify(self._specified_check_(other), AlgebraError.TRAIT_NOT_ALIGNED, self, other)
+			verify(self._specified_check_(self), AlgebraError.TRAIT_NOT_ALIGNED, self)
 			if not (self.trait_flags & TraitFlags.COMPOSITE):
 				verify(self.wrappernode.domain <= self.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self)
-			if not (other.trait_flags & TraitFlags.COMPOSITE):
-				verify(other.wrappernode.domain <= other.domain, AlgebraError.DOMAIN_NOT_ALIGNED, other)
 			return self.zero()
 
-		r1_pro, r2_pro, cache = Ring._check_and_promote_(self, other)
+		r1_pro, r2_pro, cache, _ = Ring._check_and_promote_(self, other)
 		if not r2_pro:
 			return self
 		elif not r1_pro:
@@ -113,7 +109,7 @@ class Ring(RingType):
 		Why: Aligns calculation layers and short-circuits zero annihilation instantly, 
 		preventing deep AST traversals when multiplying by a logical zero.
 		"""
-		r1_pro, r2_pro, cache = Ring._check_and_promote_(self, other)
+		r1_pro, r2_pro, cache, _ = Ring._check_and_promote_(self, other)
 		if not r2_pro:
 			return other
 		elif not r1_pro:
@@ -161,7 +157,7 @@ class Ring(RingType):
 		verify(not (other.wrappernode.flags & WrapperFlags.UNFALLBACK), AlgebraError.BAD_DEMOTION, self, other)
 		if self.wrappernode.domain != other.wrappernode.domain:
 			return False
-		r1_pro, r2_pro, cache = Ring._check_and_promote_(self, other, RingCheckFlags.STRICT_ALIGNMENT)
+		r1_pro, r2_pro, cache, _ = Ring._check_and_promote_(self, other, RingCheckFlags.STRICT_ALIGNMENT)
 		if cache is not None and (cache.status_flags & SpecialCacheStatus.ALGEBRA_OBJ_NOT_STRICTLY_ALIGNED):
 			return False
 		if not r1_pro:
@@ -244,12 +240,12 @@ class Ring(RingType):
 	def _init_comcache_for_unary_op_(self) -> special_cache:
 		return None
 
-	def _pre_check_promote_(self, other: Ring, chkflags: RingCheckFlags) -> tuple[special_cache, special_cache, special_cache, DomainLevel]:
+	def _pre_check_promote_(self, other: Ring, chkflags: RingCheckFlags) -> tuple[special_cache, special_cache, special_cache, DomainLevel, callable]:
 		"""Calculates the Least Upper Bound (LUB / join) domain in the coercion lattice for upward promotion."""
 		lcd = max(self.wrappernode.domain, other.wrappernode.domain)
 		if chkflags & RingCheckFlags.PROMOTE_WITH_TRAIT:
 			lcd = get_domain_with_trait(lcd, self.trait_flags)
-		return None, None, None, lcd
+		return None, None, None, lcd, None
 
 	def _specified_check_(self, other: Ring) -> bool:
 		"""Defensive capability verification slot; acts as a standard passthrough hook for the base Ring."""
@@ -269,7 +265,7 @@ class Ring(RingType):
 		return pro_node
 
 	@staticmethod
-	def _check_and_promote_(r1: Ring, r2: Ring, chkflags: RingCheckFlags = 0) -> tuple[AlgebraicWrapper, AlgebraicWrapper, special_cache]:
+	def _check_and_promote_(r1: Ring, r2: Ring, chkflags: RingCheckFlags = 0) -> tuple[AlgebraicWrapper, AlgebraicWrapper, special_cache, callable]:
 		"""
 		Analyzes domain levels and promotes the lower operand to match the higher topological level.
 		Why: Guarantees that binary operations only occur between structurally isomorphic 
@@ -287,9 +283,9 @@ class Ring(RingType):
 
 		nil_involved = (r1.wrappernode.domain == DomainLevel.NIL or r2.wrappernode.domain == DomainLevel.NIL)
 		if nil_involved:
-			return r1.wrappernode, r2.wrappernode, r1._init_comcache_for_unary_op_() if r1.wrappernode else r2._init_comcache_for_unary_op_()
+			return r1.wrappernode, r2.wrappernode, r1._init_comcache_for_unary_op_() if r1.wrappernode else r2._init_comcache_for_unary_op_(), None
 
-		cache1, cache2, comcache, lcd = r1._pre_check_promote_(r2, chkflags)
+		cache1, cache2, comcache, lcd, subst_oper = r1._pre_check_promote_(r2, chkflags)
 		if cache1 is not None or cache2 is not None:
 			verify(cache1 is not None and cache2 is not None and comcache is not None, AlgebraError.RING_COMPUTE_CHECK_FAILED, r1, r2)
 
@@ -304,7 +300,7 @@ class Ring(RingType):
 
 		verify(r1_pro.domain == lcd and r2_pro.domain == lcd, AlgebraError.DOMAIN_NOT_ALIGNED, r1_pro, r2_pro)
 		verify(r1_pro.trait_flags == r2_pro.trait_flags, AlgebraError.TRAIT_NOT_ALIGNED, r1, r2)
-		return r1_pro, r2_pro, comcache
+		return r1_pro, r2_pro, comcache, subst_oper
 
 	def _transfer_domain_level_(self, d: DomainLevel) -> Ring:
 		"""
