@@ -50,11 +50,10 @@ class Reduction:
 				== (TraitFlags.EUCLIDEAN | TraitFlags.COMPOSITE), AlgebraError.TRAIT_NOT_ALIGNED, r)
 			verify(r.domain == DomainLevel.POLY, AlgebraError.DOMAIN_NOT_ALIGNED, r)
 			verify(len(r.coeff_list) > 0, AlgebraError.PARAM_CONSISTENCY_CHECK_FAILED, r)
-			base_ring = r.coeff_list[0][0]
 			self.poly = r
 			self.target = target
-			self._zero = TypeFactory.create(DomainLevel.POLY, base_ring.domain, [[base_ring.zero(),()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP) if _zero is None else _zero
-			self._one = TypeFactory.create(DomainLevel.POLY, base_ring.domain, [[base_ring.one(),()]], [], WrapperFlags.UNSORTED | WrapperFlags.UNALIGNED_FOR_VARMAP) if _one is None else _one
+			self._zero = r._gen_zero_node_() if _zero is None else _zero
+			self._one = r._gen_one_node_() if _one is None else _one
 			self.acc = self._one
 			self.cacc = self._zero
 			self.ok = ok

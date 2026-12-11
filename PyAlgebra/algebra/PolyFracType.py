@@ -88,6 +88,14 @@ class PolyFracType(DivisionCompWrapper):
 		yield self.num, ItemTag(None, 1)
 		yield self.den, ItemTag(None, 2)
 
+	def _gen_zero_node_(self):
+		"""Generates a canonical zero rational function node sharing the same base domain."""
+		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num.zero()], [self.den.one()], []))
+
+	def _gen_one_node_(self):
+		"""Generates a canonical unity rational function node sharing the same base domain."""
+		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num.one()], [self.den.one()], []))
+
 	def __add__(self, other: PolyFracType) -> PolyFracType:
 		"""Implements rational function addition with scheduled cross-denominator GCD reductions."""
 		if not self:
@@ -103,7 +111,7 @@ class PolyFracType(DivisionCompWrapper):
 		elif not self:
 			return -other
 		elif self is other:
-			return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num.zero()], [self.den.one()], []))
+			return self._gen_zero_node_()
 		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num*other.den-self.den*other.num], [self.den, other.den], [[0,0], [0,1]]))
 
 	def __mul__(self, other: PolyFracType) -> PolyFracType:
@@ -136,7 +144,7 @@ class PolyFracType(DivisionCompWrapper):
 		if not self:
 			return self
 		elif self is other:
-			return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num.one()], [self.den.one()], []))
+			return self._gen_one_node_()
 		elif other.is_one():
 			return self
 		return PolyFracType(self.base_d, None, None, PolyFracInitStructure([self.num, other.den], [self.den, other.num], [[0,1], [1,0]]))

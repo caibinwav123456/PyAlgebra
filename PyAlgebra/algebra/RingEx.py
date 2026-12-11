@@ -33,20 +33,16 @@ class EuclideanRing(Ring, EuclideanTrait):
 		# Explicitly requests trait promotion to align operands within a valid Euclidean domain
 		verify(bool(other), AlgebraError.DIVIDE_BY_ZERO, self, other)
 		if self is other:
-			verify(self.domain == other.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self, other)
-			verify(self.trait_flags == other.trait_flags, AlgebraError.TRAIT_NOT_ALIGNED, self, other)
-			verify(self._specified_check_(other), AlgebraError.TRAIT_NOT_ALIGNED, self, other)
+			verify(self._specified_check_(self), AlgebraError.TRAIT_NOT_ALIGNED, self)
 			if not (self.trait_flags & TraitFlags.COMPOSITE):
 				verify(self.wrappernode.domain <= self.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self)
-			if not (other.trait_flags & TraitFlags.COMPOSITE):
-				verify(other.wrappernode.domain <= other.domain, AlgebraError.DOMAIN_NOT_ALIGNED, other)
 			return self.one(), self.zero()
-		r1_pro, r2_pro, cache = Ring._check_and_promote_(self, other, RingCheckFlags.PROMOTE_WITH_TRAIT)
+		r1_pro, r2_pro, cache, subst_oper = Ring._check_and_promote_(self, other, RingCheckFlags.PROMOTE_WITH_TRAIT)
 		if not r1_pro:
 			return self, self
 		elif other.is_one():
 			return self, self.zero()
-		quotient, reminder = r1_pro.__divmod__(r2_pro)
+		quotient, reminder = r1_pro.__divmod__(r2_pro) if subst_oper is None else subst_oper(r1_pro, r2_pro)
 		quotient, qcache = AlgebraicWrapper._dispatch_fallback_(quotient, self._init_cache_())
 		reminder, rcache = AlgebraicWrapper._dispatch_fallback_(reminder, self._init_cache_())
 		if cache is not None:
@@ -87,18 +83,14 @@ class DivisionRing(Ring, DivisionTrait):
 		# Explicitly requests trait promotion to align operands within a valid division ring or field
 		verify(bool(other), AlgebraError.DIVIDE_BY_ZERO, self, other)
 		if self is other:
-			verify(self.domain == other.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self, other)
-			verify(self.trait_flags == other.trait_flags, AlgebraError.TRAIT_NOT_ALIGNED, self, other)
-			verify(self._specified_check_(other), AlgebraError.TRAIT_NOT_ALIGNED, self, other)
+			verify(self._specified_check_(self), AlgebraError.TRAIT_NOT_ALIGNED, self)
 			if not (self.trait_flags & TraitFlags.COMPOSITE):
 				verify(self.wrappernode.domain <= self.domain, AlgebraError.DOMAIN_NOT_ALIGNED, self)
-			if not (other.trait_flags & TraitFlags.COMPOSITE):
-				verify(other.wrappernode.domain <= other.domain, AlgebraError.DOMAIN_NOT_ALIGNED, other)
 			return self.one()
-		r1_pro, r2_pro, cache = Ring._check_and_promote_(self, other, RingCheckFlags.PROMOTE_WITH_TRAIT)
+		r1_pro, r2_pro, cache, subst_oper = Ring._check_and_promote_(self, other, RingCheckFlags.PROMOTE_WITH_TRAIT)
 		if not r1_pro or other.is_one():
 			return self
-		res = r1_pro / r2_pro
+		res = (r1_pro / r2_pro) if subst_oper is None else subst_oper(r1_pro, r2_pro)
 		res, rescache = AlgebraicWrapper._dispatch_fallback_(res, self._init_cache_())
 		if cache is not None:
 			cache.link(rescache)
@@ -163,18 +155,28 @@ class CompRing(Ring):
 		comcache.base_d = self.base_d
 		return comcache
 
-	def _pre_check_promote_(self, other: Ring, chkflags: RingCheckFlags) -> tuple[special_cache, special_cache, special_cache, DomainLevel]:
+	def _special_align_bases_(self, bases1: BaseList, bases2: BaseList, traits: TraitFlags) -> tuple[BaseList, BaseList, callable]:
+		"""
+		Hook for trait-specific base-chain realignment during promotion checks.
+		Returns (aligned_bases1, aligned_bases2, optional_subst_operator).
+		"""
+		return bases1, bases2, None
+
+	def _pre_check_promote_(self, other: Ring, chkflags: RingCheckFlags) -> tuple[special_cache, special_cache, special_cache, DomainLevel, callable]:
 		"""
 		Executes a topological zip operation to align multi-variable base chains.
 		Why: Prevents dimension mismatch (e.g., adding a polynomial in 'x' to a polynomial in 'y') 
 		by verifying the structural isomorphism of both operands' BaseLists.
 		"""
 		if self.bases is None and other.bases is None:
-			return special_cache(None, True), special_cache(None, True), self._init_comcache_for_unary_op_(), self.domain
+			return special_cache(None, True), special_cache(None, True), self._init_comcache_for_unary_op_(), self.domain, None
 
+		subst_oper = None
 		head1 = BaseList(self.domain, self.base_d, [], self.bases)
 		head2 = BaseList(other.domain, other.base_d, [], other.bases)
 		llist, rlist = BaseList.zip(head1, head2, self.trait_flags & (TraitFlags.EUCLIDEAN | TraitFlags.DIVISION) if chkflags & RingCheckFlags.PROMOTE_WITH_TRAIT else 0)
+		if chkflags & RingCheckFlags.PROMOTE_WITH_TRAIT:
+			llist, rlist, subst_oper = self._special_align_bases_(llist, rlist, self.trait_flags & (TraitFlags.EUCLIDEAN | TraitFlags.DIVISION))
 		verify(llist is not None and rlist is not None and llist == rlist, AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
 
 		if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_REPORT:
@@ -207,7 +209,7 @@ class CompRing(Ring):
 			if llist.next is not None or rlist.next is not None:
 				comcache.status_flags |= SpecialCacheStatus.ALGEBRA_OBJ_NOT_STRICTLY_ALIGNED
 
-		return lcache, rcache, comcache, llist.domain
+		return lcache, rcache, comcache, llist.domain, subst_oper
 
 	def _transfer_domain_level_(self, d: DomainLevel) -> Ring:
 		"""
@@ -257,6 +259,14 @@ class EuclideanCompRing(EuclideanRing, CompRing):
 		"""Cascades capability verification down the MRO chain to validate joint Euclidean and composite properties."""
 		return super()._specified_check_(other)
 
+	def _special_align_bases_(self, bases1: BaseList, bases2: BaseList, traits: TraitFlags) -> tuple[BaseList, BaseList, callable]:
+		"""
+		Applies the algebraic axiom that every Division Ring (Field) is a trivial Euclidean Domain.
+		Descends to the deepest common DIVISION node and substitutes divmod(a, b) with (a / b, 0).
+		"""
+		last1, last2 = BaseList.zip(bases1, bases2, TraitFlags.DIVISION, True)
+		return last1, last2, None if last1 is bases1 else (lambda a, b: (a/b, a._gen_zero_node_()))
+
 	def _gen_ring_(self, node: AlgebraicWrapper = NilType(), d: DomainLevel = DomainLevel.NIL, cache: special_cache = None) -> Ring:
 		"""Virtual factory method overriding the base Ring constructor to preserve Euclidean composite traits."""
 		return EuclideanCompRing(node, d, base_d=cache.base_d if cache is not None else 0, bases=cache.bases if cache is not None else None)
@@ -273,6 +283,14 @@ class DivisionCompRing(DivisionRing, CompRing):
 	def _specified_check_(self, other: DivisionCompRing) -> bool:
 		"""Cascades capability verification down the MRO chain to validate joint division and composite properties."""
 		return super()._specified_check_(other)
+
+	def _special_align_bases_(self, bases1: BaseList, bases2: BaseList, traits: TraitFlags) -> tuple[BaseList, BaseList, callable]:
+		"""
+		Descends to the deepest common DIVISION node along the aligned base chains
+		to enable exact field division at the lowest compatible composite tier.
+		"""
+		last1, last2 = BaseList.zip(bases1, bases2, TraitFlags.DIVISION, True)
+		return last1, last2, None
 
 	def _gen_ring_(self, node: AlgebraicWrapper = NilType(), d: DomainLevel = DomainLevel.NIL, cache: special_cache = None) -> Ring:
 		"""Virtual factory method overriding the base Ring constructor to preserve division composite traits."""
