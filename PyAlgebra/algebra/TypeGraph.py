@@ -11,7 +11,6 @@ from .RingUtils import wrap_up_with_container
 from .SpecialCache import special_cache
 from .BaseList import BaseList
 from .TraitFlags import TraitFlags
-from .PolyEngine import VerifyAlgebraTree
 
 # ---------------------------------------------------------
 # Type Definitions for Coercion Signatures
@@ -150,6 +149,8 @@ def bootstrap_type_graph():
 			return func(node, cache)
 		return wrappedfunc
 
+	_CANONICAL_RAT_ZERO = wrap_up_with_container(TypeFactory.create(DomainLevel.NIL), DomainLevel.RAT)
+
 	# --- 1. Extract INT Routes ---
 	def nil_to_int(node: AlgebraicWrapper, d: DomainLevel, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
 		return TypeFactory.create(DomainLevel.INT, 0), cache
@@ -166,10 +167,8 @@ def bootstrap_type_graph():
 
 	# --- 2. Extract RAT Routes ---
 	def x_to_cplx(node: AlgebraicWrapper, d: DomainLevel, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
-		zero = TypeFactory.create(DomainLevel.NIL)
-		im = wrap_up_with_container(zero, DomainLevel.RAT)
 		re = wrap_up_with_container(node, DomainLevel.RAT)
-		return TypeFactory.create(DomainLevel.CPLX, re, im), cache
+		return TypeFactory.create(DomainLevel.CPLX, re, _CANONICAL_RAT_ZERO), cache
 
 	def rat_to_int(node: AlgebraicWrapper, cache: special_cache) -> Tuple[AlgebraicWrapper, special_cache]:
 		"""Collapses a canonical rational fraction p/1 down to an exact IntType(p) kernel."""
@@ -292,11 +291,13 @@ def bootstrap_type_graph():
 
 				cache.ok = True
 				if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
+					from .PolyEngine import VerifyAlgebraTree
 					VerifyAlgebraTree(item.wrappernode, cur_base)
 				return item.wrappernode, cache
 
 			cache.ok = True
 			if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_FULL:
+				from .PolyEngine import VerifyAlgebraTree
 				VerifyAlgebraTree(node, cache.bases)
 			return node, cache
 

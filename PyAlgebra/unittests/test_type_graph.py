@@ -31,6 +31,11 @@ class TestTypeGraph(unittest.TestCase):
 		TypeGraph._initialized = False
 		bootstrap_type_graph()
 
+	def tearDown(self):
+		"""Guarantees TypeGraph is left initialized for subsequent test suites."""
+		if not TypeGraph._initialized:
+			bootstrap_type_graph()
+
 	# ==========================================================================
 	# 1. MATRIX INITIALIZATION & UNINITIALIZED FAULT TRAPS
 	# ==========================================================================

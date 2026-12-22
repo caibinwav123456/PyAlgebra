@@ -22,9 +22,9 @@ class RatType(DivisionWrapper):
 	def __init__(self, n: int, d: int):
 		super().__init__()
 		self.domain = DomainLevel.RAT
-		verify(d != 0, AlgebraError.DIVIDE_BY_ZERO, self)
 		self.num = n
 		self.den = d
+		verify(d != 0, AlgebraError.DIVIDE_BY_ZERO, self)
 		self.flags |= (WrapperFlags.UNNORMALIZED | WrapperFlags.UNFALLBACK)
 		self.normalize()
 

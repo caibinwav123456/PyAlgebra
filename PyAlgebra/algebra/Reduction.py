@@ -445,10 +445,12 @@ class Reduction:
 				ring = wrap_up_with_container(c.wrappernode, base_d, base_d=c.bases.next.base_d, bases=c.bases.next.next)
 				com_clist.append([ring, pow_tuple])
 			else:
+				lvmap = len(varmap)
 				varmap = varmap if no_first_var else [comm_var] + varmap
 				map_var = VarMgr.BuildTransientMap(varmap, final_varmap)
 				for item, pp in c.wrappernode.coeff_list:
-					pow_tuple = PolyMath._gen_remapped_pow_tuple_(pp if no_first_var else p+pp, map_var, len(final_varmap))
+					full_pow = pp if no_first_var else ((p if p else (0,)) + (pp if pp else (0,) * lvmap))
+					pow_tuple = PolyMath._gen_remapped_pow_tuple_(full_pow, map_var, len(final_varmap))
 					if not any(pow_tuple):
 						pow_tuple = ()
 					com_clist.append([item, pow_tuple])

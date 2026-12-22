@@ -51,6 +51,7 @@ def CalcFullBaseChain(node: AlgebraicWrapper, bases_extra: BaseList=None, **kwar
 		if bases:
 			if start:
 				cur, tail = BaseList.get_copy(cur)
+				bl = cur
 			else:
 				cur.next, tail = BaseList.get_copy(cur.next)
 			cur = tail
