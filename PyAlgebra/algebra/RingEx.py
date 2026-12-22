@@ -178,6 +178,7 @@ class CompRing(Ring):
 		if chkflags & RingCheckFlags.PROMOTE_WITH_TRAIT:
 			llist, rlist, subst_oper = self._special_align_bases_(llist, rlist, self.trait_flags & (TraitFlags.EUCLIDEAN | TraitFlags.DIVISION))
 		verify(llist is not None and rlist is not None and llist == rlist, AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
+		domain = llist.domain
 
 		if RuntimeConfig.DEBUG_LEVEL >= DebugLevel.DEBUG_REPORT:
 			if llist.next is not None and rlist.next is not None:
@@ -191,8 +192,9 @@ class CompRing(Ring):
 			if rlist.next is not None:
 				verify(BaseList.equal_list(head2, head1, end=rlist), AlgebraError.RING_COMPUTE_CHECK_FAILED, self, other)
 
-		lcache = special_cache(llist, llist.next is None)
-		rcache = special_cache(rlist, rlist.next is None)
+		bcom = get_trait_with_domain(domain, TraitFlags.COMPOSITE)
+		lcache = special_cache(llist, llist.next is None) if bcom else None
+		rcache = special_cache(rlist, rlist.next is None) if bcom else None
 
 		if llist is head1 and rlist is head2:
 			comcache = special_cache(None)
@@ -209,7 +211,7 @@ class CompRing(Ring):
 			if llist.next is not None or rlist.next is not None:
 				comcache.status_flags |= SpecialCacheStatus.ALGEBRA_OBJ_NOT_STRICTLY_ALIGNED
 
-		return lcache, rcache, comcache, llist.domain, subst_oper
+		return lcache, rcache, comcache, domain, subst_oper
 
 	def _transfer_domain_level_(self, d: DomainLevel) -> Ring:
 		"""

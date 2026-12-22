@@ -377,9 +377,11 @@ class PolyMath:
 			# PIPELINE_CORE: Unpack outer Ring shells and exponent tuples to execute scalar multiplication
 			stream.append([i[0] * j[0], PolyMath._mul_combine_pow_tuple_(i[1], j[1], map1, map2, lv)])
 			if len(stream) > intercept_cnt:
+				is_shared = (res is stream)
 				stream = PolyMath.SortPolynomialTerms(stream)
 				PolyMath.CombineTerms(stream)
-				if res is stream:
+				if is_shared:
+					res = stream
 					combined = 1
 				trunclen = max(0, len(stream) - left_cnt)
 				if trunclen > 0:
