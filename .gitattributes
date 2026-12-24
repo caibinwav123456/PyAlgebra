@@ -1,2 +1,3 @@
 * text=
-
+PyAlgebra/docs/* linguist-documentation
+PyAlgebra/docs/** linguist-documentation
